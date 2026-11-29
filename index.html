@@ -628,6 +628,35 @@ async function loadBanking(){
    }).join("")||'<p class="muted">پرونده بانکی برای این حساب پیدا نشد.</p>';
    if(owner){
      try{
+       const full=await rpc("rvctl_owner_full_iban_list");
+       const all=full.rows||[];
+       const statuses={
+         linked_existing:"متصل به پرونده",
+         name_variant_existing:"متصل، املا نام نیازمند تطبیق",
+         linked_pending:"متصل، در انتظار تأیید حساب",
+         changed_account_pending:"شبا تغییر کرده، در انتظار تأیید",
+         name_review:"تطبیق نام لازم است",
+         no_staff_match:"پرونده مرتبط پیدا نشد",
+         invalid_iban:"شماره شبا نامعتبر",
+         third_party:"حساب شخص ثالث؛ مجوز لازم است",
+         third_party_invalid:"حساب ثالث و شماره نامعتبر",
+         invalid_iban_name_review:"نام و شماره نیازمند اصلاح"
+       };
+       const rows=all.map(x=>{
+         const status=statuses[x.disposition]||"نیازمند بررسی";
+         const ok=Boolean(x.checksum_valid);
+         const copy=ok&&!["third_party","third_party_invalid"].includes(x.disposition)
+           ?' <button class="outline action" data-copy-sheba="'+safe(x.sheba)+'">کپی</button>':"";
+         const note=x.note?'<div class="muted mini">'+safe(x.note)+'</div>':"";
+         const staff=x.staff_name?'<div class="muted mini">پرونده: '+safe(x.staff_name)+'</div>':
+           (x.suggested_staff_name?'<div class="muted mini">نام مشابه در پرونده‌ها: '+safe(x.suggested_staff_name)+' · هنوز اتصال قطعی ندارد</div>':"");
+         return '<div class="row" style="align-items:flex-start"><div style="min-width:0"><b>'+Number(x.row_number).toLocaleString("fa-IR")+'. '+safe(x.person)+'</b><div class="bank-value mini" dir="ltr">'+safe(x.sheba)+copy+'</div>'+staff+note+'</div><span class="'+(ok?"tag":"danger mini")+'">'+safe(status)+'</span></div>';
+       }).join("");
+       el("bankList").insertAdjacentHTML("afterbegin",
+         '<div class="card" style="margin:14px 0"><h3>فهرست کامل ۲۴ شبا — ثبت‌شده توسط مالک</h3><p class="muted mini">شماره‌ها دقیقاً مطابق فهرست مالک نگهداری شده‌اند. درست بودن رقم کنترلی، تأیید نام صاحب حساب یا مجوز پرداخت نیست. موارد مبهم و حساب شخص ثالث برای پرداخت مسدود هستند.</p>'+rows+'</div>');
+       wireCopyButtons(el("bankList"));
+     }catch(e){el("bankList").insertAdjacentHTML("afterbegin",'<p class="danger mini">نمایش فهرست کامل ۲۴ شبا ممکن نشد: '+safe(e.message)+'</p>');}
+     try{
        const imported=await rpc("rvctl_owner_unmatched_iban_list");
        const unlinked=imported.records||[];
        const scanned=imported.scanned_unmatched||[];
