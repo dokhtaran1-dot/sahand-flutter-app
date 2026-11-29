@@ -14,6 +14,20 @@
 .manual-paid.is-paid{border-color:var(--gold);background:#203c2e}
 .manual-paid input[type="checkbox"]{width:21px;height:21px;flex:0 0 21px;accent-color:#d7b777;cursor:pointer;margin:0;padding:0}
 .manual-paid .paid-date{font-size:11px;color:#c9e3cc}
+.rv-person-entry{display:block;width:100%;border:1px solid var(--line);background:#0d281d;color:var(--white);padding:15px 14px;border-radius:14px;margin:8px 0;text-align:right;cursor:pointer}
+.rv-person-entry:focus,.rv-person-entry:hover{border-color:var(--gold);background:#183a2b}
+.rv-person-entry strong{display:block;color:var(--gold);font-size:16px}
+.rv-person-entry small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
+.rv-profile-overlay{position:fixed;inset:0;z-index:9999;background:#000c;display:flex;align-items:center;justify-content:center;padding:10px}
+.rv-profile-panel{width:min(660px,100%);max-height:95vh;overflow:auto;background:var(--panel);border:1px solid var(--gold);border-radius:18px;padding:18px}
+.rv-profile-panel h3{color:var(--gold);padding-top:12px;margin:12px 0 5px;border-top:1px solid var(--line)}
+.rv-profile-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.rv-profile-fact{background:#0b241a;border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+.rv-profile-fact span{display:block;color:var(--muted);font-size:11px}
+.rv-profile-fact b{display:block;font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.rv-profile-bank{background:#0b241a;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.rv-profile-bank .bank-value{font-size:13px}
+@media(max-width:440px){.rv-profile-facts{grid-template-columns:1fr 1fr}.rv-profile-panel{padding:13px}}
 </style>
 <script>
 /* Built-in lightweight Supabase REST/Auth adapter: no third-party JavaScript required for login. */
@@ -142,7 +156,16 @@ window.supabase={createClient:(base,key)=>{
 <section id="view-attendance" class="hide"><div class="card"><h2>حضور و غیاب QR</h2><p class="muted">با دوربین گوشی، QR زمان‌دار نصب‌شده در محل را اسکن کنید. کد فقط ۷۵ ثانیه اعتبار دارد.</p><div id="scanNotice" class="info">ابتدا با گوشی خود وارد حساب شوید و سپس QR دستگاه محل کار را اسکن کنید.</div><button id="scanButton" class="block" disabled>ثبت ورود یا خروج از QR</button><p id="scanResult" class="muted"></p></div><div id="presenceReview" class="card hide"><div class="row"><h2 style="margin:0">تأیید حضور کارکنان</h2><button id="refreshPresence" class="outline action">به‌روزرسانی</button></div><p class="muted mini">ثبت حاضر/خارج‌شده فقط با اسکن معتبر انجام می‌شود. «عدم مشاهده» نیازمند دلیل کتبی است.</p><div id="presenceList" style="margin-top:12px"></div></div></section>
 <section id="view-kiosk" class="hide"><div class="card"><h2>QR زمان‌دار حضور و غیاب</h2><p class="muted">این صفحه باید روی تبلت یا گوشی ثابتِ محل کار باز باشد. کارکنان با گوشی شخصی و حساب اختصاصی، QR را اسکن می‌کنند.</p><button id="newQR" class="block">ساخت کد جدید</button><div id="qrBox" class="qr-holder"><span style="color:#17382b">برای شروع دکمه بالا را بزنید</span></div><div id="qrExpiry" class="info"></div><p class="muted mini">QR ثابت یا عکس قدیمی پذیرفته نمی‌شود. این روش نیاز به ثبت GPS یا تصویر چهره ندارد.</p></div></section>
 <section id="view-requests" class="hide"><div class="card"><h2>درخواست کالا</h2><div class="field"><label>نام کالا</label><input id="item" maxlength="160" placeholder="مثلاً فیله مرغ"></div><div class="input-row"><div class="field"><label>مقدار</label><input id="qty" type="number" step="0.01" min="0.01" placeholder="۱۲"></div><div class="field"><label>واحد</label><select id="unit"><option>کیلوگرم</option><option>عدد</option><option>بسته</option><option>لیتر</option><option>کارتن</option></select></div></div><div class="field"><label>بخش</label><select id="department"><option>آشپزخانه</option><option>بار</option><option>VIP</option><option>سالن</option><option>خدمات</option></select></div><div class="field"><label>توضیحات</label><textarea id="note" rows="2" maxlength="600" placeholder="مشخصات و ضرورت کالا"></textarea></div><button id="makeRequest" class="block">ارسال درخواست</button></div><div class="card"><h2>گردش درخواست‌ها</h2><p class="muted mini">درخواست ← کنترل انبار ← تأیید مدیر ← خرید ← تحویل ← ثبت مالی ← حسابرسی</p><div id="requestList" style="margin-top:12px"></div></div></section>
-<section id="view-people" class="hide"><div class="card"><h2>پرسنل رویال ویلیج</h2><div class="grid" style="margin:12px 0"><div class="stat"><span class="muted">فعال</span><b id="staffActiveCount">—</b></div><div class="stat"><span class="muted">غیرفعال</span><b id="staffInactiveCount">—</b></div><div class="stat"><span class="muted">کل پرونده‌ها</span><b id="staffTotalCount">—</b></div></div><div class="field"><label>وضعیت نمایش</label><select id="staffStatus"><option value="active">فقط فعال‌ها</option><option value="inactive">فقط غیرفعال‌ها</option><option value="all">همه</option></select></div><input id="staffSearch" placeholder="جست‌وجوی نام، بخش یا سمت"><div id="staffList" style="margin-top:12px"></div></div></section>
+<section id="view-people" class="hide">
+  <div class="card">
+    <div class="row"><h2 style="margin:0">پرونده‌های رویال ویلیج</h2><span class="tag"><span id="staffTotalCount">—</span> پرونده</span></div>
+    <p class="muted" style="margin-top:9px">فقط روی نام بزن؛ شبا، حقوق، مساعده، تیک پرداخت، قرارداد و مشخصات همه در یک صفحه باز می‌شود.</p>
+    <div id="peopleMonthBox" class="field"><label>ماه حقوق و پرداخت</label><input id="peopleMonth" value="1405/08" maxlength="7" dir="ltr" placeholder="1405/08"></div>
+    <input id="staffSearch" placeholder="جست‌وجوی نام شخص" aria-label="جست‌وجوی پرسنل">
+    <div id="staffSummary" class="muted mini" style="margin-top:9px"></div>
+    <div id="staffList" style="margin-top:12px"></div>
+  </div>
+</section>
 <section id="view-finance" class="hide">
  <div class="card">
   <h2>مالی و پرداخت‌های RV</h2>
@@ -241,7 +264,7 @@ window.supabase={createClient:(base,key)=>{
 const PROJECT="https://wtwbemwyntvocdilaukk.supabase.co";
 const KEY="sb_publishable_7bhOR_5xd4ByIpOWM0jrWg_VMHNVUkH";
 const el=id=>document.getElementById(id);
-let db=null,role=null,tab="dashboard",session=null,qrToken=null,qrTimer=null,requests=[],staff=[],controlData=null,controlRecords=[],bankPeople=[],accessUsers=[],contractRows=[];
+let db=null,role=null,tab="dashboard",session=null,qrToken=null,qrTimer=null,requests=[],staff=[],controlData=null,controlRecords=[],bankPeople=[],accessUsers=[],contractRows=[],unifiedPaymentData=null,unifiedBankRows=[],unifiedRoster=[],unifiedPresence=[];
 const roles={owner:"مالک",executive:"مدیرعامل / دسترسی کلی",manager:"مدیر اجرایی",chef:"سرآشپز",stock:"انبار",procurement:"خرید",cashier:"صندوق",accountant:"حسابدار",auditor:"حسابرس",staff:"کارمند",kiosk:"دستگاه QR"};
 const statLabel={requested:"درخواست",stock_checked:"کنترل انبار",approved:"تأیید خرید",purchased:"خریداری شد",received:"تحویل انبار",accounted:"ثبت مالی",audited:"حسابرسی شد",rejected:"رد شد"};
 const stageNext={requested:"stock_checked",stock_checked:"approved",approved:"purchased",purchased:"received",received:"accounted",accounted:"audited"};
@@ -272,7 +295,12 @@ async function begin(){
  el("logout").onclick=logout;el("pendingLogout").onclick=logout;
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>nav(b.dataset.tab));
  el("newQR").onclick=issueQR;el("scanButton").onclick=scanQR;el("makeRequest").onclick=createRequest;el("refreshPresence").onclick=loadPresenceBoard;
- el("staffSearch").oninput=renderStaff;el("staffStatus").onchange=renderStaff;
+ el("staffSearch").oninput=renderStaff;
+ el("peopleMonth").onchange=async()=>{
+  const m=el("peopleMonth").value.trim();
+  if(!validPaymentMonth(m)){msg("ماه را مثل 1405/08 وارد کن.",true);return;}
+  el("payrollMonth").value=m;el("bankPaymentMonth").value=m;await loadStaff();
+ };
  el("saveShift").onclick=createShift;el("refreshShifts").onclick=loadShifts;
  el("refreshPayroll").onclick=loadPayroll;el("payrollMonth").onchange=()=>{const m=el("payrollMonth").value.trim();if(!validPaymentMonth(m)){msg("ماه باید به شکل 1405/08 باشد.",true);return;}el("bankPaymentMonth").value=m;loadPayroll();};el("abanPreview").onclick=loadAbanPreview;
  el("refreshBank").onclick=loadBanking;el("saveSheba").onclick=saveSheba;
@@ -321,17 +349,19 @@ async function prepare(){
   el("nav-dashboard").classList.toggle("hide",!["owner","executive","manager","auditor"].includes(role));
   el("nav-kiosk").classList.toggle("hide",!["owner","executive","manager","kiosk"].includes(role));
   el("nav-people").classList.toggle("hide",role==="kiosk");
+  el("nav-people").textContent="پروفایل پرسنل";
+  el("peopleMonthBox").classList.toggle("hide",!["owner","executive","accountant","auditor"].includes(role));
   el("nav-requests").classList.toggle("hide",role==="kiosk");
   el("nav-attendance").classList.toggle("hide",role==="kiosk");
-  el("nav-payroll").classList.toggle("hide",!["owner","executive","auditor","accountant"].includes(role));
+  el("nav-payroll").classList.toggle("hide",["owner","executive"].includes(role)||!["owner","executive","auditor","accountant"].includes(role));
   el("nav-shifts").classList.toggle("hide",!["owner","executive","manager"].includes(role));
   el("nav-finance").classList.toggle("hide",!["owner","executive","accountant","auditor"].includes(role));
-  el("nav-bank").classList.toggle("hide",role==="kiosk");
-  el("nav-contracts").classList.toggle("hide",!["owner","executive","manager","accountant","auditor"].includes(role));
+  el("nav-bank").classList.toggle("hide",role==="kiosk"||["owner","executive"].includes(role));
+  el("nav-contracts").classList.toggle("hide",["owner","executive"].includes(role)||!["owner","executive","manager","accountant","auditor"].includes(role));
   el("nav-access").classList.toggle("hide",!["owner","executive"].includes(role));
   const hash=location.hash;
   if(hash.startsWith("#scan=")){qrToken=hash.slice(6);nav("attendance");el("scanNotice").textContent="QR اسکن شد. برای ثبت رویداد از دکمه زیر استفاده کن.";el("scanButton").disabled=false;}
-  else nav(["owner","executive","manager","auditor"].includes(role)?"dashboard":role==="kiosk"?"kiosk":"attendance");
+  else nav(["owner","executive"].includes(role)?"people":["manager","auditor"].includes(role)?"dashboard":role==="kiosk"?"kiosk":"attendance");
  }catch(e){show("pending");}
 }
 async function logout(){await db.auth.signOut();session=null;role=null;qrToken=null;show("auth");}
@@ -408,52 +438,197 @@ function renderRequests(){
  }).join("")||'<p class="muted">درخواستی ثبت نشده است.</p>';
  document.querySelectorAll("[data-advance]").forEach(b=>b.onclick=async()=>{const id=b.getAttribute("data-advance");const r=requests.find(x=>x.id===id);if(!r)return;const next=stageNext[r.status];const note=prompt("توضیح این مرحله (در صورت نیاز):")||"";try{await rpc("rvctl_advance_request",{p_request_id:id,p_next:next,p_note:note});msg("مرحله ثبت شد.");await loadRequests();}catch(e){msg("ثبت مرحله ناموفق: "+e.message,true);}});
 }
+
+function profileValue(value){
+ return value===null||value===undefined||value===""?"ثبت نشده":String(value);
+}
+function profileMoney(value){
+ return value===null||value===undefined?"تعیین نشده":Number(value).toLocaleString("fa-IR")+" تومان";
+}
+function profileFact(label,value){
+ return '<div class="rv-profile-fact"><span>'+safe(label)+'</span><b>'+safe(profileValue(value))+'</b></div>';
+}
+function buildUnifiedRoster(){
+ const entries=[];
+ const usedStaff=new Set();
+ const map=new Map(staff.map(s=>[s.id,s]));
+ const payments=unifiedPaymentData?.items||[];
+ for(const p of payments){
+   const person=p.staff_id?map.get(p.staff_id):null;
+   if(person){
+     if(usedStaff.has(person.id))continue;
+     usedStaff.add(person.id);
+     entries.push({key:"staff:"+person.id,name:person.full_name,person,payment:p});
+   }else{
+     entries.push({key:"payment:"+p.payment_key,name:p.name||"بدون نام",person:null,payment:p});
+   }
+ }
+ for(const person of staff){
+   if(!usedStaff.has(person.id)){
+     entries.push({key:"staff:"+person.id,name:person.full_name,person,payment:null});
+   }
+ }
+ unifiedRoster=entries;
+}
 async function loadStaff(){
- try{const r=await db.from("rvctl_staff").select("id,full_name,department,job_title,active").order("department");
- if(r.error)throw r.error;staff=r.data||[];el("staffActiveCount").textContent=staff.filter(s=>s.active).length;el("staffInactiveCount").textContent=staff.filter(s=>!s.active).length;el("staffTotalCount").textContent=staff.length;if(["owner","executive","accountant","auditor"].includes(role))await loadControlBoard(false);renderStaff();
- }catch(e){el("staffList").textContent="خطا در دریافت فهرست: "+e.message;}
+ const financial=["owner","executive","accountant","auditor"].includes(role);
+ const owner=["owner","executive"].includes(role);
+ const month=el("peopleMonth")?.value.trim()||"1405/08";
+ try{
+   if(financial&&!validPaymentMonth(month)){
+     msg("ماه را مثل 1405/08 وارد کن.",true);return;
+   }
+   el("staffList").textContent="در حال دریافت پرونده‌ها...";
+   const r=await db.from("rvctl_staff").select("id,full_name,department,job_title,active").order("department");
+   if(r.error)throw r.error;
+   staff=r.data||[];
+   if(financial){
+     el("payrollMonth").value=month;
+     await loadControlBoard(false);
+     try{unifiedPaymentData=await rpc("rvctl_manual_paid_list",{p_month:month});}
+     catch(e){unifiedPaymentData=null;msg("وضعیت پرداخت‌ها دریافت نشد: "+(e.message||e),true);}
+   }else{
+     controlRecords=[];unifiedPaymentData=null;
+   }
+   if(owner){
+     try{const d=await rpc("rvctl_owner_full_iban_list");unifiedBankRows=d.rows||[];}
+     catch(e){unifiedBankRows=[];msg("فهرست شباها دریافت نشد: "+(e.message||e),true);}
+   }else unifiedBankRows=[];
+   if(["owner","executive","manager"].includes(role)){
+     try{const d=await rpc("rvctl_presence_board");unifiedPresence=d.records||[];}
+     catch(e){unifiedPresence=[];}
+   }else unifiedPresence=[];
+   buildUnifiedRoster();
+   renderStaff();
+ }catch(e){el("staffList").textContent="خطا در دریافت پرونده‌ها: "+(e.message||e);}
 }
 function renderStaff(){
  if(el("shiftStaff"))el("shiftStaff").innerHTML=staff.filter(s=>s.active).map(s=>'<option value="'+safe(s.id)+'">'+safe(s.full_name)+' · '+safe(s.job_title)+'</option>').join("");
- const query=el("staffSearch").value.trim();
- const status=el("staffStatus").value;
- const detailMap=new Map(controlRecords.map(x=>[x.id,x]));
- el("staffList").innerHTML=staff.filter(s=>(status==="all"||(status==="active"&&s.active)||(status==="inactive"&&!s.active))&&(s.full_name+s.department+s.job_title).includes(query)).map(s=>{
-   const d=detailMap.get(s.id);
-   let extra="";
-   if(d){
-     const sheba=d.sheba?'<span dir="ltr">'+safe(d.sheba)+'</span> <button class="outline action" data-copy-sheba="'+safe(d.sheba)+'">کپی</button>':'ثبت نشده';
-     extra='<div class="muted mini">شروع: '+safe(d.start_date||"ثبت نشده")+' · حقوق: '+(d.salary_toman===null||d.salary_toman===undefined?"تعیین نشده":Number(d.salary_toman).toLocaleString("fa-IR")+" تومان")+'</div>'+
-       '<div class="muted mini">شبا: '+sheba+'</div>'+
-       '<div class="muted mini">حساب کاربری: '+(d.account_linked?"متصل":"متصل نشده")+' · وضعیت شبا: '+safe(d.sheba_status==="verified"?"تأییدشده":d.sheba_status==="pending"?"در انتظار":"ثبت نشده")+' · قرارداد: '+safe(d.contract_status==="active"?"فعال":d.contract_status==="draft"?"پیش‌نویس":d.contract_status==="ended"?"پایان‌یافته":"ثبت نشده")+'</div>';
-   }
-   return '<div class="row"><div><button type="button" class="outline action" data-staff-profile="'+safe(s.id)+'" style="text-align:right;font-size:15px;color:var(--gold)">'+safe(s.full_name)+'</button><div class="muted mini">'+safe(s.job_title)+' · '+safe(s.department)+'</div>'+extra+'</div><span class="tag">'+(s.active?"فعال":"غیرفعال")+'</span></div>';
- }).join("")||'<div class="muted">موردی پیدا نشد.</div>';
- wireCopyButtons(el("staffList"));
- el("staffList").querySelectorAll("[data-staff-profile]").forEach(b=>b.addEventListener("click",()=>openStaffProfile(b.dataset.staffProfile)));
+ const query=(el("staffSearch")?.value||"").trim().replace(/ي/g,"ی").replace(/ك/g,"ک");
+ const visible=unifiedRoster.filter(x=>
+  (x.name+" "+(x.person?.department||"")+" "+(x.person?.job_title||""))
+   .replace(/ي/g,"ی").replace(/ك/g,"ک").includes(query));
+ el("staffTotalCount").textContent=unifiedRoster.length.toLocaleString("fa-IR");
+ const staffCount=staff.length;
+ const others=unifiedRoster.filter(x=>!x.person).length;
+ el("staffSummary").textContent=staffCount.toLocaleString("fa-IR")+" پرونده پرسنلی"+
+   (others?" · "+others.toLocaleString("fa-IR")+" نام از فهرست بانکی بدون پرونده کامل":"")+
+   (unifiedPaymentData?" · "+(unifiedPaymentData.items||[]).filter(x=>x.paid).length.toLocaleString("fa-IR")+" تیک پرداخت ثبت‌شده":"");
+ el("staffList").innerHTML=visible.map(x=>{
+   const sub=x.person?x.person.job_title+" · "+x.person.department+(x.person.active?"":" · غیرفعال"):"پرونده بانکی · اطلاعات پرسنلی تکمیل نشده";
+   return '<button type="button" class="rv-person-entry" data-unified-person="'+safe(x.key)+'"><strong>'+safe(x.name)+'</strong><small>'+safe(sub)+'</small></button>';
+ }).join("")||'<p class="muted">شخصی با این نام پیدا نشد.</p>';
+ el("staffList").querySelectorAll("[data-unified-person]").forEach(b=>b.onclick=()=>openStaffProfile(b.getAttribute("data-unified-person")));
 }
-function openStaffProfile(id){
- const s=staff.find(x=>x.id===id);if(!s)return;
- const d=controlRecords.find(x=>x.id===id)||{};
+function openStaffProfile(key){
+ const entry=unifiedRoster.find(x=>x.key===key);
+ if(!entry)return;
+ document.querySelectorAll("[data-unified-profile]").forEach(x=>x.remove());
+ const person=entry.person;
+ const data=person?controlRecords.find(x=>x.id===person.id)||{}:{};
  const financial=["owner","executive","accountant","auditor"].includes(role);
- const fields=[
- ["نام",s.full_name],["سمت",s.job_title],["بخش",s.department],["وضعیت",s.active?"فعال":"غیرفعال"],
- ["تاریخ شروع",d.start_date],["ساعت شروع شیفت",d.regular_start],["ساعت پایان شیفت",d.regular_end],["حساب کاربری",d.account_linked?"متصل":"متصل نشده"],
- ["تاریخ شروع قرارداد",d.contract_start],["تاریخ پایان قرارداد",d.contract_end],["وضعیت قرارداد",d.contract_status==="active"?"فعال":d.contract_status==="draft"?"پیش‌نویس":d.contract_status==="ended"?"پایان‌یافته":"ثبت نشده"]
- ];
- if(financial){fields.push(["حقوق پایه",d.salary_toman==null?"تعیین نشده":Number(d.salary_toman).toLocaleString("fa-IR")+" تومان"],["مساعده ماه انتخاب‌شده",Number(d.advance_toman||0).toLocaleString("fa-IR")+" تومان"],["کسری بابت تاریخ شروع",d.start_deduction_toman==null?"تعیین نشده":Number(d.start_deduction_toman).toLocaleString("fa-IR")+" تومان"],["خالص پس از مساعده",d.net_payable_toman==null?"تعیین نشده":Number(d.net_payable_toman).toLocaleString("fa-IR")+" تومان"],["شماره شبا",d.sheba],["وضعیت شبا",d.sheba_status==="verified"?"تأییدشده":d.sheba_status==="pending"?"در انتظار":"ثبت نشده"]);}
- const overlay=document.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:9999;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px";
- const panel=document.createElement("div");panel.style.cssText="width:min(550px,100%);max-height:90vh;overflow:auto;background:#102b21;border:1px solid #d7b777;border-radius:18px;padding:18px";
- const heading=document.createElement("h2");heading.textContent="پرونده پرسنلی — "+s.full_name;panel.appendChild(heading);
- fields.forEach(([label,value])=>{const row=document.createElement("div");row.className="row";const k=document.createElement("span");k.textContent=label;const v=document.createElement("b");v.textContent=value===null||value===undefined||value===""?"تکمیل نشده":String(value);v.style.cssText="direction:auto;overflow-wrap:anywhere;text-align:left";row.append(k,v);panel.appendChild(row);});
- const note=document.createElement("p");note.className="muted";note.textContent="اطلاعات موجود در سامانه نمایش داده می‌شود؛ مساعده و خالص حقوق مربوط به ماه انتخاب‌شده است؛ ثبت پرداخت واقعی یا تأیید حضور از این صفحه انجام نمی‌شود.";panel.appendChild(note);
- if(["owner","executive"].includes(role)){
- const toggle=document.createElement("button");toggle.className="block";toggle.style.marginBottom="10px";toggle.textContent=s.active?"غیرفعال کردن پرسنل":"فعال کردن پرسنل";
- toggle.onclick=async()=>{const target=!s.active;if(!confirm("آیا از "+(target?"فعال‌سازی":"غیرفعال‌سازی")+" "+s.full_name+" اطمینان دارید؟ سوابق حذف نخواهد شد."))return;toggle.disabled=true;try{await rpc("rvctl_set_staff_active",{p_staff_id:s.id,p_active:target});overlay.remove();await loadStaff();msg("وضعیت "+s.full_name+" با موفقیت تغییر کرد.");}catch(e){msg("تغییر وضعیت انجام نشد: "+e.message,true);toggle.disabled=false;}};
- panel.appendChild(toggle);
+ const owner=["owner","executive"].includes(role);
+ const month=el("peopleMonth")?.value.trim()||"1405/08";
+ const payment=entry.payment;
+ const bankRow=payment?.source_row!=null
+   ?unifiedBankRows.find(x=>Number(x.row_number)===Number(payment.source_row))
+   :person?unifiedBankRows.find(x=>x.staff_name===person.full_name||x.suggested_staff_name===person.full_name):null;
+ const account=bankRow?.effective_iban||data.sheba||bankRow?.sheba||"";
+ const bankValid=bankRow?Boolean(bankRow.checksum_valid||bankRow.effective_iban):Boolean(data.sheba_status==="verified");
+ const accountHolder=bankRow?.holder||null;
+ const overlay=document.createElement("div");
+ overlay.className="rv-profile-overlay";
+ overlay.setAttribute("data-unified-profile",key);
+ overlay.setAttribute("role","dialog");
+ overlay.setAttribute("aria-modal","true");
+ const panel=document.createElement("div");
+ panel.className="rv-profile-panel";
+ const title=document.createElement("div");title.className="row";
+ title.innerHTML='<div><h2 style="margin:0;color:var(--gold)">'+safe(entry.name)+'</h2><div class="muted mini">'+safe(person?person.job_title+" · "+person.department:"ثبت در فهرست بانکی")+'</div></div><button type="button" class="outline action" data-close-profile>بستن ✕</button>';
+ panel.appendChild(title);
+ const add=html=>{const node=document.createElement("div");node.innerHTML=html;panel.appendChild(node);return node;};
+ if(financial){
+   add('<h3>حقوق و پرداخت · '+safe(month)+'</h3>'+
+     '<div class="rv-profile-facts">'+
+      profileFact("حقوق پایه ماهانه",profileMoney(data.salary_toman))+
+      profileFact("حقوق بر اساس تاریخ ورود",profileMoney(data.prorated_base_toman))+
+      profileFact("مساعده ماه",data.advance_toman==null?"نامشخص":Number(data.advance_toman).toLocaleString("fa-IR")+" تومان")+
+      profileFact("خالص قابل پرداخت",profileMoney(data.net_payable_toman))+
+     '</div>'+
+     (data.start_deduction_toman>0?'<p class="mini">کسر بابت تاریخ شروع: '+Number(data.start_deduction_toman).toLocaleString("fa-IR")+' تومان</p>':"")+
+     (data.uncovered_advance_toman>0?'<p class="danger mini">مانده مساعده برای تسویه بعدی: '+Number(data.uncovered_advance_toman).toLocaleString("fa-IR")+' تومان</p>':"")+
+     (data.salary_toman==null?'<p class="danger mini">حقوق پایه این پرونده هنوز تعیین نشده؛ خالص مبلغ قابل پرداخت مشخص نیست.</p>':""));
+   if(payment){
+     const paidSection=owner?manualPaymentCheckbox(payment,month):
+      '<div class="'+(payment.paid?'ok':'muted')+' mini" style="margin:12px 0">'+(payment.paid?'✓ پرداخت شد':'پرداخت نشده')+(payment.paid_at?' · '+safe(pretty(payment.paid_at)):'')+'</div>';
+     const paidNode=add(paidSection);
+     if(owner)wireManualPaymentCheckboxes(paidNode,"people");
+   }else add('<p class="muted mini">وضعیت پرداخت این پرونده هنوز قابل دریافت نیست.</p>');
+   add('<h3>شماره شبا</h3><div class="rv-profile-bank">'+
+      '<div class="bank-value">'+safe(account||"شماره شبا ثبت نشده")+'</div>'+
+      (account&&bankValid?'<button class="outline action" style="margin-top:10px" data-copy-sheba="'+safe(account)+'">کپی شبا</button>':"")+
+      (accountHolder?'<p class="muted mini">صاحب حساب طبق فهرست: '+safe(accountHolder)+'</p>':"")+
+      (bankRow&&!bankValid?'<p class="danger mini">شماره شبا از نظر رقم کنترلی نامعتبر است؛ برای انتقال وجه استفاده نشود.</p>':"")+
+      (bankRow?.correction_note?'<p class="muted mini">'+safe(bankRow.correction_note)+'</p>':"")+
+      (data.sheba_status==="verified"?'<p class="muted mini">تأیید مالک ثبت شده؛ مالکیت حساب از بانک مستقلاً استعلام نشده.</p>':"")+
+      '</div>');
+ }else{
+   add('<h3>اطلاعات پرسنلی</h3><p class="muted mini">اطلاعات محرمانه بانکی و حقوقی فقط برای سطوح مدیریتی و مالی مجاز نمایش داده می‌شود.</p>');
  }
- const close=document.createElement("button");close.className="block";close.textContent="بستن پرونده";close.onclick=()=>overlay.remove();panel.appendChild(close);overlay.appendChild(panel);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove()});document.body.appendChild(overlay);
+ add('<h3>مشخصات و قرارداد</h3>'+
+  '<div class="rv-profile-facts">'+
+   profileFact("نام",entry.name)+
+   profileFact("وضعیت",person?(person.active?"فعال":"غیرفعال"):"فاقد پرونده پرسنلی")+
+   profileFact("بخش",person?.department)+
+   profileFact("سمت",person?.job_title)+
+   profileFact("شروع همکاری",data.start_date)+
+   profileFact("شروع شیفت",data.regular_start)+
+   profileFact("پایان شیفت",data.regular_end)+
+   profileFact("حساب کاربری",person?(data.account_linked?"متصل":"متصل نشده"):"پرونده کاربری ندارد")+
+   profileFact("شروع قرارداد",data.contract_start)+
+   profileFact("پایان قرارداد",data.contract_end)+
+   profileFact("وضعیت قرارداد",data.contract_status==="active"?"فعال":data.contract_status==="draft"?"پیش‌نویس":data.contract_status==="ended"?"پایان‌یافته":data.contract_status==="cancelled"?"لغو شده":"ثبت نشده")+
+  '</div>'+
+  (financial&&data.guarantee_toman!=null?'<p class="muted mini">تضمین قرارداد: '+profileMoney(data.guarantee_toman)+'</p>':"")+
+  (financial&&data.contract_note?'<p class="muted mini">یادداشت قرارداد: '+safe(data.contract_note)+'</p>':"")+
+  (financial&&data.guarantee_note?'<p class="muted mini">توضیح تضمین: '+safe(data.guarantee_note)+'</p>':""));
+ const presence=person?unifiedPresence.find(x=>x.staff_id===person.id):null;
+ if(presence) add('<h3>آخرین وضعیت حضور</h3><p class="muted mini">'+
+    safe(presence.last_event==="in"?"ورود ثبت‌شده":presence.last_event==="out"?"خروج ثبت‌شده":"بدون ثبت اخیر")+
+    (presence.last_scan_at?' · '+safe(pretty(presence.last_scan_at)):'')+
+    (presence.review_note?' · '+safe(presence.review_note):'')+'</p>');
+ if(owner&&person){
+   const actions=add('<div class="row" style="margin-top:10px;flex-wrap:wrap">'+
+     '<button type="button" class="outline action" data-profile-salary>اصلاح حقوق پایه</button>'+
+     '<button type="button" class="outline action" data-profile-iban>اصلاح شبا</button>'+
+     '</div>');
+   actions.querySelector("[data-profile-salary]").onclick=async()=>{
+     const value=prompt("حقوق پایه ماهانه "+entry.name+" (تومان):",data.salary_toman??"");
+     if(value===null)return;
+     const n=Number(String(value).replace(/[,،\s]/g,""));
+     if(!Number.isSafeInteger(n)||n<=0){msg("مبلغ حقوق معتبر نیست.",true);return;}
+     const reason=prompt("علت اصلاح حقوق (حداقل ۸ حرف):","تأیید مستقیم مالک");
+     if(!reason||reason.trim().length<8){msg("علت حداقل ۸ حرف لازم است.",true);return;}
+     try{await rpc("rvctl_owner_salary_set",{p_staff_id:person.id,p_monthly_toman:n,p_reason:reason.trim()});await loadStaff();openStaffProfile(key);msg("حقوق پایه "+entry.name+" به‌روزرسانی شد.");}
+     catch(e){msg("اصلاح حقوق ناموفق: "+(e.message||e),true);}
+   };
+   actions.querySelector("[data-profile-iban]").onclick=async()=>{
+     const proposed=prompt("شماره شبای "+entry.name+" با IR:",data.sheba||"");
+     if(proposed===null)return;
+     const val=proposed.replace(/[\s-]/g,"").toUpperCase();
+     if(!/^IR\d{24}$/.test(val)||BigInt(val.slice(4)+"1827"+val.slice(2,4))%97n!==1n){msg("شماره شبا از نظر تعداد رقم یا رقم کنترلی صحیح نیست.",true);return;}
+     try{await rpc("rvctl_sheba_submit",{p_unit:"RV",p_person_id:person.id,p_sheba:val});await loadStaff();openStaffProfile(key);msg("شماره شبا ثبت شد و منتظر تأیید نهایی است.");}
+     catch(e){msg("اصلاح شبا ناموفق: "+(e.message||e),true);}
+   };
+ }
+ const warning=add('<p class="muted mini" style="margin-top:14px">اطلاعات فقط از سوابق ثبت‌شده RV CONTROL نمایش داده می‌شوند. تیک پرداخت به معنی ثبت دستی پس از واریز است و هیچ انتقال بانکی خودکاری انجام نمی‌دهد.</p>');
+ const dismiss=()=>{overlay.remove();};
+ title.querySelector("[data-close-profile]").onclick=dismiss;
+ overlay.addEventListener("click",e=>{if(e.target===overlay)dismiss();});
+ overlay.appendChild(panel);document.body.appendChild(overlay);
+ wireCopyButtons(panel);
 }
+
 async function loadDailyTimeAccounting(){
  if(!["owner","executive","manager","accountant","auditor"].includes(role))return;
  let box=el("dailyTimeAccounting");
@@ -566,7 +741,12 @@ function wireManualPaymentCheckboxes(root,view){
    try{
     await rpc("rvctl_manual_paid_set",{p_month:month,p_payment_key:key,p_paid:paid});
     msg(paid?"پرداخت "+person+" ثبت شد.":"وضعیت "+person+" به «پرداخت نشده» برگشت.");
-    if(view==="bank")await loadBanking();else await loadPayroll();
+    if(view==="bank")await loadBanking();
+    else if(view==="people"){
+      await loadStaff();
+      const key=root.closest("[data-unified-profile]")?.getAttribute("data-unified-profile");
+      if(key)openStaffProfile(key);
+    } else await loadPayroll();
    }catch(e){b.checked=!paid;b.disabled=false;msg("ثبت وضعیت پرداخت ناموفق: "+(e?.message||e),true);}
   };
  });
