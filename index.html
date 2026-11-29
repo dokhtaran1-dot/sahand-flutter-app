@@ -627,6 +627,15 @@ async function loadBanking(){
      return '<div class="row" style="align-items:flex-start"><div><b>'+safe(x.name)+'</b><div class="muted mini">'+safe(x.role_title)+' · '+safe(x.department)+'</div><div class="bank-value mini">'+safe(x.sheba||"—")+'</div></div><div><span class="tag">'+safe(status)+'</span>'+actions+'</div></div>';
    }).join("")||'<p class="muted">پرونده بانکی برای این حساب پیدا نشد.</p>';
    if(owner){
+     try{
+       const imported=await rpc("rvctl_owner_unmatched_iban_list");
+       const unlinked=imported.records||[];
+       const pending=imported.pending_salary_transfer||[];
+       const rows=unlinked.map(x=>'<div class="row" style="align-items:flex-start"><div><b>'+safe(x.name)+'</b><div class="muted mini">تأیید مالک · در انتظار اتصال به پرونده پرسنلی</div><div class="bank-value mini">'+safe(x.sheba)+' <button class="outline action" data-copy-sheba="'+safe(x.sheba)+'">کپی</button></div></div><span class="tag">'+(x.iban_checksum_valid?"فرمت معتبر":"نیازمند بررسی شماره")+'</span></div>').join("");
+       const advances=pending.map(x=>'<div class="mini">مساعده '+safe(x.name)+' ('+safe(x.jalali_month)+'): '+Number(x.amount_toman||0).toLocaleString("fa-IR")+' تومان · هنوز به پرونده کارمند متصل نشده است</div>').join("");
+       el("bankList").insertAdjacentHTML("beforeend",'<div class="card" style="margin-top:14px"><h3>شباهای تأیید مالک، بدون پرونده متصل ('+unlinked.length.toLocaleString("fa-IR")+')</h3><p class="muted mini">این شماره‌ها ذخیره شده‌اند و قابل کپی هستند، اما در لیست پرسنل نمایش داده نمی‌شوند تا نام صاحب حساب به پرونده مربوط وصل شود. انتقال وجهی انجام نشده است.</p>'+(rows||'<div class="muted mini">مورد باز وجود ندارد.</div>')+(advances?'<div class="info mini" style="margin-top:10px">'+advances+'</div>':"")+'</div>');
+       wireCopyButtons(el("bankList"));
+     }catch(e){el("bankList").insertAdjacentHTML("beforeend",'<p class="danger mini">نمایش شباهای بدون پرونده ممکن نشد: '+safe(e.message)+'</p>');}
      document.querySelectorAll("[data-sheba-review]").forEach(b=>b.onclick=async()=>{
        const id=b.getAttribute("data-sheba-review"),action=b.getAttribute("data-action");
        const note=prompt(action==="verified"?"یادداشت تأیید شبا:":"دلیل رد شبا:","بررسی توسط مالک")||"";
