@@ -10,6 +10,10 @@
 <style>
 :root{color-scheme:dark;--bg:#071913;--panel:#102b21;--panel2:#143c2c;--gold:#d7b777;--white:#f7f3e9;--muted:#b5c7bd;--line:#355a44;--red:#ed8e86}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Tahoma,"Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--white)}body{padding-bottom:35px}a{color:var(--gold)}button,input,select,textarea{font:inherit}button{border:0;border-radius:12px;padding:12px 16px;background:var(--gold);color:#17271d;font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.outline{background:transparent;border:1px solid var(--line);color:var(--white)}.danger{color:var(--red)}input,select,textarea{width:100%;border-radius:11px;border:1px solid var(--line);background:#0c241a;color:var(--white);padding:13px;outline:none}label{font-size:13px;color:var(--muted);margin-bottom:5px;display:block}input:focus,textarea:focus{border-color:var(--gold)}h1,h2,h3,p{margin:0}h2{font-size:19px;margin-bottom:15px}h3{font-size:15px}p{line-height:1.9}.wrap{width:min(970px,100%);margin:0 auto;padding:16px}.head{background:linear-gradient(130deg,#153c2c,#0b2018);border-bottom:1px solid #3d5d48;padding:20px 16px}.brand{display:flex;align-items:center;gap:15px;justify-content:center}.mark{border:1px solid var(--gold);padding:12px;border-radius:13px;color:var(--gold);font-size:24px;font-family:Georgia,serif;font-weight:700}.eng{color:var(--gold);font-size:20px;font-weight:800;letter-spacing:2px}.tiny{font-size:10px;letter-spacing:.7px;color:var(--muted)}.subtitle{margin-top:12px;text-align:center;color:#d4dfd3;font-size:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.muted{color:var(--muted);font-size:13px}.info{padding:11px 12px;border-radius:10px;background:#204430;color:#e4d6b3;font-size:13px;line-height:1.8;margin:12px 0}.err{color:#ffb2a7}.ok{color:#a7e8ba}.field{margin:10px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:16px;border:1px solid var(--line);border-radius:16px;background:#153a2a}.stat b{display:block;color:var(--gold);font-size:27px;margin-top:8px}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}.tabs button{font-size:11px;background:#17382b;color:#b9cebe;padding:10px 4px;min-height:44px}.tabs button.active{background:#2a5940;color:var(--gold)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #294837}.row:last-child{border-bottom:0}.tag{font-size:11px;border:1px solid #45624d;border-radius:20px;padding:5px 8px;color:#e6d09d;white-space:nowrap}.block{display:block;width:100%;margin:12px 0}.mini{font-size:12px}.qr-holder{display:flex;justify-content:center;align-items:center;background:#fff;border-radius:12px;padding:12px;min-height:240px;width:240px;max-width:100%;margin:12px auto}.qr-holder img,.qr-holder canvas{max-width:100%;height:auto}.hide{display:none!important}.foot{text-align:center;color:#a7bbae;font-size:10px;letter-spacing:1px;padding:18px}.action{padding:9px;font-size:12px}.input-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.bank-grid{display:grid;grid-template-columns:1fr;gap:10px}.bank-card{background:#0d241b;border:1px solid var(--line);border-right:5px solid var(--bank,#d7b777);border-radius:16px;padding:14px}.bank-card h3{color:var(--bank,#d7b777);margin-bottom:8px}.bank-line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #31513f;font-size:12px}.bank-line:last-child{border-bottom:0}.bank-value{direction:ltr;text-align:left;word-break:break-all;color:#fff}.balance{font-size:17px;font-weight:800;color:var(--gold)}.finance-rule{padding:10px 12px;border:1px solid #4b674f;border-radius:12px;margin:8px 0;background:#112d22}.finance-rule b{color:var(--gold)}@media(min-width:720px){.bank-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(4,1fr)}.wrap{padding:22px}.head{padding:25px}}@media(max-width:380px){.tabs button{font-size:10px}.eng{font-size:18px}}
+.manual-paid{display:flex;gap:9px;align-items:center;flex-wrap:wrap;cursor:pointer;border:1px solid var(--line);border-radius:12px;background:#0b241a;padding:10px;margin:8px 0;color:var(--white);font-size:12px}
+.manual-paid.is-paid{border-color:var(--gold);background:#203c2e}
+.manual-paid input[type="checkbox"]{width:21px;height:21px;flex:0 0 21px;accent-color:#d7b777;cursor:pointer;margin:0;padding:0}
+.manual-paid .paid-date{font-size:11px;color:#c9e3cc}
 </style>
 <script>
 /* Built-in lightweight Supabase REST/Auth adapter: no third-party JavaScript required for login. */
@@ -157,7 +161,7 @@ window.supabase={createClient:(base,key)=>{
   <div class="card">
    <div class="row"><h2 style="margin:0">حقوق و مساعده RV</h2><button id="refreshPayroll" class="outline action">به‌روزرسانی</button></div>
    <div class="field"><label>ماه محاسبه</label><input id="payrollMonth" value="1405/08" dir="ltr" placeholder="1405/08"></div>
-   <p class="muted">همه پرسنل فعال نمایش داده می‌شوند؛ مبلغ خالی به‌معنی «تعیین نشده» است و در جمع لحاظ نمی‌شود.</p>
+   <p class="muted">همه پرسنل فعال نمایش داده می‌شوند؛ مبلغ خالی به‌معنی «تعیین نشده» است و در جمع لحاظ نمی‌شود. تیک «پرداخت شد» فقط پس از واریز واقعی زده شود.</p><div id="payrollPaidTotals" class="info mini">در حال دریافت وضعیت پرداخت‌ها...</div>
    <div class="grid" style="margin-top:12px">
     <div class="stat"><span class="muted">حقوق پایه ثبت‌شده</span><b id="payroll-base-total" style="font-size:19px">—</b></div>
     <div class="stat"><span class="muted">کسر بابت تاریخ ورود</span><b id="payroll-start-deduction-total" style="font-size:19px">—</b></div>
@@ -180,6 +184,7 @@ window.supabase={createClient:(base,key)=>{
     <button id="saveSheba" class="block">ثبت / اصلاح شبا</button>
     <div class="info mini">ثبت شبا فقط برای پرونده همان شخص است و هیچ انتقال وجه یا پرداخت خودکاری انجام نمی‌دهد.</div>
   </div>
+  <div id="bankPaymentControls" class="card hide"><h2>ثبت دستی پرداخت حقوق</h2><div class="field"><label>ماه حقوق برای تیک «پرداخت شد»</label><input id="bankPaymentMonth" dir="ltr" value="1405/08" maxlength="7" placeholder="1405/08"></div><div id="bankPaymentTotals" class="muted">هنوز پرداختی ثبت نشده است.</div><p class="muted mini">پس از واریز واقعی، کنار هر شخص تیک «پرداخت شد» بزن. هر ماه جدا ذخیره می‌شود و سابقه اصلاحات می‌ماند. این بخش انتقال وجه انجام نمی‌دهد.</p></div>
   <div class="card"><h2 id="bankListTitle">وضعیت شباها</h2><div id="bankList"></div></div>
 </section>
 <section id="view-contracts" class="hide">
@@ -269,8 +274,9 @@ async function begin(){
  el("newQR").onclick=issueQR;el("scanButton").onclick=scanQR;el("makeRequest").onclick=createRequest;el("refreshPresence").onclick=loadPresenceBoard;
  el("staffSearch").oninput=renderStaff;el("staffStatus").onchange=renderStaff;
  el("saveShift").onclick=createShift;el("refreshShifts").onclick=loadShifts;
- el("refreshPayroll").onclick=loadPayroll;el("payrollMonth").onchange=loadPayroll;el("abanPreview").onclick=loadAbanPreview;
+ el("refreshPayroll").onclick=loadPayroll;el("payrollMonth").onchange=()=>{const m=el("payrollMonth").value.trim();if(!validPaymentMonth(m)){msg("ماه باید به شکل 1405/08 باشد.",true);return;}el("bankPaymentMonth").value=m;loadPayroll();};el("abanPreview").onclick=loadAbanPreview;
  el("refreshBank").onclick=loadBanking;el("saveSheba").onclick=saveSheba;
+ el("bankPaymentMonth").onchange=()=>{const m=el("bankPaymentMonth").value.trim();if(!validPaymentMonth(m)){msg("ماه باید به شکل 1405/08 باشد.",true);return;}el("payrollMonth").value=m;loadBanking();};
  el("refreshContracts").onclick=loadContracts;el("saveContract").onclick=saveContract;
  el("refreshAccess").onclick=loadAccess;
  const r=await db.auth.getSession();session=r.data.session;
@@ -541,11 +547,44 @@ function displayInternalLogin(v){
  return m?"0"+m[1]:x;
 }
 
+
+function validPaymentMonth(m){return /^(13|14)\d{2}\/(0[1-9]|1[0-2])$/.test(String(m||"").trim());}
+function manualPaymentCheckbox(item,month){
+ const paid=Boolean(item.paid);
+ const date=paid&&item.paid_at?'<span class="paid-date">ثبت: '+safe(pretty(item.paid_at))+'</span>':"";
+ return '<label class="manual-paid'+(paid?' is-paid':'')+'"><input type="checkbox" data-manual-paid="'+safe(item.payment_key)+'" data-payment-month="'+safe(month)+'" data-payment-person="'+safe(item.name)+'"'+(paid?' checked':'')+'><span>پرداخت شد · '+safe(item.name)+'</span>'+date+'</label>';
+}
+function wireManualPaymentCheckboxes(root,view){
+ root.querySelectorAll('input[data-manual-paid]').forEach(b=>{
+  b.onchange=async()=>{
+   const paid=b.checked,key=b.getAttribute("data-manual-paid"),month=b.getAttribute("data-payment-month"),person=b.getAttribute("data-payment-person");
+   const phrase=paid
+    ?"آیا حقوق «"+person+"» برای ماه "+month+" واقعاً پرداخت شده است؟\nاین تیک فقط ثبت دستی است."
+    :"علامت پرداخت «"+person+"» در ماه "+month+" برداشته شود؟\nسابقه اصلاح باقی می‌ماند.";
+   if(!confirm(phrase)){b.checked=!paid;return;}
+   b.disabled=true;
+   try{
+    await rpc("rvctl_manual_paid_set",{p_month:month,p_payment_key:key,p_paid:paid});
+    msg(paid?"پرداخت "+person+" ثبت شد.":"وضعیت "+person+" به «پرداخت نشده» برگشت.");
+    if(view==="bank")await loadBanking();else await loadPayroll();
+   }catch(e){b.checked=!paid;b.disabled=false;msg("ثبت وضعیت پرداخت ناموفق: "+(e?.message||e),true);}
+  };
+ });
+}
+
 async function loadPayroll(){
  if(!["owner","executive","auditor","accountant"].includes(role)){msg("این بخش محرمانه است.",true);return;}
  el("payroll-list").textContent="در حال بارگذاری...";
  const d=await loadControlBoard(true);if(!d)return;
  const records=(d.records||[]).filter(x=>x.active||Number(x.advance_toman||0)>0);
+ const month=el("payrollMonth").value.trim();
+ if(!validPaymentMonth(month)){msg("ماه حقوق نامعتبر است؛ مثل 1405/08 وارد کن.",true);return;}
+ let paymentData=null;try{paymentData=await rpc("rvctl_manual_paid_list",{p_month:month});}catch(e){msg("دریافت پرداخت‌ها ناموفق: "+(e.message||e),true);}
+ const byStaff=new Map((paymentData?.items||[]).filter(x=>x.staff_id).map(x=>[x.staff_id,x]));
+ const tracked=records.filter(x=>byStaff.has(x.id));
+ el("payrollPaidTotals").textContent=paymentData
+  ?"ماه "+month+": "+tracked.filter(x=>byStaff.get(x.id).paid).length.toLocaleString("fa-IR")+" نفر از "+tracked.length.toLocaleString("fa-IR")+" نفر در فهرست حقوق «پرداخت شد» دارند."
+  :"دریافت وضعیت پرداخت ممکن نشد.";
  const activeRecords=records.filter(x=>x.active);
  const known=activeRecords.filter(x=>x.salary_toman!==null&&x.salary_toman!==undefined);
  const baseTotal=known.reduce((sum,x)=>sum+Number(x.salary_toman||0),0);
@@ -568,6 +607,10 @@ async function loadPayroll(){
    const uncovered=Number(x.uncovered_advance_toman||0);
    const sheba=x.sheba?'<span dir="ltr" style="font-family:monospace">'+safe(x.sheba)+'</span> <button class="outline action" data-copy-sheba="'+safe(x.sheba)+'">کپی</button>':'<span class="danger">ثبت نشده</span>';
    const edit=["owner","executive"].includes(role)?'<button class="outline action" data-salary="'+safe(x.id)+'">ثبت/اصلاح حقوق</button>':'';
+   const pEntry=byStaff.get(x.id);
+   const paymentControl=pEntry?(["owner","executive"].includes(role)?manualPaymentCheckbox(pEntry,month):
+    '<div class="mini '+(pEntry.paid?'ok':'muted')+'">'+(pEntry.paid?'✓ پرداخت شد':'پرداخت نشده')+'</div>'):
+    '<div class="muted mini">پرونده پیگیری پرداخت تعریف نشده است.</div>';
    let calc='';
    if(salary!==null){
      calc+='<div class="mini">حقوق پایه: <b>'+salary.toLocaleString("fa-IR")+'</b> تومان</div>';
@@ -580,9 +623,10 @@ async function loadPayroll(){
      calc='<div class="danger">حقوق پایه تعیین نشده؛ خالص محاسبه نمی‌شود.</div>';
      if(adv>0)calc+='<div class="mini">مساعده ثبت‌شده: '+adv.toLocaleString("fa-IR")+' تومان</div>';
    }
-   return '<div class="card" style="margin:9px 0;padding:13px"><div class="row" style="align-items:flex-start"><div><b>'+safe(x.name)+(x.active?'':' <span class="danger mini">· غیرفعال / نیازمند تسویه</span>')+'</b><div class="muted mini">'+safe(x.job_title)+' · '+safe(x.department)+'</div><div class="muted mini">تاریخ ورود: '+safe(x.start_date||"ثبت نشده")+'</div><div class="muted mini">شبا: '+sheba+'</div></div><div style="text-align:left">'+calc+'<div style="margin-top:7px">'+edit+'</div></div></div></div>';
+   return '<div class="card" style="margin:9px 0;padding:13px"><div class="row" style="align-items:flex-start"><div><b>'+safe(x.name)+(x.active?'':' <span class="danger mini">· غیرفعال / نیازمند تسویه</span>')+'</b><div class="muted mini">'+safe(x.job_title)+' · '+safe(x.department)+'</div><div class="muted mini">تاریخ ورود: '+safe(x.start_date||"ثبت نشده")+'</div><div class="muted mini">شبا: '+sheba+'</div></div><div style="text-align:left">'+calc+'<div style="margin-top:7px">'+edit+'</div><div style="margin-top:8px">'+paymentControl+'</div></div></div></div>';
  }).join("")||'<p class="muted">اطلاعاتی وجود ندارد.</p>';
  wireCopyButtons(el("payroll-list"));
+ wireManualPaymentCheckboxes(el("payroll-list"),"payroll");
  document.querySelectorAll("[data-salary]").forEach(b=>b.onclick=async()=>{
    const id=b.getAttribute("data-salary"),rec=records.find(x=>x.id===id);if(!rec)return;
    const amount=prompt("حقوق پایه ماهانه "+rec.name+" به تومان:",rec.salary_toman??"");
@@ -615,6 +659,7 @@ async function loadBanking(){
    bankPeople=(d.people||[]).filter(x=>x.unit==="RV");
    const owner=["owner","executive"].includes(role);
    el("bankOwnerPicker").classList.toggle("hide",!owner);
+   el("bankPaymentControls").classList.toggle("hide",!owner);
    el("bankListTitle").textContent=owner?"وضعیت شباهای پرسنل":"شبای من";
    if(owner){
      el("bankStaff").innerHTML=bankPeople.map(x=>'<option value="'+safe(x.person_id)+'">'+safe(x.name)+' · '+safe(x.role_title)+'</option>').join("");
@@ -630,6 +675,22 @@ async function loadBanking(){
      try{
        const full=await rpc("rvctl_owner_full_iban_list");
        const all=full.rows||[];
+       const month=el("bankPaymentMonth").value.trim();
+       if(!validPaymentMonth(month)){msg("ماه پرداخت نامعتبر است؛ نمونه: 1405/08",true);return;}
+       let paymentInfo=null;
+       try{paymentInfo=await rpc("rvctl_manual_paid_list",{p_month:month});}
+       catch(e){msg("دریافت تیک‌های پرداخت ناموفق: "+(e.message||e),true);}
+       const paymentPerRow=new Map();
+       for(const p of paymentInfo?.items||[]){
+        if(p.source_row===null||p.source_row===undefined)continue;
+        const row=Number(p.source_row);
+        if(!paymentPerRow.has(row))paymentPerRow.set(row,[]);
+        paymentPerRow.get(row).push(p);
+       }
+       const paymentRows=(paymentInfo?.items||[]).filter(p=>p.source_row!==null&&p.source_row!==undefined);
+       el("bankPaymentTotals").textContent=paymentInfo
+        ?"ماه "+month+": "+paymentRows.filter(x=>x.paid).length.toLocaleString("fa-IR")+" پرداخت ثبت‌شده از "+paymentRows.length.toLocaleString("fa-IR")+" نفر (ردیف اول دو نفر جدا)."
+        :"دریافت تیک‌ها ناموفق است.";
        const statuses={
          linked_existing:"متصل به پرونده",
          name_variant_existing:"متصل با نام متفاوت",
@@ -660,11 +721,13 @@ async function loadBanking(){
          const staff=x.staff_name?'<div class="muted mini">پرونده: '+safe(x.staff_name)+'</div>':
            (x.suggested_staff_name?'<div class="muted mini">نام مشابه در پرونده‌ها: '+safe(x.suggested_staff_name)+'</div>':"");
          const ownerConfirmation=x.owner_approved?'<div class="mini">✓ تأیید مالک ثبت شده</div>':"";
-         return '<div class="row" style="align-items:flex-start"><div style="min-width:0"><b>'+Number(x.row_number).toLocaleString("fa-IR")+'. '+safe(x.person)+'</b>'+ownerConfirmation+'<div class="bank-value mini" dir="ltr">'+safe(x.sheba)+copy+'</div>'+correctedRow+staff+note+'</div><span class="'+(ok||corrected?"tag":"danger mini")+'">'+safe(status)+'</span></div>';
+         const paidToggles=(paymentPerRow.get(Number(x.row_number))||[]).map(p=>manualPaymentCheckbox(p,month)).join("");
+         return '<div class="row" style="align-items:flex-start"><div style="min-width:0"><b>'+Number(x.row_number).toLocaleString("fa-IR")+'. '+safe(x.person)+'</b>'+ownerConfirmation+'<div class="bank-value mini" dir="ltr">'+safe(x.sheba)+copy+'</div>'+correctedRow+staff+note+paidToggles+'</div><span class="'+(ok||corrected?"tag":"danger mini")+'">'+safe(status)+'</span></div>';
        }).join("");
        el("bankList").insertAdjacentHTML("afterbegin",
          '<div class="card" style="margin:14px 0"><h3>فهرست کامل ۲۴ شبا — ثبت‌شده توسط مالک</h3><p class="muted mini">مالک هر ۲۴ ردیف را تأیید کرده است. صحت کنترل ریاضی شبا مستقل از تأیید مالک نمایش داده می‌شود؛ صحت مالکیت بانکی به‌صورت مستقل بررسی نشده و هیچ انتقال وجه خودکاری انجام نمی‌شود.</p>'+rows+'</div>');
        wireCopyButtons(el("bankList"));
+       wireManualPaymentCheckboxes(el("bankList"),"bank");
      }catch(e){el("bankList").insertAdjacentHTML("afterbegin",'<p class="danger mini">نمایش فهرست کامل ۲۴ شبا ممکن نشد: '+safe(e.message)+'</p>');}
      try{
        const imported=await rpc("rvctl_owner_unmatched_iban_list");
