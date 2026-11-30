@@ -36,11 +36,22 @@ void main() {
       'RV Lounge Impérial Classique': 'rv_real_imperial.jpg',
       'Salon Noir': 'rv_real_noir.jpg',
       'Salon Privé': 'rv_real_prive.png',
-      'Grand Salon': 'rv_real_grand.png',
+      'Grand Salon': 'RV_grand_salon_header.png',
     }.entries) {
       expect(File('assets/image/${item.value}').lengthSync(), greaterThan(100000));
       expect(entry, contains(item.value));
       expect(gallery, contains("'${item.key}', 'assets/image/${item.value}'"));
+    }
+  });
+  test('Approved Grand Salon and Imperial collection assets are wired', () {
+    final entry = File('lib/src/royal_village_entry_page.dart').readAsStringSync();
+    expect(entry, contains("static const _grand = 'assets/image/RV_grand_salon_header.png'"));
+    expect(entry, isNot(contains("label: const Text('مشاهدهٔ گالری')")));
+    final imperial = File('lib/src/imperial_black_diamond_page.dart').readAsStringSync();
+    for (final asset in ['imperial_fruit.webp', 'imperial_blue.webp', 'imperial_emerald.webp', 'imperial_hookah.webp']) {
+      expect(File('assets/image/$asset').lengthSync(), greaterThan(100000));
+      expect(imperial, contains(asset));
+      expect(entry, isNot(contains(asset)));
     }
   });
   test('All seven circular portal targets map to the original sections', () {

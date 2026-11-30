@@ -14,7 +14,7 @@ class RvGalleryPage extends StatelessWidget {
     _SalonItem('Salon Jardin', 'assets/image/rv_real_jardin.jpg', 'assets/image/salon_jardin.png'),
     _SalonItem('Salon Lumière', 'assets/image/rv_real_lumiere.jpg', 'assets/image/Salon_lumiere.png'),
     _SalonItem('Salon Doré', 'assets/image/rv_real_dore.jpg', 'assets/image/salon_dore.png'),
-    _SalonItem('Grand Salon', 'assets/image/rv_real_grand.png', 'assets/image/Rv_page2.png'),
+    _SalonItem('Grand Salon', 'assets/image/RV_grand_salon_header.png', 'assets/image/Rv_page2.png'),
     _SalonItem('Salon Royal', 'assets/image/rv_real_royal.jpg', 'assets/image/Salon_royal.png'),
     _SalonItem('Salon Privé', 'assets/image/rv_real_prive.png', 'assets/image/Salon_prive.png'),
     _SalonItem('Salon Noir', 'assets/image/rv_real_noir.jpg', 'assets/image/Salon_noir.png'),
