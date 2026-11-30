@@ -21,6 +21,10 @@
 .rv-unit-option.active{background:#315a3d;border-color:var(--gold);color:#fff}
 .rv-unit-option b{font-size:17px;display:block}
 .rv-unit-extra{background:transparent;border:1px solid var(--line);color:var(--muted);padding:9px;font-size:11px}
+.rv-paid-label{display:inline-block;font-size:11px;font-weight:650;margin-inline-start:9px;padding:3px 8px;border:1px solid #76b98a;border-radius:30px;color:#d6f5df;background:#1b4730;white-space:nowrap}
+.rv-unpaid-label{display:inline-block;font-size:11px;font-weight:500;margin-inline-start:9px;padding:3px 8px;border:1px solid var(--line);border-radius:30px;color:var(--muted);white-space:nowrap}
+.rv-modal-input{display:block;width:100%;margin:6px 0 12px}
+.rv-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 @media(max-width:420px){.rv-unit-option{font-size:11px;padding:11px 3px}.rv-unit-option b{font-size:15px}}
 .rv-person-entry strong{display:block;color:var(--gold);font-size:16px}
 .rv-person-entry small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
@@ -174,7 +178,8 @@ window.supabase={createClient:(base,key)=>{
       <button id="peopleUnassignedButton" type="button" class="rv-unit-extra">شماره‌های بانکی بدون واحد مشخص: <span id="peopleUnassignedCount">۰</span></button>
     </div>
     <p class="muted" style="margin-top:9px">روی اسم هر نفر بزن تا اطلاعات همان بخش در یک پرونده باز شود. اطلاعات RV، RM و پارکینگ با هم مخلوط نمی‌شوند.</p>
-    <div id="peopleMonthBox" class="field"><label>ماه حقوق و پرداخت RV</label><input id="peopleMonth" value="1405/08" maxlength="7" dir="ltr" placeholder="1405/08"></div>
+    <div id="peopleMonthBox" class="field"><label>ماه حقوق و وضعیت پرداخت RM / RV</label><input id="peopleMonth" value="1405/08" maxlength="7" dir="ltr" placeholder="1405/08"></div>
+    <div id="peopleAdminActions" class="hide"><button id="peopleAddPerson" type="button" class="outline action">+ افزودن نفر به همین بخش</button></div>
     <input id="staffSearch" placeholder="جست‌وجوی نام شخص" aria-label="جست‌وجوی پرسنل">
     <div id="staffSummary" class="muted mini" style="margin-top:9px"></div>
     <div id="staffList" style="margin-top:12px"></div>
@@ -278,7 +283,7 @@ window.supabase={createClient:(base,key)=>{
 const PROJECT="https://wtwbemwyntvocdilaukk.supabase.co";
 const KEY="sb_publishable_7bhOR_5xd4ByIpOWM0jrWg_VMHNVUkH";
 const el=id=>document.getElementById(id);
-let db=null,role=null,tab="dashboard",session=null,qrToken=null,qrTimer=null,requests=[],staff=[],controlData=null,controlRecords=[],bankPeople=[],accessUsers=[],contractRows=[],unifiedPaymentData=null,unifiedBankRows=[],unifiedRoster=[],unifiedPresence=[],royalMallPeople=[],royalMallLoadError="",selectedPeopleUnit="RV";
+let db=null,role=null,tab="dashboard",session=null,qrToken=null,qrTimer=null,requests=[],staff=[],controlData=null,controlRecords=[],bankPeople=[],accessUsers=[],contractRows=[],unifiedPaymentData=null,unifiedBankRows=[],unifiedRoster=[],unifiedPresence=[],royalMallPeople=[],royalMallLoadError="",parkingPeople=[],parkingLoadError="",rmPaymentData=null,selectedPeopleUnit="RV";
 const roles={owner:"مالک",executive:"مدیرعامل / دسترسی کلی",manager:"مدیر اجرایی",chef:"سرآشپز",stock:"انبار",procurement:"خرید",cashier:"صندوق",accountant:"حسابدار",auditor:"حسابرس",staff:"کارمند",kiosk:"دستگاه QR"};
 const statLabel={requested:"درخواست",stock_checked:"کنترل انبار",approved:"تأیید خرید",purchased:"خریداری شد",received:"تحویل انبار",accounted:"ثبت مالی",audited:"حسابرسی شد",rejected:"رد شد"};
 const stageNext={requested:"stock_checked",stock_checked:"approved",approved:"purchased",purchased:"received",received:"accounted",accounted:"audited"};
@@ -322,6 +327,7 @@ async function begin(){
    el("staffSearch").value="";
    renderStaff();
  };
+ el("peopleAddPerson").onclick=()=>{if(["RV","RM","PARK"].includes(selectedPeopleUnit))openPersonEditor(selectedPeopleUnit,null);};
  el("peopleMonth").onchange=async()=>{
   const m=el("peopleMonth").value.trim();
   if(!validPaymentMonth(m)){msg("ماه را مثل 1405/08 وارد کن.",true);return;}
@@ -392,7 +398,7 @@ async function prepare(){
   else nav(["owner","executive"].includes(role)?"people":["manager","auditor"].includes(role)?"dashboard":role==="kiosk"?"kiosk":"attendance");
  }catch(e){show("pending");}
 }
-async function logout(){await db.auth.signOut();session=null;role=null;qrToken=null;royalMallPeople=[];unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;selectedPeopleUnit="RV";show("auth");}
+async function logout(){await db.auth.signOut();session=null;role=null;qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;selectedPeopleUnit="RV";show("auth");}
 function nav(next){
  if(next==="finance"&&!["owner","executive","accountant","auditor"].includes(role)){msg("دسترسی به اطلاعات مالی برای این حساب مجاز نیست.",true);return;}
  tab=next;el("flash").classList.add("hide");
@@ -523,7 +529,11 @@ async function loadStaff(){
      catch(e){unifiedBankRows=[];msg("فهرست شباها دریافت نشد: "+(e.message||e),true);}
      try{const m=await rpc("rvctl_royal_mall_directory");royalMallPeople=m.records||[];royalMallLoadError="";}
      catch(e){royalMallPeople=[];royalMallLoadError=e.message||String(e);}
-   }else{unifiedBankRows=[];royalMallPeople=[];royalMallLoadError="";}
+     try{rmPaymentData=await rpc("rvctl_rm_manual_paid_list",{p_month:month});}
+     catch(e){rmPaymentData=null;msg("وضعیت پرداخت RM دریافت نشد: "+(e.message||e),true);}
+     try{const d=await rpc("rvctl_owner_parking_directory");parkingPeople=d.records||[];parkingLoadError="";}
+     catch(e){parkingPeople=[];parkingLoadError=e.message||String(e);}
+   }else{unifiedBankRows=[];royalMallPeople=[];royalMallLoadError="";parkingPeople=[];parkingLoadError="";rmPaymentData=null;}
    if(["owner","executive","manager"].includes(role)){
      try{const d=await rpc("rvctl_presence_board");unifiedPresence=d.records||[];}
      catch(e){unifiedPresence=[];}
@@ -541,8 +551,9 @@ function renderStaff(){
  const rvPeople=unifiedRoster.filter(x=>x.person);
  const headings={RV:"رویال ویلیج رستوران (RV)",RM:"مجتمع رویال مال (RM)",PARK:"پارکینگ",UNASSIGNED:"شماره‌های بانکی بدون واحد مشخص"};
  el("peopleUnitHeading").textContent=headings[unit]||headings.RV;
- el("peopleMonthBox").classList.toggle("hide",!["owner","executive","accountant","auditor"].includes(role)||unit!=="RV");
+ el("peopleMonthBox").classList.toggle("hide",!["owner","executive","accountant","auditor"].includes(role)||!["RV","RM"].includes(unit));
  el("peopleUnassignedBox").classList.toggle("hide",!owner||unassigned.length===0);
+ el("peopleAdminActions").classList.toggle("hide",!owner||!["RV","RM","PARK"].includes(unit));
  el("peopleUnassignedCount").textContent=unassigned.length.toLocaleString("fa-IR");
  document.querySelectorAll("[data-people-unit]").forEach(b=>{
    const active=b.dataset.peopleUnit===unit;
@@ -550,18 +561,20 @@ function renderStaff(){
  });
  el("peopleUnassignedButton").classList.toggle("active",unit==="UNASSIGNED");
  const query=(el("staffSearch")?.value||"").trim().replace(/ي/g,"ی").replace(/ك/g,"ک");
+ const rmPaidMap=new Map((rmPaymentData?.items||[]).map(x=>[x.staff_id,x]));
  let entries=[];
- if(unit==="RV")entries=rvPeople.map(x=>({key:x.key,name:x.name,subtitle:x.person?.job_title+" · "+x.person?.department+(x.person?.active?"":" · غیرفعال"),target:"rv"}));
- else if(unit==="RM")entries=royalMallPeople.map(x=>({key:"mall:"+x.id,name:x.name,subtitle:x.position+" · "+x.department+(x.active?"":" · غیرفعال"),target:"mall"}));
- else if(unit==="UNASSIGNED")entries=unassigned.map(x=>({key:x.key,name:x.name,subtitle:"بانکی؛ واحد سازمانی هنوز مشخص نیست",target:"rv"}));
- else if(unit==="PARK")entries=[];
+ if(unit==="RV")entries=rvPeople.map(x=>({key:x.key,name:x.name,subtitle:x.person?.job_title+" · "+x.person?.department+(x.person?.active?"":" · غیرفعال"),target:"rv",paid:x.payment?Boolean(x.payment.paid):null}));
+ else if(unit==="RM")entries=royalMallPeople.map(x=>({key:"mall:"+x.id,name:x.name,subtitle:x.position+" · "+x.department+(x.active?"":" · غیرفعال"),target:"mall",paid:rmPaidMap.has(x.id)?Boolean(rmPaidMap.get(x.id).paid):null}));
+ else if(unit==="UNASSIGNED")entries=unassigned.map(x=>({key:x.key,name:x.name,subtitle:"بانکی؛ واحد سازمانی هنوز مشخص نیست",target:"rv",paid:null}));
+ else if(unit==="PARK")entries=parkingPeople.map(x=>({key:"park:"+x.id,name:x.name,subtitle:x.position+" · "+x.department+(x.active?"":" · غیرفعال"),target:"park",paid:null}));
  const visible=entries.filter(x=>(x.name+" "+x.subtitle).replace(/ي/g,"ی").replace(/ك/g,"ک").includes(query));
  el("staffTotalCount").textContent=entries.length.toLocaleString("fa-IR");
  if(unit==="RM"){
   el("staffSummary").textContent=royalMallLoadError?"دریافت پرونده‌های RM ممکن نشد: "+royalMallLoadError:
    royalMallPeople.length.toLocaleString("fa-IR")+" پرونده از سامانه حقوق RM؛ وضعیت مالی مستقل از RV";
  }else if(unit==="PARK"){
-  el("staffSummary").textContent="فقط پرونده‌های پارکینگ؛ فعلاً هیچ شخصی از منبع مجزای پارکینگ ثبت نشده است.";
+  el("staffSummary").textContent=parkingLoadError?"دریافت پارکینگ ناموفق: "+parkingLoadError:
+    parkingPeople.length.toLocaleString("fa-IR")+" پرونده مستقل پارکینگ";
  }else if(unit==="UNASSIGNED"){
   el("staffSummary").textContent="این افراد تا تعیین واحد به RV، RM یا پارکینگ منتقل نمی‌شوند؛ نام‌های مشابه نیز خودکار ادغام نمی‌شوند.";
  }else{
@@ -570,19 +583,46 @@ function renderStaff(){
  }
  if(!entries.length){
    el("staffList").innerHTML=unit==="PARK"
-    ?'<div class="card"><b>پارکینگ</b><p class="muted">این بخش کاملاً جداست. هنوز پرونده پرسنلی تأییدشده‌ای برای پارکینگ در پایگاه داده فعلی وجود ندارد؛ موردی از RV یا RM به این قسمت منتقل نشده است.</p></div>'
+    ?'<div class="card"><b>پارکینگ</b><p class="muted">در حال حاضر پرونده‌ای برای پارکینگ ثبت نشده است. از «+ افزودن نفر» استفاده کن.</p></div>'
     :unit==="RM"&&royalMallLoadError?'<p class="danger mini">عدم دسترسی به اطلاعات RM. اطلاعات RV به جای آن نمایش داده نمی‌شود.</p>'
     :'<p class="muted">پرونده‌ای در این بخش ثبت نشده است.</p>';
    return;
  }
- el("staffList").innerHTML=visible.map(x=>
-    '<button type="button" class="rv-person-entry" data-person-unit="'+safe(x.target)+'" data-unified-person="'+safe(x.key)+'"><strong>'+safe(x.name)+'</strong><small>'+safe(x.subtitle)+'</small></button>'
- ).join("")||'<p class="muted">شخصی با این نام در همین بخش پیدا نشد.</p>';
+ el("staffList").innerHTML=visible.map(x=>{
+   const paidBadge=x.paid===null?"":'<span class="'+(x.paid?"rv-paid-label":"rv-unpaid-label")+'">'+(x.paid?"✓ پرداخت شد":"پرداخت نشده")+'</span>';
+   return '<button type="button" class="rv-person-entry" data-person-unit="'+safe(x.target)+'" data-unified-person="'+safe(x.key)+'"><strong>'+safe(x.name)+paidBadge+'</strong><small>'+safe(x.subtitle)+'</small></button>';
+ }).join("")||'<p class="muted">شخصی با این نام در همین بخش پیدا نشد.</p>';
  el("staffList").querySelectorAll("[data-unified-person]").forEach(button=>{
-   button.onclick=()=>button.dataset.personUnit==="mall"
-     ?openRoyalMallProfile(button.dataset.unifiedPerson.slice(5))
-     :openStaffProfile(button.dataset.unifiedPerson);
+   button.onclick=()=>button.dataset.personUnit==="mall"?
+     openRoyalMallProfile(button.dataset.unifiedPerson.slice(5)):
+     button.dataset.personUnit==="park"?
+     openParkingProfile(button.dataset.unifiedPerson.slice(5)):
+     openStaffProfile(button.dataset.unifiedPerson);
  });
+}
+function rmPaidCheckbox(item,month){
+ const checked=item?.paid?' checked':'';
+ return '<label class="manual-paid'+(item?.paid?' is-paid':'')+'"><input type="checkbox" data-rm-paid="'+safe(item.staff_id)+'" data-rm-month="'+safe(month)+'" data-rm-person="'+safe(item.name)+'"'+checked+'><span>پرداخت شد · '+safe(item.name)+'</span>'+(item?.paid_at?'<span class="paid-date">تاریخ ثبت: '+safe(pretty(item.paid_at))+'</span>':'')+'</label>';
+}
+function wireRmPaidCheckbox(root){
+ const input=root.querySelector("[data-rm-paid]");
+ if(!input)return;
+ input.onchange=async()=>{
+  const paid=input.checked;
+  const person=input.dataset.rmPerson;
+  const month=input.dataset.rmMonth;
+  const id=input.dataset.rmPaid;
+  if(!confirm(paid?"آیا حقوق RM برای «"+person+"» در ماه "+month+" واقعاً واریز شده است؟":"آیا تیک پرداخت «"+person+"» برداشته شود؟")){
+   input.checked=!paid;return;
+  }
+  input.disabled=true;
+  try{
+   await rpc("rvctl_rm_manual_paid_set",{p_month:month,p_person_id:id,p_paid:paid});
+   await loadStaff();
+   openRoyalMallProfile(id);
+   msg(paid?"پرداخت RM برای "+person+" ثبت شد.":"وضعیت RM به پرداخت نشده برگشت.");
+  }catch(e){input.checked=!paid;input.disabled=false;msg("ثبت وضعیت RM ناموفق بود: "+(e.message||e),true);}
+ };
 }
 function openRoyalMallProfile(id){
  if(!["owner","executive"].includes(role))return;
@@ -593,6 +633,8 @@ function openRoyalMallProfile(id){
  overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");
  const panel=document.createElement("div");panel.className="rv-profile-panel";
  const status={draft:"پیش‌نویس (پرداخت تأیید نشده)",approved:"تأییدشده",paid:"پرداخت‌شده",not_entered:"ثبت نشده"}[d.payroll_status]||d.payroll_status||"ثبت نشده";
+ const month=el("peopleMonth").value.trim();
+ const payment=(rmPaymentData?.items||[]).find(x=>x.staff_id===id)||null;
  const title=document.createElement("div");title.className="row";
  title.innerHTML='<div><h2 style="margin:0;color:var(--gold)">'+safe(d.name)+'</h2><div class="muted mini">رویال مال (RM) · '+safe(d.department)+'</div></div><button type="button" class="outline action" data-close-profile>بستن ✕</button>';
  panel.appendChild(title);
@@ -600,6 +642,7 @@ function openRoyalMallProfile(id){
  body.innerHTML='<h3>مشخصات رویال مال</h3><div class="rv-profile-facts">'+
   profileFact("نام",d.name)+profileFact("سمت",d.position)+profileFact("بخش",d.department)+
   profileFact("وضعیت همکاری",d.active?"فعال":"غیرفعال")+
+  profileFact("تاریخ ورود کامل",d.start_date||"ثبت نشده")+
   '</div><h3>آخرین گزارش حقوق RM</h3>'+
   '<p class="muted mini">منبع: سامانه مستقل حقوق رویال مال. اطلاعات مربوط به آخرین دوره ثبت‌شده است؛ نه ماه انتخاب‌شده برای RV.</p>'+
   '<div class="rv-profile-facts">'+
@@ -614,6 +657,12 @@ function openRoyalMallProfile(id){
   '<h3>حساب بانکی</h3><p class="muted mini">شماره شبا در منبع مستقل پرسنل RM ثبت نشده است؛ هیچ شماره‌ای از فهرست RV به‌صورت خودکار به این شخص نسبت داده نمی‌شود.</p>'+
   '<p class="muted mini">پرداخت‌های RM مستقل از وضعیت پرداخت RV نگهداری می‌شود. از این پنجره پرداختی صادر یا تأیید نمی‌شود.</p>';
  panel.appendChild(body);
+ const paidBox=document.createElement("div");
+ paidBox.innerHTML='<h3>ثبت دستی پرداخت RM · '+safe(month)+'</h3>'+
+   '<p class="muted mini">این تیک مستقل از وضعیت پیش‌نویس مالی RM است؛ فقط بعد از واریز واقعی ثبت کن.</p>'+
+   (payment?rmPaidCheckbox(payment,month):'<p class="muted mini">اطلاعات پرداخت RM در دسترس نیست.</p>');
+ panel.appendChild(paidBox);
+ if(payment)wireRmPaidCheckbox(paidBox);
  title.querySelector("[data-close-profile]").onclick=()=>overlay.remove();
  overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove()});
  overlay.appendChild(panel);document.body.appendChild(overlay);
@@ -651,9 +700,10 @@ function openStaffProfile(key){
      '<div class="rv-profile-facts">'+
       profileFact("حقوق پایه ماهانه",profileMoney(data.salary_toman))+
       profileFact("حقوق بر اساس تاریخ ورود",profileMoney(data.prorated_base_toman))+
-      profileFact("مساعده ماه",data.advance_toman==null?"نامشخص":Number(data.advance_toman).toLocaleString("fa-IR")+" تومان")+
+      profileFact("مساعده قابل کسر",data.advance_toman==null?"نامشخص":Number(data.advance_toman).toLocaleString("fa-IR")+" تومان")+
       profileFact("خالص قابل پرداخت",profileMoney(data.net_payable_toman))+
      '</div>'+
+     (Number(data.advance_forgiven_toman||0)>0?'<p class="ok mini">✓ مساعده '+Number(data.advance_forgiven_toman).toLocaleString("fa-IR")+' تومان بخشوده شد؛ در خالص حقوق این ماه کسر نمی‌شود.</p>':"")+
      (data.start_deduction_toman>0?'<p class="mini">کسر بابت تاریخ شروع: '+Number(data.start_deduction_toman).toLocaleString("fa-IR")+' تومان</p>':"")+
      (data.uncovered_advance_toman>0?'<p class="danger mini">مانده مساعده برای تسویه بعدی: '+Number(data.uncovered_advance_toman).toLocaleString("fa-IR")+' تومان</p>':"")+
      (data.salary_toman==null?'<p class="danger mini">حقوق پایه این پرونده هنوز تعیین نشده؛ خالص مبلغ قابل پرداخت مشخص نیست.</p>':""));
@@ -795,7 +845,7 @@ async function loadControlBoard(noisy=true){
  if(!["owner","executive","accountant","auditor"].includes(role))return null;
  try{
    const month=(el("payrollMonth")?.value||"1405/08").trim();
-   const d=await rpc("rvctl_rv_control_board",{p_jalali_month:month});
+   const d=await rpc("rvctl_rv_control_board_effective",{p_jalali_month:month});
    controlData=d;controlRecords=d.records||[];
    const s=d.summary||{};
    if(el("setup-total"))el("setup-total").textContent=s.total??"—";
