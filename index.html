@@ -306,6 +306,8 @@ function show(id){["loading","auth","pending","app"].forEach(x=>el(x).classList.
 function msg(value,bad=false){const box=el("flash");box.textContent=value;box.classList.remove("hide");box.classList.toggle("err",bad);}
 function authMessage(value,bad=false){el("authMsg").textContent=value;el("authMsg").classList.remove("hide");el("authMsg").classList.toggle("err",bad);}
 function pretty(t){try{return new Date(t).toLocaleString("fa-IR",{timeZone:"Asia/Tehran",dateStyle:"short",timeStyle:"short"});}catch(e){return t||"";}}
+function prettyFull(t){try{return new Date(t).toLocaleString("fa-IR-u-ca-persian",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});}catch(e){return t||"";}}
+function latinDigits(t){return String(t||"").replace(/[۰-۹]/g,ch=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(ch))).replace(/[٠-٩]/g,ch=>String("٠١٢٣٤٥٦٧٨٩".indexOf(ch)));}
 async function rpc(name,args={}){const r=await db.rpc(name,args);if(r.error)throw r.error;return r.data;}
 async function begin(){
  if(!window.supabase){el("loading").textContent="اتصال کتابخانه امنیتی برقرار نشد. اینترنت یا فیلتر CDN را بررسی کنید.";return;}
@@ -602,7 +604,7 @@ function renderStaff(){
 }
 function rmPaidCheckbox(item,month){
  const checked=item?.paid?' checked':'';
- return '<label class="manual-paid'+(item?.paid?' is-paid':'')+'"><input type="checkbox" data-rm-paid="'+safe(item.staff_id)+'" data-rm-month="'+safe(month)+'" data-rm-person="'+safe(item.name)+'"'+checked+'><span>پرداخت شد · '+safe(item.name)+'</span>'+(item?.paid_at?'<span class="paid-date">تاریخ ثبت: '+safe(pretty(item.paid_at))+'</span>':'')+'</label>';
+ return '<label class="manual-paid'+(item?.paid?' is-paid':'')+'"><input type="checkbox" data-rm-paid="'+safe(item.staff_id)+'" data-rm-month="'+safe(month)+'" data-rm-person="'+safe(item.name)+'"'+checked+'><span>پرداخت شد · '+safe(item.name)+'</span>'+(item?.paid_at?'<span class="paid-date">تاریخ ثبت: '+safe(prettyFull(item.paid_at))+'</span>':'')+'</label>';
 }
 function wireRmPaidCheckbox(root){
  const input=root.querySelector("[data-rm-paid]");
@@ -624,6 +626,122 @@ function wireRmPaidCheckbox(root){
   }catch(e){input.checked=!paid;input.disabled=false;msg("ثبت وضعیت RM ناموفق بود: "+(e.message||e),true);}
  };
 }
+
+function displayUnitPerson(unit,id){
+ if(unit==="RV")openStaffProfile("staff:"+id);
+ else if(unit==="RM")openRoyalMallProfile(id);
+ else if(unit==="PARK")openParkingProfile(id);
+}
+function loadPersonAdminHistory(panel,unit,id){
+ if(!["owner","executive"].includes(role))return;
+ const host=document.createElement("div");
+ host.innerHTML='<h3>تاریخچه کامل ثبت تغییرات</h3><p class="muted mini">در حال دریافت سابقه ویرایش...</p>';
+ panel.appendChild(host);
+ rpc("rvctl_owner_person_history",{p_unit:unit,p_person_id:id}).then(data=>{
+  const records=data?.records||[];
+  host.innerHTML='<h3>تاریخچه تغییرات</h3>'+
+   (records.length?records.map(x=>
+    '<div class="rv-profile-bank"><b>'+safe({create:"افزودن",update:"ویرایش مشخصات و تاریخ",archive:"غیرفعال‌سازی (حذف نمایشی)",restore:"بازگردانی"}[x.action]||x.action)+'</b>'+
+    '<div class="muted mini">تاریخ و ساعت: '+safe(prettyFull(x.changed_at))+'</div>'+
+    (x.after?.start_date?'<div class="mini">تاریخ ورود بعد از تغییر: '+safe(x.after.start_date)+'</div>':"")+
+    (x.note?'<div class="muted mini">'+safe(x.note)+'</div>':"")+
+    '</div>').join(""):'<p class="muted mini">تغییراتی که از زمان فعال‌سازی مدیریت پرونده‌ها ثبت شده‌اند اینجا نمایش داده می‌شوند.</p>');
+ }).catch(e=>{host.textContent="دریافت تاریخچه انجام نشد: "+(e.message||e);});
+}
+function appendPersonActions(panel,unit,person){
+ if(!["owner","executive"].includes(role)||!person?.id)return;
+ const menu=document.createElement("div");
+ menu.innerHTML='<h3>مدیریت همین پرونده</h3>'+
+   '<div class="rv-profile-actions">'+
+   '<button type="button" class="outline action" data-edit-person>ویرایش مشخصات / تاریخ ورود</button>'+
+   '<button type="button" class="outline action" data-archive-person>'+(person.active?"حذف از فعال‌ها (حفظ سوابق)":"بازگردانی به فعال‌ها")+'</button>'+
+   '</div>';
+ panel.appendChild(menu);
+ menu.querySelector("[data-edit-person]").onclick=()=>openPersonEditor(unit,person);
+ menu.querySelector("[data-archive-person]").onclick=async()=>{
+  const disable=Boolean(person.active);
+  if(!confirm(disable?
+   "«"+(person.name||person.full_name)+"» از فهرست فعال‌های "+unit+" حذف شود؟\nشماره شبا، سوابق حقوق و پرداخت حفظ می‌شوند.":
+   "«"+(person.name||person.full_name)+"» دوباره فعال شود؟"))return;
+  const btn=menu.querySelector("[data-archive-person]");btn.disabled=true;
+  try{
+    await rpc("rvctl_owner_people_manage",{p_unit:unit,p_action:disable?"archive":"restore",p_person_id:person.id});
+    await loadStaff();displayUnitPerson(unit,person.id);
+    msg("وضعیت پرسنل ثبت شد و سوابق قبلی محفوظ است.");
+  }catch(e){btn.disabled=false;msg("تغییر وضعیت انجام نشد: "+(e.message||e),true);}
+ };
+ loadPersonAdminHistory(panel,unit,person.id);
+}
+function openPersonEditor(unit,person){
+ if(!["owner","executive"].includes(role)||!["RV","RM","PARK"].includes(unit))return;
+ const existing=Boolean(person?.id);
+ const name=person?.full_name||person?.name||"";
+ const position=person?.job_title||person?.position||"";
+ const dept=person?.department|| (unit==="PARK"?"پارکینگ":"");
+ let start=person?.start_date||null;
+ if(!start&&unit==="RV"&&existing)
+  start=controlRecords.find(x=>x.id===person.id)?.start_date||null;
+ const layer=document.createElement("div");layer.className="rv-profile-overlay";layer.style.zIndex="10020";
+ layer.setAttribute("role","dialog");layer.setAttribute("aria-modal","true");
+ const panel=document.createElement("div");panel.className="rv-profile-panel";
+ panel.innerHTML='<h2 style="color:var(--gold)">'+(existing?"ویرایش پرونده":"افزودن پرسنل")+' · '+safe(unit)+'</h2>'+
+  '<p class="muted mini">تاریخ ورود را کامل به صورت ۱۴۰۵/۰۸/۲۰ وارد کن. حذف نفر فقط غیرفعال می‌کند؛ سوابق حقوق و پرداخت پاک نمی‌شوند.</p>'+
+  '<form data-person-edit-form>'+
+   '<label for="rvEditFullName">نام و نام خانوادگی</label><input id="rvEditFullName" class="rv-modal-input" required maxlength="120" value="'+safe(name)+'">'+
+   '<label for="rvEditPosition">سمت</label><input id="rvEditPosition" class="rv-modal-input" required maxlength="120" value="'+safe(position)+'">'+
+   '<label for="rvEditDepartment">بخش</label><input id="rvEditDepartment" class="rv-modal-input" required maxlength="100" value="'+safe(dept)+'">'+
+   '<label for="rvEditStart">تاریخ ورود کامل (شمسی)</label><input id="rvEditStart" class="rv-modal-input" dir="ltr" maxlength="10" placeholder="1405/08/20" value="'+safe(start||"")+'">'+
+   '<div class="rv-profile-actions"><button type="submit" data-save-person>ذخیره پرونده</button><button type="button" class="outline action" data-cancel-person>انصراف</button></div>'+
+  '</form>';
+ const dismiss=()=>layer.remove();
+ panel.querySelector("[data-cancel-person]").onclick=dismiss;
+ panel.querySelector("[data-person-edit-form]").onsubmit=async ev=>{
+  ev.preventDefault();
+  const n=panel.querySelector("#rvEditFullName").value.trim();
+  const p=panel.querySelector("#rvEditPosition").value.trim();
+  const d=panel.querySelector("#rvEditDepartment").value.trim();
+  const dt=latinDigits(panel.querySelector("#rvEditStart").value.trim());
+  if(n.length<2||p.length<2||d.length<2){msg("نام، سمت و بخش باید کامل باشند.",true);return;}
+  if(dt&&!/^14\d{2}\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])$/.test(dt)){
+   msg("تاریخ ورود باید کامل و به شکل 1405/08/20 باشد.",true);return;
+  }
+  const save=panel.querySelector("[data-save-person]");save.disabled=true;
+  try{
+   const result=await rpc("rvctl_owner_people_manage",{
+      p_unit:unit,p_action:existing?"update":"create",
+      p_person_id:existing?person.id:null,
+      p_name:n,p_position:p,p_department:d,p_start_date:dt||null
+   });
+   dismiss();
+   document.querySelectorAll("[data-unified-profile]").forEach(x=>x.remove());
+   await loadStaff();
+   if(result?.id)displayUnitPerson(unit,result.id);
+   msg(existing?"مشخصات و تاریخ کامل به‌روز شدند.":"پرسنل جدید به بخش "+unit+" افزوده شد.");
+  }catch(e){save.disabled=false;msg("ذخیره پرونده ممکن نشد: "+(e.message||e),true);}
+ };
+ layer.addEventListener("click",e=>{if(e.target===layer)dismiss();});
+ layer.appendChild(panel);document.body.appendChild(layer);
+}
+function openParkingProfile(id){
+ if(!["owner","executive"].includes(role))return;
+ const p=parkingPeople.find(x=>x.id===id);if(!p)return;
+ document.querySelectorAll("[data-unified-profile]").forEach(x=>x.remove());
+ const layer=document.createElement("div");layer.className="rv-profile-overlay";
+ layer.setAttribute("data-unified-profile","park:"+id);
+ layer.setAttribute("role","dialog");layer.setAttribute("aria-modal","true");
+ const panel=document.createElement("div");panel.className="rv-profile-panel";
+ panel.innerHTML='<div class="row"><div><h2 style="color:var(--gold);margin:0">'+safe(p.name)+'</h2><p class="muted mini">پارکینگ · اطلاعات مستقل</p></div><button class="outline action" data-park-close>بستن ✕</button></div>'+
+ '<h3>مشخصات و تاریخ کامل</h3><div class="rv-profile-facts">'+
+ profileFact("نام",p.name)+profileFact("سمت",p.position)+profileFact("بخش",p.department)+
+ profileFact("تاریخ ورود",p.start_date)+profileFact("وضعیت",p.active?"فعال":"غیرفعال")+
+ profileFact("تاریخ ایجاد پرونده",p.created_at?prettyFull(p.created_at):"ثبت نشده")+
+ '</div><p class="muted mini">پرونده پارکینگ مستقل از RM و RV است؛ حقوق، شبا یا پرداخت دیگر واحدها به این نفر نسبت داده نمی‌شود.</p>';
+ appendPersonActions(panel,"PARK",p);
+ panel.querySelector("[data-park-close]").onclick=()=>layer.remove();
+ layer.addEventListener("click",e=>{if(e.target===layer)layer.remove()});
+ layer.appendChild(panel);document.body.appendChild(layer);
+}
+
 function openRoyalMallProfile(id){
  if(!["owner","executive"].includes(role))return;
  const d=royalMallPeople.find(x=>x.id===id);if(!d)return;
@@ -651,7 +769,7 @@ function openRoyalMallProfile(id){
   profileFact("حقوق پایه",profileMoney(d.base_toman))+
   profileFact("پاداش",profileMoney(d.bonus_toman))+
   profileFact("کسورات",profileMoney(d.deduction_toman))+
-  profileFact("تاریخ ثبت پرداخت",d.paid_at?pretty(d.paid_at):"ثبت نشده")+
+  profileFact("تاریخ ثبت پرداخت",d.paid_at?prettyFull(d.paid_at):"ثبت نشده")+
   '</div>'+
   (d.payroll_note?'<p class="muted mini">یادداشت مالی RM: '+safe(d.payroll_note)+'</p>':"")+
   '<h3>حساب بانکی</h3><p class="muted mini">شماره شبا در منبع مستقل پرسنل RM ثبت نشده است؛ هیچ شماره‌ای از فهرست RV به‌صورت خودکار به این شخص نسبت داده نمی‌شود.</p>'+
@@ -663,6 +781,7 @@ function openRoyalMallProfile(id){
    (payment?rmPaidCheckbox(payment,month):'<p class="muted mini">اطلاعات پرداخت RM در دسترس نیست.</p>');
  panel.appendChild(paidBox);
  if(payment)wireRmPaidCheckbox(paidBox);
+ appendPersonActions(panel,"RM",d);
  title.querySelector("[data-close-profile]").onclick=()=>overlay.remove();
  overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove()});
  overlay.appendChild(panel);document.body.appendChild(overlay);
@@ -730,7 +849,7 @@ function openStaffProfile(key){
    profileFact("وضعیت",person?(person.active?"فعال":"غیرفعال"):"فاقد پرونده پرسنلی")+
    profileFact("بخش",person?.department)+
    profileFact("سمت",person?.job_title)+
-   profileFact("شروع همکاری",data.start_date)+
+   profileFact("تاریخ ورود کامل",data.start_date)+
    profileFact("شروع شیفت",data.regular_start)+
    profileFact("پایان شیفت",data.regular_end)+
    profileFact("حساب کاربری",person?(data.account_linked?"متصل":"متصل نشده"):"پرونده کاربری ندارد")+
@@ -770,6 +889,7 @@ function openStaffProfile(key){
      catch(e){msg("اصلاح شبا ناموفق: "+(e.message||e),true);}
    };
  }
+ if(owner&&person)appendPersonActions(panel,"RV",person);
  const warning=add('<p class="muted mini" style="margin-top:14px">اطلاعات فقط از سوابق ثبت‌شده RV CONTROL نمایش داده می‌شوند. تیک پرداخت به معنی ثبت دستی پس از واریز است و هیچ انتقال بانکی خودکاری انجام نمی‌دهد.</p>');
  const dismiss=()=>{overlay.remove();};
  title.querySelector("[data-close-profile]").onclick=dismiss;
@@ -875,7 +995,7 @@ function displayInternalLogin(v){
 function validPaymentMonth(m){return /^(13|14)\d{2}\/(0[1-9]|1[0-2])$/.test(String(m||"").trim());}
 function manualPaymentCheckbox(item,month){
  const paid=Boolean(item.paid);
- const date=paid&&item.paid_at?'<span class="paid-date">ثبت: '+safe(pretty(item.paid_at))+'</span>':"";
+ const date=paid&&item.paid_at?'<span class="paid-date">ثبت: '+safe(prettyFull(item.paid_at))+'</span>':"";
  return '<label class="manual-paid'+(paid?' is-paid':'')+'"><input type="checkbox" data-manual-paid="'+safe(item.payment_key)+'" data-payment-month="'+safe(month)+'" data-payment-person="'+safe(item.name)+'"'+(paid?' checked':'')+'><span>پرداخت شد · '+safe(item.name)+'</span>'+date+'</label>';
 }
 function wireManualPaymentCheckboxes(root,view){
