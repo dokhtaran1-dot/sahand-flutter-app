@@ -6,6 +6,7 @@ import 'imperial_black_diamond_page.dart';
 import 'reservation_page.dart';
 import 'royal_club_game_page.dart';
 import 'rv_gallery_page.dart';
+import 'rv_guest_memories_page.dart';
 import 'salon_detail_page.dart';
 import 'rv_booking_poster_page.dart';
 
@@ -243,7 +244,7 @@ class RoyalVillageEntryPage extends StatelessWidget {
     backgroundColor: const Color(0xFF061710),
     appBar: AppBar(backgroundColor: const Color(0xFF061710), foregroundColor: _gold,
       title: const Text('LE ROYAL VILLAGE CAFÉ', style: TextStyle(fontFamily: 'serif', fontSize: 17)),
-      actions: [IconButton(tooltip: 'گالری', icon: const Icon(Icons.photo_library_outlined), onPressed: () => _openGallery(context))]),
+      actions: [IconButton(tooltip: 'گالری سالن‌ها', icon: const Icon(Icons.photo_library_outlined), onPressed: () => _openGallery(context))]),
     body: ListView(children: [
       AspectRatio(aspectRatio: 4 / 3, child: Image.asset(
         'assets/image/RV_grand_salon_header.png',
@@ -264,6 +265,25 @@ class RoyalVillageEntryPage extends StatelessWidget {
         for (var i = 0; i < _salons.length; i++) SizedBox(width: (constraints.maxWidth - 12) / 2, child: _SalonCard(name: _salons[i], image: 'assets/image/${_realPhotos[i]}', onTap: () => _showFullPhoto(context, _salons[i], 'assets/image/${_realPhotos[i]}'))),
         SizedBox(width: constraints.maxWidth, child: _SalonCard(name: 'Grand Salon', image: 'assets/image/RV_grand_salon_header.png', onTap: () => _showFullPhoto(context, 'Grand Salon', 'assets/image/RV_grand_salon_header.png'))),
       ]))),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+        child: OutlinedButton(
+          key: const Key('rv:guest-memories'),
+          style: OutlinedButton.styleFrom(foregroundColor: _gold,
+            side: const BorderSide(color: _gold), padding: const EdgeInsets.all(18),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => const RvGuestMemoriesPage())),
+          child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.photo_camera_outlined, size: 28),
+            SizedBox(width: 14),
+            Flexible(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('گالری مهمانان', textDirection: TextDirection.rtl, style: TextStyle(fontSize: 17)),
+              Text('ROYAL MEMORIES', style: TextStyle(fontFamily: 'serif', letterSpacing: 2)),
+            ])),
+          ]),
+        ),
+      ),
       const Padding(padding: EdgeInsets.only(bottom: 32), child: Text('POWERED BY SAHAND CONSORTIUM', textAlign: TextAlign.center, style: TextStyle(fontSize: 10, letterSpacing: 2, color: _gold))),
     ]),
   );

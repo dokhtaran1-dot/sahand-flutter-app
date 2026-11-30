@@ -54,6 +54,16 @@ void main() {
       expect(entry, isNot(contains(asset)));
     }
   });
+  test('RV footer opens a separate approved-guest-only gallery', () {
+    final entry = File('lib/src/royal_village_entry_page.dart').readAsStringSync();
+    final guest = File('lib/src/rv_guest_memories_page.dart').readAsStringSync();
+    expect(entry, contains("key: const Key('rv:guest-memories')"));
+    expect(entry, contains('const RvGuestMemoriesPage()'));
+    expect(guest, contains('assets/image/rv_guest_approved_'));
+    expect(guest, contains('p.startsWith(RvGuestMemoriesPage.assetPrefix)'));
+    expect(guest, isNot(contains('rv_real_')));
+    expect(guest, contains('InteractiveViewer'));
+  });
   test('All seven circular portal targets map to the original sections', () {
     final source = File('lib/src/home_page.dart').readAsStringSync();
     final mapping = <String, int>{};
