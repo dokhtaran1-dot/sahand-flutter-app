@@ -583,6 +583,9 @@ function renderStaff(){
  el("peopleMonthBox").classList.toggle("hide",!["owner","executive","accountant","auditor"].includes(role)||!["RV","RM"].includes(unit));
  el("peopleUnassignedBox").classList.toggle("hide",!owner||unassigned.length===0);
  el("peopleAdminActions").classList.toggle("hide",!owner||!["RV","RM","PARK"].includes(unit));
+ el("peopleRosterSwitch").classList.toggle("hide",!["RV","RM","PARK"].includes(unit));
+ el("peopleShowActive").classList.toggle("active",selectedPeopleRosterView==="active");
+ el("peopleShowArchive").classList.toggle("active",selectedPeopleRosterView==="archive");
  el("peopleUnassignedCount").textContent=unassigned.length.toLocaleString("fa-IR");
  document.querySelectorAll("[data-people-unit]").forEach(b=>{
    const active=b.dataset.peopleUnit===unit;
@@ -592,12 +595,25 @@ function renderStaff(){
  const query=(el("staffSearch")?.value||"").trim().replace(/ي/g,"ی").replace(/ك/g,"ک");
  const rmPaidMap=new Map((rmPaymentData?.items||[]).map(x=>[x.staff_id,x]));
  let entries=[];
- if(unit==="RV")entries=rvPeople.map(x=>({key:x.key,name:x.name,subtitle:x.person?.job_title+" · "+x.person?.department+(x.person?.active?"":" · غیرفعال"),target:"rv",paid:x.payment?Boolean(x.payment.paid):null}));
- else if(unit==="RM")entries=royalMallPeople.map(x=>({key:"mall:"+x.id,name:x.name,subtitle:x.position+" · "+x.department+(x.active?"":" · غیرفعال"),target:"mall",paid:rmPaidMap.has(x.id)?Boolean(rmPaidMap.get(x.id).paid):null}));
- else if(unit==="UNASSIGNED")entries=unassigned.map(x=>({key:x.key,name:x.name,subtitle:"بانکی؛ واحد سازمانی هنوز مشخص نیست",target:"rv",paid:null}));
- else if(unit==="PARK")entries=parkingPeople.map(x=>({key:"park:"+x.id,name:x.name,subtitle:x.position+" · "+x.department+(x.active?"":" · غیرفعال"),target:"park",paid:null}));
+ if(unit==="RV")entries=rvPeople.filter(x=>Boolean(x.person?.active)===(selectedPeopleRosterView==="active")).map(x=>({
+   key:x.key,name:x.name,subtitle:x.person?.job_title+" · "+x.person?.department,
+   target:"rv",paid:x.payment?Boolean(x.payment.paid):null,
+   exit:exitedPeople.find(a=>a.staff_id===x.person.id)||null
+ }));
+ else if(unit==="RM")entries=royalMallPeople.filter(x=>Boolean(x.active)===(selectedPeopleRosterView==="active")).map(x=>({
+   key:"mall:"+x.id,name:x.name,subtitle:x.position+" · "+x.department,target:"mall",
+   paid:rmPaidMap.has(x.id)?Boolean(rmPaidMap.get(x.id).paid):null,exit:null
+ }));
+ else if(unit==="UNASSIGNED")entries=unassigned.map(x=>({key:x.key,name:x.name,subtitle:"بانکی؛ واحد سازمانی هنوز مشخص نیست",target:"rv",paid:null,exit:null}));
+ else if(unit==="PARK")entries=parkingPeople.filter(x=>Boolean(x.active)===(selectedPeopleRosterView==="active")).map(x=>({
+   key:"park:"+x.id,name:x.name,subtitle:x.position+" · "+x.department,target:"park",paid:null,exit:null
+ }));
  const visible=entries.filter(x=>(x.name+" "+x.subtitle).replace(/ي/g,"ی").replace(/ك/g,"ک").includes(query));
  el("staffTotalCount").textContent=entries.length.toLocaleString("fa-IR");
+ el("peopleShowArchive").textContent="بایگانی خروجی‌ها ("+
+   (unit==="RV"?rvPeople.filter(x=>!x.person?.active).length:
+    unit==="RM"?royalMallPeople.filter(x=>!x.active).length:
+    unit==="PARK"?parkingPeople.filter(x=>!x.active).length:0).toLocaleString("fa-IR")+")";
  if(unit==="RM"){
   el("staffSummary").textContent=royalMallLoadError?"دریافت پرونده‌های RM ممکن نشد: "+royalMallLoadError:
    royalMallPeople.length.toLocaleString("fa-IR")+" پرونده از سامانه حقوق RM؛ وضعیت مالی مستقل از RV";
@@ -607,19 +623,28 @@ function renderStaff(){
  }else if(unit==="UNASSIGNED"){
   el("staffSummary").textContent="این افراد تا تعیین واحد به RV، RM یا پارکینگ منتقل نمی‌شوند؛ نام‌های مشابه نیز خودکار ادغام نمی‌شوند.";
  }else{
-  el("staffSummary").textContent=rvPeople.length.toLocaleString("fa-IR")+" پرونده پرسنلی RV"+
-   (unifiedPaymentData?" · "+rvPeople.filter(x=>x.payment?.paid).length.toLocaleString("fa-IR")+" پرداخت علامت‌خورده":"");
+  el("staffSummary").textContent=entries.length.toLocaleString("fa-IR")+
+    (selectedPeopleRosterView==="archive"?" پرونده بایگانی RV":" پرسنل فعال RV")+
+    (selectedPeopleRosterView==="archive"?
+      " · تاریخ تسویه و مدت کار فقط در صورت ثبت واقعی نمایش داده می‌شود":
+      (unifiedPaymentData?" · "+rvPeople.filter(x=>x.person?.active&&x.payment?.paid).length.toLocaleString("fa-IR")+" پرداخت علامت‌خورده":""));
  }
  if(!entries.length){
-   el("staffList").innerHTML=unit==="PARK"
+   el("staffList").innerHTML=unit==="PARK"&&selectedPeopleRosterView==="active"
     ?'<div class="card"><b>پارکینگ</b><p class="muted">در حال حاضر پرونده‌ای برای پارکینگ ثبت نشده است. از «+ افزودن نفر» استفاده کن.</p></div>'
     :unit==="RM"&&royalMallLoadError?'<p class="danger mini">عدم دسترسی به اطلاعات RM. اطلاعات RV به جای آن نمایش داده نمی‌شود.</p>'
-    :'<p class="muted">پرونده‌ای در این بخش ثبت نشده است.</p>';
+    :'<p class="muted">'+(selectedPeopleRosterView==="archive"?"هیچ شخص غیرفعالی در بایگانی این بخش وجود ندارد.":"پرونده فعالی در این بخش ثبت نشده است.")+'</p>';
    return;
  }
  el("staffList").innerHTML=visible.map(x=>{
-   const paidBadge=x.paid===null?"":'<span class="'+(x.paid?"rv-paid-label":"rv-unpaid-label")+'">'+(x.paid?"✓ پرداخت شد":"پرداخت نشده")+'</span>';
-   return '<button type="button" class="rv-person-entry" data-person-unit="'+safe(x.target)+'" data-unified-person="'+safe(x.key)+'"><strong>'+safe(x.name)+paidBadge+'</strong><small>'+safe(x.subtitle)+'</small></button>';
+   const archive=selectedPeopleRosterView==="archive";
+   const paidBadge=archive?"":x.paid===null?"":'<span class="'+(x.paid?"rv-paid-label":"rv-unpaid-label")+'">'+(x.paid?"✓ پرداخت شد":"پرداخت نشده")+'</span>';
+   const settled=archive&&x.exit?.settlement_status==="owner_reported_fully_settled"
+     ?'<span class="rv-paid-label">تسویه '+Number(x.exit.settlement_amount_toman||0).toLocaleString("fa-IR")+' تومان</span>':"";
+   const detail=archive&&x.exit?
+      ' · تاریخ آخرین کار: '+safe(x.exit.last_work_day_jalali||"ثبت نشده")+
+      ' · مدت کار: '+(x.exit.start_date&&x.exit.last_work_day_jalali?"به سوابق مراجعه شود":"نامشخص"):"";
+   return '<button type="button" class="rv-person-entry" data-person-unit="'+safe(x.target)+'" data-unified-person="'+safe(x.key)+'"><strong>'+safe(x.name)+paidBadge+settled+'</strong><small>'+safe(x.subtitle)+detail+'</small></button>';
  }).join("")||'<p class="muted">شخصی با این نام در همین بخش پیدا نشد.</p>';
  el("staffList").querySelectorAll("[data-unified-person]").forEach(button=>{
    button.onclick=()=>button.dataset.personUnit==="mall"?
@@ -693,6 +718,7 @@ function appendPersonActions(panel,unit,person){
   const btn=menu.querySelector("[data-archive-person]");btn.disabled=true;
   try{
     await rpc("rvctl_owner_people_manage",{p_unit:unit,p_action:disable?"archive":"restore",p_person_id:person.id});
+    selectedPeopleRosterView=disable?"archive":"active";
     await loadStaff();displayUnitPerson(unit,person.id);
     msg("وضعیت پرسنل ثبت شد و سوابق قبلی محفوظ است.");
   }catch(e){btn.disabled=false;msg("تغییر وضعیت انجام نشد: "+(e.message||e),true);}
@@ -917,6 +943,45 @@ function openStaffProfile(key){
    };
  }
  if(owner&&person)appendPersonActions(panel,"RV",person);
+ if(owner&&person&&!person.active){
+   const archived=exitedPeople.find(a=>a.staff_id===person.id)||null;
+   const summary=add('<h3>بایگانی خروج و تسویه</h3>'+
+     '<div class="rv-profile-facts">'+
+       profileFact("تاریخ شروع کار",archived?.start_date||data.start_date)+
+       profileFact("آخرین روز کاری",archived?.last_work_day_jalali)+
+       profileFact("تاریخ واقعی تسویه",archived?.settlement_date_jalali)+
+       profileFact("وضعیت تسویه",archived?.settlement_status==="owner_reported_fully_settled"?"تسویه‌شده به تأیید مالک":"هنوز تسویه ثبت نشده")+
+       profileFact("مبلغ تسویه",archived?.settlement_status==="owner_reported_fully_settled"?profileMoney(archived.settlement_amount_toman):"ثبت نشده")+
+       profileFact("تاریخ ثبت در سامانه",archived?.recorded_at?prettyFull(archived.recorded_at):"ثبت نشده")+
+     '</div>'+
+     '<p class="muted mini">تاریخ پرداخت واقعی و روز آخر کار از تاریخ ثبت سامانه حدس زده نمی‌شود؛ سوابق حقوق و پرداخت حذف نشده‌اند.</p>'+
+     '<button class="outline action" data-edit-exit-settlement>ثبت / اصلاح تسویه</button>');
+   summary.querySelector("[data-edit-exit-settlement]").onclick=async()=>{
+     const amountRaw=prompt("مبلغ تسویه به تومان (نه میلیون تومان):",archived?.settlement_amount_toman??"");
+     if(amountRaw===null)return;
+     const amount=latinDigits(amountRaw).replace(/[,،\s]/g,"");
+     if(!/^\d+$/.test(amount)||!Number.isSafeInteger(Number(amount))){
+       msg("مبلغ تسویه معتبر نیست.",true);return;
+     }
+     const settlementDate=prompt("تاریخ واقعی پرداخت به شمسی (YYYY/MM/DD)؛ اگر معلوم نیست خالی بگذار:",archived?.settlement_date_jalali||"");
+     if(settlementDate===null)return;
+     const lastDay=prompt("آخرین روز کار (YYYY/MM/DD)؛ اگر معلوم نیست خالی بگذار:",archived?.last_work_day_jalali||"");
+     if(lastDay===null)return;
+     const validDate=x=>!x||/^14\d{2}\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])$/.test(latinDigits(x.trim()));
+     if(!validDate(settlementDate)||!validDate(lastDay)){msg("تاریخ کامل شمسی معتبر نیست.",true);return;}
+     const note=prompt("توضیح ثبت تسویه:","تسویه کامل طبق تأیید مدیریت");
+     if(note===null)return;
+     try{
+       await rpc("rvctl_owner_exit_archive_settle",{
+         p_staff_id:person.id,p_amount_toman:Number(amount),
+         p_settlement_date_jalali:latinDigits(settlementDate.trim())||null,
+         p_last_work_day_jalali:latinDigits(lastDay.trim())||null,
+         p_note:note
+       });
+       await loadStaff();openStaffProfile(key);msg("تسویه در بایگانی ثبت شد؛ هیچ واریز بانکی انجام نشد.");
+     }catch(e){msg("ثبت تسویه ناموفق: "+(e.message||e),true);}
+   };
+ }
  const warning=add('<p class="muted mini" style="margin-top:14px">اطلاعات فقط از سوابق ثبت‌شده RV CONTROL نمایش داده می‌شوند. تیک پرداخت به معنی ثبت دستی پس از واریز است و هیچ انتقال بانکی خودکاری انجام نمی‌دهد.</p>');
  const dismiss=()=>{overlay.remove();};
  title.querySelector("[data-close-profile]").onclick=dismiss;
