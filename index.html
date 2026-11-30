@@ -1053,6 +1053,99 @@ async function createShift(){
  }catch(e){msg("ثبت شیفت ناموفق بود: "+e.message,true);}
  finally{el("saveShift").disabled=false;}
 }
+
+function jalaliTodayInput(){
+ try{
+   const parts=new Intl.DateTimeFormat("en-US-u-ca-persian",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+   const p=Object.fromEntries(parts.filter(x=>["year","month","day"].includes(x.type)).map(x=>[x.type,x.value]));
+   return p.year&&p.month&&p.day?p.year+"/"+p.month+"/"+p.day:"";
+ }catch(e){return "";}
+}
+function pettyCashKindLabel(kind){
+ return {opening:"مانده اولیه",topup:"واریز به تنخواه",expense:"هزینه از تنخواه",correction_plus:"اصلاح افزایشی مانده",correction_minus:"اصلاح کاهشی مانده"}[kind]||kind;
+}
+async function loadPettyCash(){
+ const box=el("pettyCashFunds");
+ if(!box)return;
+ if(!["owner","executive"].includes(role)){box.textContent="مشاهده تنخواه فقط برای مالک و مدیرعامل مجاز است.";return;}
+ box.innerHTML='<p class="muted">در حال دریافت دو حساب تنخواه...</p>';
+ try{
+   const data=await rpc("rvctl_owner_pettycash_snapshot");
+   const funds=(data.funds||[]).sort((a,b)=>a.fund_code==="RV"?-1:b.fund_code==="RV"?1:0);
+   box.innerHTML=funds.map(f=>{
+     const opened=Boolean(f.opened);
+     const balance=opened?Number(f.balance_toman||0).toLocaleString("fa-IR")+" تومان":"هنوز ثبت نشده";
+     const entries=f.entries||[];
+     const label=f.fund_code==="RV"?"رویال ویلیج (RV)":"رویال مال (RM)";
+     const bank=f.bank_name+" · "+f.bank_holder;
+     const type=opened?
+       '<select data-cash-kind><option value="topup">واریز / شارژ تنخواه</option><option value="expense">هزینه از تنخواه</option><option value="correction_plus">اصلاح افزایش (+)</option><option value="correction_minus">اصلاح کاهش (−)</option></select>':
+       '<div class="muted mini">مرحله اول: مانده اولیه این واحد را خودت ثبت کن.</div><input type="hidden" data-cash-kind value="opening">';
+     const history=entries.length?
+       '<details style="margin-top:12px"><summary>سوابق تنخواه ('+entries.length.toLocaleString("fa-IR")+' مورد آخر)</summary>'+
+       entries.map(e=>{
+         const negative=["expense","correction_minus"].includes(e.kind);
+         return '<div class="row" style="align-items:flex-start;padding:10px 2px;border-top:1px solid var(--line)">'+
+          '<div style="min-width:0"><b>'+safe(pettyCashKindLabel(e.kind))+'</b>'+
+           '<div class="mini">'+safe(e.date_jalali)+' · '+safe(e.description)+'</div>'+
+           (e.reference?'<div class="muted mini">رسید: '+safe(e.reference)+'</div>':"")+
+           '<div class="muted mini">ثبت در سامانه: '+safe(prettyFull(e.recorded_at))+'</div></div>'+
+          '<b class="'+(negative?'danger':'ok')+'">'+(negative?'−':'+')+Number(e.amount_toman||0).toLocaleString("fa-IR")+'</b></div>';
+       }).join("")+'</details>':
+       '<p class="muted mini">هنوز هیچ ردیف واریز یا هزینه‌ای ثبت نشده است.</p>';
+     return '<div class="rv-cash-fund"><h3 style="margin:0">'+safe(label)+'</h3>'+
+       '<div class="rv-profile-facts" style="margin-top:12px">'+
+       profileFact("موجودی ثبت‌شده",balance)+
+       profileFact("کل شارژها",opened?Number(f.deposits_toman||0).toLocaleString("fa-IR")+" تومان":"ثبت نشده")+
+       '</div>'+
+       '<p class="muted mini">مرجع واریز: '+safe(bank)+'</p>'+
+       '<div class="bank-value mini" dir="ltr">'+safe(f.bank_iban)+'</div>'+
+       '<button class="outline action" data-copy-sheba="'+safe(f.bank_iban)+'" style="margin-top:6px">کپی شبای بانک تجارت</button>'+
+       '<form data-petty-form="'+safe(f.fund_code)+'" style="margin-top:14px">'+
+         '<div class="rv-cash-field"><label>'+(opened?'نوع ثبت':"شروع دفتر تنخواه")+'</label>'+type+'</div>'+
+         '<div class="rv-cash-field"><label>'+(opened?'مبلغ تراکنش':'مانده اولیه')+' (تومان)</label><input data-cash-amount type="text" inputmode="numeric" placeholder="مبلغ به تومان" required></div>'+
+         '<div class="rv-cash-field"><label>تاریخ کامل ثبت مالی (شمسی)</label><input data-cash-date dir="ltr" maxlength="10" value="'+safe(jalaliTodayInput())+'" placeholder="1405/09/09" required></div>'+
+         '<div class="rv-cash-field"><label>شرح</label><input data-cash-note maxlength="800" value="'+(opened?'':'مانده اولیه طبق تأیید مالک')+'" placeholder="شرح پرداخت یا هزینه" required></div>'+
+         (opened?'<div class="rv-cash-field"><label>شماره رسید / پیگیری بانک (اختیاری)</label><input data-cash-reference maxlength="180" placeholder="شماره رسید در صورت وجود"></div>':'')+
+         '<button type="submit" class="block" data-cash-save>'+(opened?'ثبت گردش تنخواه':'ثبت مانده اولیه '+safe(f.fund_code))+'</button>'+
+       '</form>'+history+
+       '<p class="muted mini">دفتر '+safe(f.fund_code)+' مستقل است. ثبت شارژ یا هزینه، انتقال واقعی وجه بانکی نیست.</p>'+
+       '</div>';
+   }).join("")||'<p class="danger">حساب‌های تنخواه یافت نشدند.</p>';
+   wireCopyButtons(box);
+   box.querySelectorAll("form[data-petty-form]").forEach(form=>{
+     form.onsubmit=async ev=>{
+       ev.preventDefault();
+       const code=form.getAttribute("data-petty-form");
+       const kind=form.querySelector("[data-cash-kind]").value;
+       const raw=latinDigits(form.querySelector("[data-cash-amount]").value).replace(/[,\s،]/g,"");
+       const date=latinDigits(form.querySelector("[data-cash-date]").value.trim());
+       const note=form.querySelector("[data-cash-note]").value.trim();
+       const ref=form.querySelector("[data-cash-reference]")?.value.trim()||null;
+       const amount=Number(raw);
+       if(!/^\d+$/.test(raw)||!Number.isSafeInteger(amount)||(kind!=="opening"&&amount<=0)){
+         msg("مبلغ باید عدد صحیح به تومان باشد.",true);return;
+       }
+       if(!/^14\d{2}\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])$/.test(date)){
+         msg("تاریخ مالی را کامل وارد کن: 1405/09/09",true);return;
+       }
+       if(note.length<3){msg("شرح تراکنش حداقل ۳ حرف باشد.",true);return;}
+       const sign=kind==="expense"||kind==="correction_minus"?"کسر از":"افزایش";
+       if(!confirm("ثبت "+pettyCashKindLabel(kind)+" برای "+code+"، مبلغ "+amount.toLocaleString("fa-IR")+" تومان؟\nاین فقط "+sign+" مانده دفتر تنخواه است و هیچ انتقال بانکی انجام نمی‌دهد."))return;
+       const btn=form.querySelector("[data-cash-save]");btn.disabled=true;
+       try{
+         await rpc("rvctl_owner_pettycash_record",{
+           p_fund_code:code,p_kind:kind,p_amount_toman:amount,
+           p_date_jalali:date,p_description:note,p_bank_reference:ref
+         });
+         await loadPettyCash();
+         msg("گردش تنخواه "+code+" با تاریخ کامل ثبت شد. هیچ پولی منتقل نشده است.");
+       }catch(e){btn.disabled=false;msg("ثبت تنخواه ناموفق: "+(e.message||e),true);}
+     };
+   });
+ }catch(e){box.innerHTML='<p class="danger">دریافت تنخواه انجام نشد: '+safe(e.message||String(e))+'</p>';}
+}
+
 async function loadControlBoard(noisy=true){
  if(!["owner","executive","accountant","auditor"].includes(role))return null;
  try{
