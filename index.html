@@ -1086,22 +1086,45 @@ async function loadPayroll(){
    try{await rpc("rvctl_owner_salary_set",{p_staff_id:id,p_monthly_toman:n,p_reason:reason.trim()});msg("حقوق "+rec.name+" ثبت شد.");await loadPayroll();}catch(e){msg("ثبت حقوق ناموفق: "+e.message,true);}
  });
 }
+
 async function loadAbanPreview(){
  if(!["owner","executive"].includes(role)){msg("پیش‌نمایش آبان برای مدیریت ارشد است.",true);return;}
  try{
-   const d=await rpc("rvctl_rv_aban1405_payroll_preview");
-   const rows=d.records||[];
-   const box=el("abanPreviewBox");box.classList.remove("hide");
-   box.innerHTML='<div class="card"><h3>پیش‌نمایش آبان ۱۴۰۵ — بدون صدور پرداخت</h3>'+rows.map(x=>{
-     const sheba=x.sheba?'<span dir="ltr" style="font-family:monospace">'+safe(x.sheba)+'</span> <button class="outline action" data-copy-sheba="'+safe(x.sheba)+'">کپی</button>':'ثبت نشده';
-     const base=x.monthly_base_toman===null?null:Number(x.monthly_base_toman);
-     const pr=x.prorated_base_toman===null?null:Number(x.prorated_base_toman);
-     const cut=Number(x.start_deduction_toman||0),adv=Number(x.advance_toman||0),net=x.net_after_advance_toman===null?null:Number(x.net_after_advance_toman),uncovered=Number(x.uncovered_advance_toman||0);
-     return '<div class="card" style="margin:8px 0;padding:12px"><div class="row" style="align-items:flex-start"><div><b>'+safe(x.staff)+'</b><div class="muted mini">ورود: '+safe(x.start_date||"—")+' · کارکرد: '+Number(x.worked_days||0).toLocaleString("fa-IR")+' روز</div><div class="muted mini">شبا: '+sheba+'</div></div><div style="text-align:left">'+(base===null?'<span class="danger">حقوق نامشخص</span>':'<div class="mini">پایه: '+base.toLocaleString("fa-IR")+'</div>'+(cut?'<div class="mini danger">کسر ورود: −'+cut.toLocaleString("fa-IR")+'</div>':'')+'<div class="mini">پس از ورود: '+pr.toLocaleString("fa-IR")+'</div>'+(adv?'<div class="mini danger">مساعده: −'+adv.toLocaleString("fa-IR")+'</div>':'')+'<div class="ok"><b>خالص: '+Number(net||0).toLocaleString("fa-IR")+' تومان</b></div>'+(uncovered?'<div class="mini danger">مانده مساعده: '+uncovered.toLocaleString("fa-IR")+'</div>':''))+'</div></div></div>';
-   }).join("")+'</div>';
-   wireCopyButtons(box);
- }catch(e){msg("پیش‌نمایش آبان ناموفق: "+e.message,true);}
+  const d=await rpc("rvctl_rv_control_board_effective",{p_jalali_month:"1405/08"});
+  let payments=null;
+  try{payments=await rpc("rvctl_manual_paid_list",{p_month:"1405/08"});}
+  catch(e){msg("وضعیت پرداخت آبان دریافت نشد: "+(e.message||e),true);}
+  const paidMap=new Map((payments?.items||[]).filter(x=>x.staff_id).map(x=>[x.staff_id,x]));
+  const rows=d.records||[];
+  const box=el("abanPreviewBox");box.classList.remove("hide");
+  box.innerHTML='<div class="card"><h3>پیش‌نمایش آبان ۱۴۰۵ — با اعمال بخشودگی مساعده، بدون انتقال وجه</h3>'+rows.map(x=>{
+    const sheba=x.sheba?'<span dir="ltr" style="font-family:monospace">'+safe(x.sheba)+'</span> <button class="outline action" data-copy-sheba="'+safe(x.sheba)+'">کپی</button>':'ثبت نشده';
+    const base=x.salary_toman==null?null:Number(x.salary_toman);
+    const pr=x.prorated_base_toman==null?null:Number(x.prorated_base_toman);
+    const cut=Number(x.start_deduction_toman||0),adv=Number(x.advance_toman||0);
+    const waived=Number(x.advance_forgiven_toman||0);
+    const net=x.net_payable_toman==null?null:Number(x.net_payable_toman);
+    const uncovered=Number(x.uncovered_advance_toman||0);
+    const paid=paidMap.get(x.id);
+    return '<div class="card" style="margin:8px 0;padding:12px"><div class="row" style="align-items:flex-start"><div><b>'+safe(x.name)+'</b>'+
+      (paid?'<span class="'+(paid.paid?'rv-paid-label':'rv-unpaid-label')+'">'+(paid.paid?'✓ پرداخت شد':'پرداخت نشده')+'</span>':'')+
+      '<div class="muted mini">ورود: '+safe(x.start_date||"—")+' · کارکرد: '+Number(x.worked_days||0).toLocaleString("fa-IR")+' روز</div>'+
+      (paid?.paid_at?'<div class="mini">تاریخ ثبت پرداخت: '+safe(prettyFull(paid.paid_at))+'</div>':'')+
+      '<div class="muted mini">شبا: '+sheba+'</div></div><div style="text-align:left">'+
+      (base===null?'<span class="danger">حقوق نامشخص</span>':
+        '<div class="mini">پایه: '+base.toLocaleString("fa-IR")+'</div>'+
+        (cut?'<div class="mini danger">کسر تاریخ ورود: −'+cut.toLocaleString("fa-IR")+'</div>':'')+
+        '<div class="mini">پس از ورود: '+(pr??0).toLocaleString("fa-IR")+'</div>'+
+        (adv?'<div class="mini danger">مساعده قابل کسر: −'+adv.toLocaleString("fa-IR")+'</div>':'')+
+        (waived?'<div class="mini ok">مساعده بخشوده: '+waived.toLocaleString("fa-IR")+'</div>':'')+
+        '<div class="ok"><b>خالص: '+Number(net||0).toLocaleString("fa-IR")+' تومان</b></div>'+
+        (uncovered?'<div class="mini danger">مانده مساعده: '+uncovered.toLocaleString("fa-IR")+'</div>':''))+
+      '</div></div></div>';
+  }).join("")+'</div>';
+  wireCopyButtons(box);
+ }catch(e){msg("پیش‌نمایش آبان ناموفق: "+(e.message||e),true);}
 }
+
 async function loadBanking(){
  try{
    const d=await rpc("rvctl_private_people");
