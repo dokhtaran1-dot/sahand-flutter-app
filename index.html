@@ -23,6 +23,16 @@
 .rv-unit-extra{background:transparent;border:1px solid var(--line);color:var(--muted);padding:9px;font-size:11px}
 .rv-paid-label{display:inline-block;font-size:11px;font-weight:650;margin-inline-start:9px;padding:3px 8px;border:1px solid #76b98a;border-radius:30px;color:#d6f5df;background:#1b4730;white-space:nowrap}
 .rv-unpaid-label{display:inline-block;font-size:11px;font-weight:500;margin-inline-start:9px;padding:3px 8px;border:1px solid var(--line);border-radius:30px;color:var(--muted);white-space:nowrap}
+.rv-archive-toggle{display:flex;gap:9px;margin:12px 0}
+.rv-archive-toggle button{flex:1;background:#0e2b20;border:1px solid var(--line);color:#cdded3}
+.rv-archive-toggle button.active{background:#28523a;border-color:var(--gold);color:#fff}
+.rv-cash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rv-cash-fund{border:1px solid var(--line);border-radius:15px;background:#102b20;padding:14px;min-width:0}
+.rv-cash-fund strong{font-size:19px;color:var(--gold)}
+.rv-cash-field{margin:8px 0}
+.rv-cash-field label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.rv-cash-field input,.rv-cash-field select{width:100%}
+@media(max-width:620px){.rv-cash-grid{grid-template-columns:1fr}}
 .rv-modal-input{display:block;width:100%;margin:6px 0 12px}
 .rv-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 @media(max-width:420px){.rv-unit-option{font-size:11px;padding:11px 3px}.rv-unit-option b{font-size:15px}}
@@ -130,7 +140,7 @@ window.supabase={createClient:(base,key)=>{
 <button data-tab="people" id="nav-people">پرسنل</button>
 <button data-tab="payroll" id="nav-payroll">حقوق</button>
 <button data-tab="shifts" id="nav-shifts">شیفت‌بندی</button>
-<button data-tab="finance" id="nav-finance">مالی</button>
+<button data-tab="finance" id="nav-finance">تنخواه RM / RV</button>
 <button data-tab="bank" id="nav-bank">شبا</button>
 <button data-tab="contracts" id="nav-contracts">قرارداد</button>
 <button data-tab="access" id="nav-access">دسترسی</button>
@@ -174,6 +184,10 @@ window.supabase={createClient:(base,key)=>{
       <button type="button" class="rv-unit-option" data-people-unit="RM" aria-pressed="false"><b>RM</b>رویال مال</button>
       <button type="button" class="rv-unit-option" data-people-unit="PARK" aria-pressed="false"><b>پارکینگ</b>پارکینگ</button>
     </div>
+    <div id="peopleRosterSwitch" class="rv-archive-toggle hide">
+      <button id="peopleShowActive" type="button" class="active">پرسنل فعال</button>
+      <button id="peopleShowArchive" type="button">بایگانی خروجی‌ها</button>
+    </div>
     <div id="peopleUnassignedBox" class="hide" style="margin:6px 0">
       <button id="peopleUnassignedButton" type="button" class="rv-unit-extra">شماره‌های بانکی بدون واحد مشخص: <span id="peopleUnassignedCount">۰</span></button>
     </div>
@@ -186,8 +200,14 @@ window.supabase={createClient:(base,key)=>{
   </div>
 </section>
 <section id="view-finance" class="hide">
+ <div class="card" id="pettyCashDashboard">
+   <div class="row"><h2 style="margin:0">تنخواه مجزای RM و RV</h2><button id="refreshPettyCash" type="button" class="outline action">به‌روزرسانی</button></div>
+   <p class="muted">هر واحد مانده مستقل دارد. بانک مرجع: تجارت، صاحب حساب جهانگیر دلجو. مانده اولیه را خودت وارد می‌کنی؛ تا آن زمان موجودی «ثبت نشده» است، نه صفر.</p>
+   <div class="rv-cash-grid" id="pettyCashFunds"><p class="muted">در حال دریافت اطلاعات تنخواه‌ها...</p></div>
+   <p class="muted mini">این دفتر ثبت دستی واریزها، هزینه‌ها و اصلاحات است؛ تراکنش بانکی انجام نمی‌دهد و مانده آن لزوماً برابر موجودی واقعی بانک تجارت نیست.</p>
+ </div>
  <div class="card">
-  <h2>مالی و پرداخت‌های RV</h2>
+  <h2>مقررات مالی رویال ویلیج (RV)</h2>
   <p class="muted">محاسبات این صفحه فقط مخصوص رویال ویلیج (RV) است. پرونده‌های RM و پارکینگ در بخش‌های مجزای «پروفایل پرسنل» نمایش داده می‌شوند و با حساب‌های RV مخلوط نمی‌شوند.</p>
   <div class="finance-rule"><b>حقوق:</b> پرداخت حقوق پرسنل فقط پس از تأیید مالک و در بازه روز دوم تا پنجم هر ماه انجام می‌شود.</div>
   <div class="finance-rule"><b>مساعده:</b> هر مساعده فقط یک بار در همان ماه محاسبه می‌شود و ثبت آن به‌تنهایی به معنای پرداخت یا تسویه نیست.</div>
@@ -283,7 +303,7 @@ window.supabase={createClient:(base,key)=>{
 const PROJECT="https://wtwbemwyntvocdilaukk.supabase.co";
 const KEY="sb_publishable_7bhOR_5xd4ByIpOWM0jrWg_VMHNVUkH";
 const el=id=>document.getElementById(id);
-let db=null,role=null,tab="dashboard",session=null,qrToken=null,qrTimer=null,requests=[],staff=[],controlData=null,controlRecords=[],bankPeople=[],accessUsers=[],contractRows=[],unifiedPaymentData=null,unifiedBankRows=[],unifiedRoster=[],unifiedPresence=[],royalMallPeople=[],royalMallLoadError="",parkingPeople=[],parkingLoadError="",rmPaymentData=null,selectedPeopleUnit="RV";
+let db=null,role=null,tab="dashboard",session=null,qrToken=null,qrTimer=null,requests=[],staff=[],controlData=null,controlRecords=[],bankPeople=[],accessUsers=[],contractRows=[],unifiedPaymentData=null,unifiedBankRows=[],unifiedRoster=[],unifiedPresence=[],royalMallPeople=[],royalMallLoadError="",parkingPeople=[],parkingLoadError="",rmPaymentData=null,selectedPeopleUnit="RV",selectedPeopleRosterView="active",exitedPeople=[];
 const roles={owner:"مالک",executive:"مدیرعامل / دسترسی کلی",manager:"مدیر اجرایی",chef:"سرآشپز",stock:"انبار",procurement:"خرید",cashier:"صندوق",accountant:"حسابدار",auditor:"حسابرس",staff:"کارمند",kiosk:"دستگاه QR"};
 const statLabel={requested:"درخواست",stock_checked:"کنترل انبار",approved:"تأیید خرید",purchased:"خریداری شد",received:"تحویل انبار",accounted:"ثبت مالی",audited:"حسابرسی شد",rejected:"رد شد"};
 const stageNext={requested:"stock_checked",stock_checked:"approved",approved:"purchased",purchased:"received",received:"accounted",accounted:"audited"};
@@ -320,9 +340,13 @@ async function begin(){
  document.querySelectorAll("[data-people-unit]").forEach(button=>button.onclick=()=>{
    if(!["owner","executive"].includes(role))return;
    selectedPeopleUnit=button.dataset.peopleUnit;
+   selectedPeopleRosterView="active";
    el("staffSearch").value="";
    renderStaff();
  });
+ el("peopleShowActive").onclick=()=>{selectedPeopleRosterView="active";renderStaff();};
+ el("peopleShowArchive").onclick=()=>{selectedPeopleRosterView="archive";renderStaff();};
+ el("refreshPettyCash").onclick=loadPettyCash;
  el("peopleUnassignedButton").onclick=()=>{
    if(!["owner","executive"].includes(role))return;
    selectedPeopleUnit="UNASSIGNED";
@@ -384,14 +408,14 @@ async function prepare(){
   el("nav-kiosk").classList.toggle("hide",!["owner","executive","manager","kiosk"].includes(role));
   el("nav-people").classList.toggle("hide",role==="kiosk");
   el("nav-people").textContent="پروفایل پرسنل";
-  selectedPeopleUnit="RV";
+  selectedPeopleUnit="RV";selectedPeopleRosterView="active";
   el("peopleUnitPicker").classList.toggle("hide",!["owner","executive"].includes(role));
   el("peopleMonthBox").classList.toggle("hide",!["owner","executive","accountant","auditor"].includes(role));
   el("nav-requests").classList.toggle("hide",role==="kiosk");
   el("nav-attendance").classList.toggle("hide",role==="kiosk");
   el("nav-payroll").classList.toggle("hide",["owner","executive"].includes(role)||!["owner","executive","auditor","accountant"].includes(role));
   el("nav-shifts").classList.toggle("hide",!["owner","executive","manager"].includes(role));
-  el("nav-finance").classList.toggle("hide",!["owner","executive","accountant","auditor"].includes(role));
+  el("nav-finance").classList.toggle("hide",!["owner","executive"].includes(role));
   el("nav-bank").classList.toggle("hide",role==="kiosk"||["owner","executive"].includes(role));
   el("nav-contracts").classList.toggle("hide",["owner","executive"].includes(role)||!["owner","executive","manager","accountant","auditor"].includes(role));
   el("nav-access").classList.toggle("hide",!["owner","executive"].includes(role));
@@ -400,7 +424,7 @@ async function prepare(){
   else nav(["owner","executive"].includes(role)?"people":["manager","auditor"].includes(role)?"dashboard":role==="kiosk"?"kiosk":"attendance");
  }catch(e){show("pending");}
 }
-async function logout(){await db.auth.signOut();session=null;role=null;qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;selectedPeopleUnit="RV";show("auth");}
+async function logout(){await db.auth.signOut();session=null;role=null;qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
 function nav(next){
  if(next==="finance"&&!["owner","executive","accountant","auditor"].includes(role)){msg("دسترسی به اطلاعات مالی برای این حساب مجاز نیست.",true);return;}
  tab=next;el("flash").classList.add("hide");
@@ -410,6 +434,7 @@ function nav(next){
  if(next==="attendance"&&["owner","executive","manager"].includes(role)){el("presenceReview").classList.remove("hide");loadPresenceBoard();loadDailyTimeAccounting();}else if(next==="attendance"){el("presenceReview").classList.add("hide");if(["accountant","auditor"].includes(role))loadDailyTimeAccounting();}
  if(next==="requests")loadRequests();
  if(next==="people")loadStaff();
+ if(next==="finance")loadPettyCash();
  if(next==="payroll")loadPayroll();
  if(next==="bank")loadBanking();
  if(next==="contracts")loadContracts();
@@ -527,6 +552,8 @@ async function loadStaff(){
      controlRecords=[];unifiedPaymentData=null;
    }
    if(owner){
+     try{const d=await rpc("rvctl_owner_exit_archive_list");exitedPeople=d.records||[];}
+     catch(e){exitedPeople=[];msg("بایگانی پرسنل دریافت نشد: "+(e.message||e),true);}
      try{const d=await rpc("rvctl_owner_full_iban_list");unifiedBankRows=d.rows||[];}
      catch(e){unifiedBankRows=[];msg("فهرست شباها دریافت نشد: "+(e.message||e),true);}
      try{const m=await rpc("rvctl_royal_mall_directory");royalMallPeople=m.records||[];royalMallLoadError="";}
@@ -535,7 +562,7 @@ async function loadStaff(){
      catch(e){rmPaymentData=null;msg("وضعیت پرداخت RM دریافت نشد: "+(e.message||e),true);}
      try{const d=await rpc("rvctl_owner_parking_directory");parkingPeople=d.records||[];parkingLoadError="";}
      catch(e){parkingPeople=[];parkingLoadError=e.message||String(e);}
-   }else{unifiedBankRows=[];royalMallPeople=[];royalMallLoadError="";parkingPeople=[];parkingLoadError="";rmPaymentData=null;}
+   }else{unifiedBankRows=[];royalMallPeople=[];royalMallLoadError="";parkingPeople=[];parkingLoadError="";rmPaymentData=null;exitedPeople=[];}
    if(["owner","executive","manager"].includes(role)){
      try{const d=await rpc("rvctl_presence_board");unifiedPresence=d.records||[];}
      catch(e){unifiedPresence=[];}
