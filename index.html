@@ -674,7 +674,10 @@ function renderStaff(){
    const archive=selectedPeopleRosterView==="archive";
    const paidBadge=archive?"":x.paid===null?"":'<span class="'+(x.paid?"rv-paid-label":"rv-unpaid-label")+'">'+(x.paid?"✓ پرداخت شد":"پرداخت نشده")+'</span>';
    const settled=archive&&x.exit?.settlement_status==="owner_reported_fully_settled"
-     ?'<span class="rv-paid-label">تسویه '+Number(x.exit.settlement_amount_toman||0).toLocaleString("fa-IR")+' تومان</span>':"";
+     ?'<span class="rv-paid-label">تسویه '+Number(x.exit.settlement_amount_toman||0).toLocaleString("fa-IR")+' تومان</span>'
+     :archive&&x.shortterm?.settlement_paid
+     ?'<span class="rv-paid-label">تسویه‌شده '+Number(x.shortterm.agreed_wage_toman||0).toLocaleString("fa-IR")+' تومان</span>'
+     :"";
    const info=x.shortterm||null;
    const shorttermBadge=archive&&info?'<span class="rv-unpaid-label">نیروی چندروزه · '+(info.worked_days==null?"روزها ثبت نشده":Number(info.worked_days).toLocaleString("fa-IR")+" روز")+'</span>':"";
    const detail=archive?
@@ -874,6 +877,7 @@ function appendShortTermArchiveDetails(panel,unit,person){
     profileFact("تعداد روز اعلام‌شده",record.worked_days==null?"وارد نشده":record.worked_days.toLocaleString("fa-IR")+" روز")+
     profileFact("دستمزد توافقی",record.agreed_wage_toman==null?"ثبت نشده":profileMoney(record.agreed_wage_toman))+
     profileFact("تسویه کوتاه‌مدت",record.settlement_paid?"به تأیید مدیریت پرداخت‌شده":"پرداخت تأیید نشده")+
+    profileFact("تاریخ ثبت تأیید تسویه",record.settlement_marked_at?prettyFull(record.settlement_marked_at):"ثبت نشده")+
     profileFact("زمان ثبت آخرین تغییر",prettyFull(record.updated_at))+
    '</div><p class="muted mini">'+safe(record.note)+'</p>':
    '<p class="muted mini">اگر فرد فقط دو یا چند روز کار کرده، تاریخ ورود و خروج را دستی ثبت و او را به بایگانی منتقل کن؛ هیچ سابقه‌ای حذف نمی‌شود.</p>')+
