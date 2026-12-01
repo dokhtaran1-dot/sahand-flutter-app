@@ -66,6 +66,14 @@ void main() {
     expect(guest, isNot(contains('rv_real_')));
     expect(guest, contains('InteractiveViewer'));
   });
+  test('Heritage cover uses exact supplied portraits and approved gala artwork', () {
+    final source = File('lib/src/heritage_page.dart').readAsStringSync();
+    for (final name in ['heritage_gala_approved.png', 'heritage_founder_original.webp', 'heritage_president_original.webp']) {
+      expect(File('assets/image/$name').lengthSync(), greaterThan(100000));
+      expect(source, contains(name));
+    }
+    expect(source, contains('class _OriginalPortrait'));
+  });
   test('All seven circular portal targets map to the original sections', () {
     final source = File('lib/src/home_page.dart').readAsStringSync();
     final mapping = <String, int>{};
@@ -107,7 +115,7 @@ void main() {
     await tester.tap(find.byKey(const Key('orb:SC')));
     await tester.pumpAndSettle();
     expect(find.byType(HeritagePage), findsOneWidget);
-    await loadImages(tester, tester.element(find.byType(HeritagePage)), ['assets/image/royal_heritage_sahand_consortium_legacy.png']);
+    await loadImages(tester, tester.element(find.byType(HeritagePage)), ['assets/image/heritage_gala_approved.png']);
     expect(find.descendant(of: find.byType(HeritagePage), matching: find.byType(Scrollable)), findsNothing);
     final president = find.byKey(const ValueKey('heritage:target:President'));
     expect(president, findsOneWidget);

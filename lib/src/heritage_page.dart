@@ -28,64 +28,103 @@ class HeritagePage extends StatelessWidget {
 class _HeritageCover extends StatelessWidget {
   const _HeritageCover();
 
+  void _heritage(BuildContext context) => _open(context, const _ArchivePage(title: 'OUR HERITAGE', children: [
+    Text('از پدر به پسر', style: TextStyle(color: _gold, fontSize: 28)),
+    SizedBox(height: 16),
+    Text('سهند از سال ۱۳۵۱ با تأسیس کارخانه توسط پدر آغاز شد؛ نامی که میراث آن در مسیر توسعه کنسرسیوم سهند ادامه یافت.', style: TextStyle(color: Colors.white70, height: 2, fontSize: 18)),
+    SizedBox(height: 24),
+    Text('ریشه من، پدرم است؛ و ستون من، همان ریشه.', style: TextStyle(color: _gold, height: 2)),
+  ]));
+  void _branches(BuildContext context) => _open(context, const _HeritageBranchesPage());
+
   @override
-  Widget build(BuildContext context) => Center(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Image.asset(
-          'assets/image/royal_heritage_sahand_consortium_legacy.png',
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.high,
-          errorBuilder: (context, error, stackTrace) => const Text(
-            'SC', textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: 'serif', fontSize: 100, color: _gold),
-          ),
-          frameBuilder: (context, image, frame, wasSynchronouslyLoaded) {
-            if (frame == null && !wasSynchronouslyLoaded) return image;
-            return Stack(children: [
-              image,
-              Positioned.fill(child: LayoutBuilder(builder: (context, bounds) {
-                Widget target(String label, double x, double y, double w, double h, VoidCallback action) =>
-                  Positioned(
-                    key: ValueKey('heritage:target:$label'),
-                    left: bounds.maxWidth * x, top: bounds.maxHeight * y,
-                    width: bounds.maxWidth * w, height: bounds.maxHeight * h,
-                    child: Semantics(
-                      button: true, label: label,
-                      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: action),
-                    ),
-                  );
-                void openHeritage() => _open(context, const _ArchivePage(title: 'OUR HERITAGE', children: [
-                  Text('از پدر به پسر', style: TextStyle(color: _gold, fontSize: 28)),
-                  SizedBox(height: 16),
-                  Text('سهند از سال ۱۳۵۱ با تأسیس کارخانه توسط پدر آغاز شد؛ نامی که میراث آن در مسیر توسعه کنسرسیوم سهند ادامه یافت.', style: TextStyle(color: Colors.white70, height: 2, fontSize: 18)),
-                  SizedBox(height: 24),
-                  Text('ریشه من، پدرم است؛ و ستون من، همان ریشه.', style: TextStyle(color: _gold, height: 2)),
-                ]));
-                void openBranches() => _open(context, const _HeritageBranchesPage());
-                return Stack(children: [
-                  target('Founder · Our Heritage', 0, .065, .30, .245, openHeritage),
-                  target('President portrait', .66, .065, .34, .245, () => _open(context, const PresidentPage())),
-                  target('President', .015, .885, .205, .075, () => _open(context, const PresidentPage())),
-                  target('Our Heritage', .22, .885, .19, .075, openHeritage),
-                  target('Branches', .41, .885, .18, .075, openBranches),
-                  target('Media', .59, .885, .19, .075, () => _open(context, const _ArchivePage(title: 'MEDIA', children: [_EmptyArchive()]))),
-                  target('Contact Us', .78, .885, .205, .075, () => _open(context, const _ArchivePage(title: 'CONTACT US', children: [
-                    Text('SAHAND CONSORTIUM', textAlign: TextAlign.center, style: TextStyle(color: _gold, fontSize: 22)),
-                    SizedBox(height: 20),
-                    SelectableText('sahand-consortium.com', textDirection: TextDirection.ltr, textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
-                  ]))),
-                  target('Business branches', .05, .33, .9, .36, openBranches),
-                ]);
-              })),
-            ]);
-          },
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.ltr,
+    child: Center(child: FittedBox(fit: BoxFit.contain, child: SizedBox(
+      width: 941, height: 1672,
+      child: Stack(children: [
+        const Positioned.fill(child: Image(
+          image: AssetImage('assets/image/heritage_gala_approved.png'),
+          fit: BoxFit.fill, filterQuality: FilterQuality.high)),
+        // These are direct crops of the owner's supplied photos, never generated portraits.
+        const Positioned(left: 0, top: 78, width: 316, height: 332,
+          child: _OriginalPortrait(asset: 'assets/image/heritage_founder_original.webp',
+            source: Size(1536, 1350), crop: Rect.fromLTWH(145, 105, 940, 988))),
+        const Positioned(left: 618, top: 78, width: 323, height: 332,
+          child: _OriginalPortrait(asset: 'assets/image/heritage_president_original.webp',
+            source: Size(1152, 1536), crop: Rect.fromLTWH(365, 75, 710, 730))),
+        Positioned(left: 0, top: 78, width: 316, height: 425,
+          child: Semantics(button: true, label: 'Founder · Our Heritage',
+            child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _heritage(context)))),
+        Positioned(left: 618, top: 78, width: 323, height: 425,
+          child: Semantics(button: true, label: 'President portrait',
+            child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _open(context, const PresidentPage())))),
+        Positioned(left: 0, top: 530, width: 941, height: 730,
+          child: Semantics(button: true, label: 'Business branches',
+            child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _branches(context)))),
+        Positioned(left: 26, right: 26, bottom: 30, height: 109,
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFF103D32), Color(0xFF03110D)]),
+              border: Border.all(color: _gold, width: 2.5), borderRadius: BorderRadius.circular(54),
+              boxShadow: const [BoxShadow(color: Color(0x88E7C77D), blurRadius: 16)]),
+            child: Row(children: [
+              _HeritageNav(label: 'President', icon: Icons.person_outline, onTap: () => _open(context, const PresidentPage())),
+              _HeritageNav(label: 'Our Heritage', icon: Icons.auto_stories_outlined, onTap: () => _heritage(context)),
+              _HeritageNav(label: 'Branches', icon: Icons.hub_outlined, onTap: () => _branches(context)),
+              _HeritageNav(label: 'Media', icon: Icons.play_circle_outline, onTap: () => _open(context, const _ArchivePage(title: 'MEDIA', children: [_EmptyArchive()]))),
+              _HeritageNav(label: 'Contact Us', icon: Icons.phone_outlined, onTap: () => _open(context, const _ArchivePage(title: 'CONTACT US', children: [
+                Text('SAHAND CONSORTIUM', textAlign: TextAlign.center, style: TextStyle(color: _gold, fontSize: 22)),
+                SizedBox(height: 20),
+                SelectableText('sahand-consortium.com', textDirection: TextDirection.ltr, textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
+              ]))),
+            ]),
+          )),
+      ]),
+    ))),
   );
+}
+
+class _OriginalPortrait extends StatelessWidget {
+  const _OriginalPortrait({required this.asset, required this.source, required this.crop});
+  final String asset;
+  final Size source;
+  final Rect crop;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(color: _jade, borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFB88C45), width: 2)),
+    child: Padding(padding: const EdgeInsets.all(2), child: ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: SizedBox(
+        width: crop.width, height: crop.height,
+        child: Stack(clipBehavior: Clip.hardEdge, children: [
+          Positioned(left: -crop.left, top: -crop.top,
+            width: source.width, height: source.height,
+            child: Image.asset(asset, fit: BoxFit.fill, filterQuality: FilterQuality.high)),
+        ]),
+      )),
+    )),
+  );
+}
+
+class _HeritageNav extends StatelessWidget {
+  const _HeritageNav({required this.label, required this.icon, required this.onTap});
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Expanded(child: Material(
+    color: Colors.transparent,
+    child: InkWell(key: ValueKey('heritage:target:$label'), onTap: onTap,
+      borderRadius: BorderRadius.circular(30),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(icon, size: 39, color: _gold),
+        const SizedBox(height: 5),
+        Text(label, maxLines: 1, style: const TextStyle(color: _gold, fontFamily: 'serif', fontSize: 19)),
+      ])),
+  ));
 }
 
 class _HeritageBranchesPage extends StatelessWidget {
@@ -133,7 +172,7 @@ class PresidentPage extends StatelessWidget {
     backgroundColor: _jade,
     appBar: AppBar(backgroundColor: _jade, foregroundColor: _gold, title: const Text('PRESIDENT')),
     body: Directionality(textDirection: TextDirection.rtl, child: ListView(padding: const EdgeInsets.all(20), children: [
-      Center(child: ClipRRect(borderRadius: BorderRadius.circular(20), child: Image.asset('assets/images/1.png', height: 220, fit: BoxFit.contain))),
+      Center(child: ClipRRect(borderRadius: BorderRadius.circular(20), child: Image.asset('assets/image/heritage_president_original.webp', height: 220, fit: BoxFit.contain))),
       const SizedBox(height: 18),
       const Text('HAMED GHANBARI DARVISH', textDirection: TextDirection.ltr, textAlign: TextAlign.center, style: TextStyle(color: _gold, fontSize: 23, fontFamily: 'serif', letterSpacing: 1.5)),
       const Text('THIRD HEIR OF SAHAND', textAlign: TextAlign.center, style: TextStyle(color: _gold, letterSpacing: 2, height: 2)),
