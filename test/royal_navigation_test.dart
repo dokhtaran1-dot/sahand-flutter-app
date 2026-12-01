@@ -136,6 +136,9 @@ void main() {
     expect(find.byType(RoyalVillagePage), findsOneWidget);
     await loadImages(tester, tester.element(find.byType(RoyalVillagePage)), ['Grand_Salon_Original.png', 'salon_gallery/lumiere/design_01.webp', 'salon_gallery/noir/design_01.webp', 'salon_gallery/jardin/design_01.webp', 'salon_gallery/prive/design_01.webp', 'salon_gallery/imperial/design_01.webp', 'salon_gallery/dore/design_01.webp', 'salon_gallery/ame_du_poete/design_01.webp', 'salon_gallery/royal/design_01.webp'].map((p) => 'assets/image/$p').toList());
     expect(find.text('رزرو میز و سالن'), findsOneWidget);
+    expect(find.byKey(const Key('rv:guest-memories')), findsOneWidget);
+    expect(find.text('BLACK DIAMOND'), findsOneWidget);
+    expect(find.descendant(of: find.byType(RoyalVillagePage), matching: find.byType(Scrollable)), findsNothing);
     expect(tester.takeException(), isNull);
     Navigator.of(tester.element(find.byType(RoyalVillagePage))).pop();
     await tester.pumpAndSettle();
