@@ -34,19 +34,76 @@ jobs:
           s=p.read_text().replace('<application','<uses-permission android:name="android.permission.INTERNET"/>\n    <application',1).replace('android:label="rv_control"','android:label="RV CONTROL"')
           p.write_text(s)
           Path('lib/main.dart').write_text("""import 'package:flutter/material.dart';
+          import 'package:flutter/services.dart';
           import 'package:webview_flutter/webview_flutter.dart';
+
           void main() { WidgetsFlutterBinding.ensureInitialized(); runApp(const RVApp()); }
-          class RVApp extends StatefulWidget { const RVApp({super.key}); @override State<RVApp> createState()=>_RVAppState(); }
+          class RVApp extends StatefulWidget {
+            const RVApp({super.key});
+            @override State<RVApp> createState() => _RVAppState();
+          }
           class _RVAppState extends State<RVApp> {
-            late final WebViewController controller;
-            @override void initState(){super.initState(); controller=WebViewController()
-              ..setJavaScriptMode(JavaScriptMode.unrestricted)
-              ..setBackgroundColor(const Color(0xFF071913))
-              ..loadFlutterAsset('assets/rv_control.html');}
-            @override Widget build(BuildContext context)=>MaterialApp(
+            WebViewController? controller;
+            String? error;
+            bool loading=true;
+
+            @override void initState() {
+              super.initState();
+              _loadApp();
+            }
+            Future<void> _loadApp() async {
+              setState(() {loading=true; error=null; controller=null;});
+              try {
+                final html=await rootBundle.loadString('assets/rv_control.html');
+                final c=WebViewController()
+                  ..setJavaScriptMode(JavaScriptMode.unrestricted)
+                  ..setBackgroundColor(const Color(0xFF071913))
+                  ..setNavigationDelegate(NavigationDelegate(
+                    onPageFinished: (_) {
+                      if (mounted) setState(() => loading=false);
+                    },
+                    onWebResourceError: (e) {
+                      if (e.isForMainFrame ?? true) {
+                        if (mounted) setState(() {
+                          loading=false;
+                          error='صفحه RV CONTROL بارگذاری نشد: '+e.description;
+                        });
+                      }
+                    },
+                  ));
+                // A secure HTTPS origin enables localStorage and authenticated
+                // Supabase CORS requests. Do not load HTML from a file:// origin.
+                await c.loadHtmlString(
+                  html, baseUrl: 'https://appassets.androidplatform.net/',
+                );
+                if (mounted) setState(() => controller=c);
+              } catch (e) {
+                if (mounted) setState(() {
+                  loading=false;
+                  error='خطا در اجرای RV CONTROL: '+e.toString();
+                });
+              }
+            }
+            @override Widget build(BuildContext context) => MaterialApp(
               debugShowCheckedModeBanner:false,
-              home:Scaffold(backgroundColor:const Color(0xFF071913),
-                body:SafeArea(child:WebViewWidget(controller:controller))));}
+              home:Scaffold(
+                backgroundColor:const Color(0xFF071913),
+                body:SafeArea(child:Stack(children:[
+                  if(controller!=null) Positioned.fill(child:WebViewWidget(controller:controller!)),
+                  if(loading) const Center(child:CircularProgressIndicator(color:Color(0xFFD7B777))),
+                  if(error!=null) Center(child:Padding(
+                    padding:const EdgeInsets.all(24),
+                    child:Column(mainAxisSize:MainAxisSize.min,children:[
+                      Text(error!,textDirection:TextDirection.rtl,textAlign:TextAlign.center,
+                        style:const TextStyle(color:Colors.white,fontSize:15)),
+                      const SizedBox(height:16),
+                      ElevatedButton(onPressed:_loadApp,child:const Text('تلاش مجدد'))
+                    ]),
+                  )),
+                ])),
+              ),
+            );
+          }
           """)
           PY
           flutter pub get
