@@ -29,6 +29,11 @@
 .rv-cash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .rv-cash-fund{border:1px solid var(--line);border-radius:15px;background:#102b20;padding:14px;min-width:0}
 .rv-cash-fund strong{font-size:19px;color:var(--gold)}
+.rv-secret-tab{border:1px solid var(--gold)!important;color:var(--gold)!important;font-weight:700}
+.rv-secret-note{border:1px solid var(--line);border-radius:12px;padding:12px;background:#10291e;margin-bottom:12px}
+.rv-secret-amount{font-size:23px;font-weight:700;color:var(--gold);margin:10px 0}
+.rv-secret-bank{padding:14px;border:1px solid var(--line);border-radius:14px;background:#10271d;margin:9px 0}
+.rv-secret-bank h3{margin:0;color:var(--gold)}
 .rv-cash-field{margin:8px 0}
 .rv-cash-field label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
 .rv-cash-field input,.rv-cash-field select{width:100%}
@@ -141,6 +146,7 @@ window.supabase={createClient:(base,key)=>{
 <button data-tab="payroll" id="nav-payroll">حقوق</button>
 <button data-tab="shifts" id="nav-shifts">شیفت‌بندی</button>
 <button data-tab="finance" id="nav-finance">تنخواه RM / RV</button>
+<button data-tab="confidential" id="nav-confidential" class="hide rv-secret-tab">🔒 محرمانه</button>
 <button data-tab="bank" id="nav-bank">شبا</button>
 <button data-tab="contracts" id="nav-contracts">قرارداد</button>
 <button data-tab="access" id="nav-access">دسترسی</button>
@@ -199,12 +205,20 @@ window.supabase={createClient:(base,key)=>{
     <div id="staffList" style="margin-top:12px"></div>
   </div>
 </section>
+<section id="view-confidential" class="hide">
+ <div class="card">
+   <div class="row"><h2 style="margin:0">🔒 حساب‌های محرمانه</h2><button id="refreshConfidential" type="button" class="outline action">به‌روزرسانی</button></div>
+   <div class="rv-secret-note"><b>فقط مالک و جهانگیر دلجو</b>
+   <p class="muted mini">ارقام این قسمت از گزارش‌های قبلی یا ورود دستی ثبت می‌شوند، نه اتصال زنده به بانک. مشاهده و ثبت اطلاعات از سمت سرور محدود شده است.</p></div>
+   <div id="confidentialBankList" class="rv-cash-grid"><p class="muted">برای مشاهده به تأیید دسترسی محرمانه نیاز است.</p></div>
+ </div>
+</section>
 <section id="view-finance" class="hide">
  <div class="card" id="pettyCashDashboard">
    <div class="row"><h2 style="margin:0">تنخواه مجزای RM و RV</h2><button id="refreshPettyCash" type="button" class="outline action">به‌روزرسانی</button></div>
-   <p class="muted">هر واحد مانده مستقل دارد. بانک مرجع: تجارت، صاحب حساب جهانگیر دلجو. مانده اولیه را خودت وارد می‌کنی؛ تا آن زمان موجودی «ثبت نشده» است، نه صفر.</p>
+   <p class="muted">هر واحد مانده مستقل دارد. بانک مرجع RV: تجارت؛ بانک مرجع RM: صادرات؛ صاحب حساب هر دو جهانگیر دلجو. مانده اولیه را خودت وارد می‌کنی؛ تا آن زمان موجودی «ثبت نشده» است، نه صفر.</p>
    <div class="rv-cash-grid" id="pettyCashFunds"><p class="muted">در حال دریافت اطلاعات تنخواه‌ها...</p></div>
-   <p class="muted mini">این دفتر ثبت دستی واریزها، هزینه‌ها و اصلاحات است؛ تراکنش بانکی انجام نمی‌دهد و مانده آن لزوماً برابر موجودی واقعی بانک تجارت نیست.</p>
+   <p class="muted mini">این دفتر ثبت دستی واریزها، هزینه‌ها و اصلاحات است؛ تراکنش بانکی انجام نمی‌دهد و مانده آن لزوماً برابر موجودی واقعی بانک‌های تجارت یا صادرات نیست.</p>
  </div>
  <div class="card">
   <h2>مقررات مالی رویال ویلیج (RV)</h2>
@@ -303,7 +317,7 @@ window.supabase={createClient:(base,key)=>{
 const PROJECT="https://wtwbemwyntvocdilaukk.supabase.co";
 const KEY="sb_publishable_7bhOR_5xd4ByIpOWM0jrWg_VMHNVUkH";
 const el=id=>document.getElementById(id);
-let db=null,role=null,tab="dashboard",session=null,qrToken=null,qrTimer=null,requests=[],staff=[],controlData=null,controlRecords=[],bankPeople=[],accessUsers=[],contractRows=[],unifiedPaymentData=null,unifiedBankRows=[],unifiedRoster=[],unifiedPresence=[],royalMallPeople=[],royalMallLoadError="",parkingPeople=[],parkingLoadError="",rmPaymentData=null,selectedPeopleUnit="RV",selectedPeopleRosterView="active",exitedPeople=[];
+let db=null,role=null,tab="dashboard",session=null,qrToken=null,qrTimer=null,requests=[],staff=[],controlData=null,controlRecords=[],bankPeople=[],accessUsers=[],contractRows=[],unifiedPaymentData=null,unifiedBankRows=[],unifiedRoster=[],unifiedPresence=[],royalMallPeople=[],royalMallLoadError="",parkingPeople=[],parkingLoadError="",rmPaymentData=null,selectedPeopleUnit="RV",selectedPeopleRosterView="active",exitedPeople=[],confidentialAllowed=false;
 const roles={owner:"مالک",executive:"مدیرعامل / دسترسی کلی",manager:"مدیر اجرایی",chef:"سرآشپز",stock:"انبار",procurement:"خرید",cashier:"صندوق",accountant:"حسابدار",auditor:"حسابرس",staff:"کارمند",kiosk:"دستگاه QR"};
 const statLabel={requested:"درخواست",stock_checked:"کنترل انبار",approved:"تأیید خرید",purchased:"خریداری شد",received:"تحویل انبار",accounted:"ثبت مالی",audited:"حسابرسی شد",rejected:"رد شد"};
 const stageNext={requested:"stock_checked",stock_checked:"approved",approved:"purchased",purchased:"received",received:"accounted",accounted:"audited"};
@@ -347,6 +361,7 @@ async function begin(){
  el("peopleShowActive").onclick=()=>{selectedPeopleRosterView="active";renderStaff();};
  el("peopleShowArchive").onclick=()=>{selectedPeopleRosterView="archive";renderStaff();};
  el("refreshPettyCash").onclick=loadPettyCash;
+ el("refreshConfidential").onclick=loadConfidentialBanks;
  el("peopleUnassignedButton").onclick=()=>{
    if(!["owner","executive"].includes(role))return;
    selectedPeopleUnit="UNASSIGNED";
@@ -404,6 +419,8 @@ async function prepare(){
   el("userName").textContent=ident?.display_name||(phoneAlias?"0"+phoneAlias[1]:(internalEmail==="rv-owner@sahand-consortium.com"?"مالک رویال ویلیج":internalEmail||"کاربر"));
   el("roleText").textContent=(ident?.title?ident.title+" · ":"")+"سطح دسترسی: "+(roles[role]||role);
   show("app");
+  try{confidentialAllowed=Boolean(await rpc("rvctl_confidential_can_access"));}catch(e){confidentialAllowed=false;}
+  el("nav-confidential").classList.toggle("hide",!confidentialAllowed);
   el("nav-dashboard").classList.toggle("hide",!["owner","executive","manager","auditor"].includes(role));
   el("nav-kiosk").classList.toggle("hide",!["owner","executive","manager","kiosk"].includes(role));
   el("nav-people").classList.toggle("hide",role==="kiosk");
@@ -424,17 +441,19 @@ async function prepare(){
   else nav(["owner","executive"].includes(role)?"people":["manager","auditor"].includes(role)?"dashboard":role==="kiosk"?"kiosk":"attendance");
  }catch(e){show("pending");}
 }
-async function logout(){await db.auth.signOut();session=null;role=null;qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
+async function logout(){await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("nav-confidential").classList.add("hide");el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
 function nav(next){
+ if(next==="confidential"&&!confidentialAllowed){msg("این بخش محرمانه فقط برای مالک و حساب تأییدشده جهانگیر دلجو است.",true);return;}
  if(next==="finance"&&!["owner","executive","accountant","auditor"].includes(role)){msg("دسترسی به اطلاعات مالی برای این حساب مجاز نیست.",true);return;}
  tab=next;el("flash").classList.add("hide");
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===next));
- ["dashboard","attendance","kiosk","requests","people","payroll","shifts","finance","bank","contracts","access"].forEach(t=>el("view-"+t).classList.toggle("hide",t!==next));
+ ["dashboard","attendance","kiosk","requests","people","payroll","shifts","finance","confidential","bank","contracts","access"].forEach(t=>el("view-"+t).classList.toggle("hide",t!==next));
  if(next==="dashboard")loadDashboard(true);
  if(next==="attendance"&&["owner","executive","manager"].includes(role)){el("presenceReview").classList.remove("hide");loadPresenceBoard();loadDailyTimeAccounting();}else if(next==="attendance"){el("presenceReview").classList.add("hide");if(["accountant","auditor"].includes(role))loadDailyTimeAccounting();}
  if(next==="requests")loadRequests();
  if(next==="people")loadStaff();
  if(next==="finance")loadPettyCash();
+ if(next==="confidential")loadConfidentialBanks();
  if(next==="payroll")loadPayroll();
  if(next==="bank")loadBanking();
  if(next==="contracts")loadContracts();
@@ -1061,6 +1080,83 @@ function jalaliTodayInput(){
    return p.year&&p.month&&p.day?p.year+"/"+p.month+"/"+p.day:"";
  }catch(e){return "";}
 }
+
+function confidentialSourceDate(date){
+ if(!date)return "ثبت نشده";
+ try{
+   return new Date(date+"T12:00:00Z").toLocaleDateString("fa-IR-u-ca-persian",{
+     timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"
+   });
+ }catch(e){return String(date);}
+}
+async function loadConfidentialBanks(){
+ const root=el("confidentialBankList");
+ if(!root)return;
+ if(!confidentialAllowed){root.textContent="دسترسی محرمانه تأیید نشده است.";return;}
+ root.innerHTML='<p class="muted">در حال دریافت اطلاعات محرمانه...</p>';
+ try{
+   const data=await rpc("rvctl_confidential_bank_snapshot");
+   const accounts=data.accounts||[];
+   root.innerHTML=accounts.map(a=>{
+     const hasBalance=a.balance_toman!==null&&a.balance_toman!==undefined;
+     const number=hasBalance?Number(a.balance_toman).toLocaleString("fa-IR",{maximumFractionDigits:1})+" تومان":"موجودی ثبت نشده";
+     const isHistoric=a.source_kind==="historical_report";
+     const lastDate=a.observed_on?confidentialSourceDate(a.observed_on):"ثبت نشده";
+     const status=isHistoric?"آخرین مانده گزارش قبلی (نه امروز)":a.source_kind==="owner_entry"?"آخرین ثبت دستی":"بدون گزارش";
+     const sheba=a.iban?'<div dir="ltr" class="bank-value mini">'+safe(a.iban)+'</div><button type="button" class="outline action" data-copy-sheba="'+safe(a.iban)+'">کپی شبا</button>':'';
+     return '<div class="rv-secret-bank" data-conf-account="'+safe(a.code)+'">'+
+       '<h3>🔒 '+safe(a.label)+'</h3>'+
+       '<div class="muted mini">'+safe(a.bank)+' · '+safe(a.unit)+'</div>'+
+       '<div class="rv-secret-amount">'+safe(number)+'</div>'+
+       '<div class="muted mini">'+safe(status)+' · تاریخ: '+safe(lastDate)+'</div>'+
+       (a.source_note?'<div class="muted mini">'+safe(a.source_note)+'</div>':"")+
+       (a.holder?'<div class="muted mini">صاحب حساب ثبت‌شده: '+safe(a.holder)+'</div>':"")+
+       sheba+
+       '<form class="rv-secret-form" data-conf-form="'+safe(a.code)+'" style="margin-top:13px">'+
+       '<label class="mini">ثبت موجودی جدید (تومان)</label>'+
+       '<input data-conf-balance type="text" inputmode="decimal" placeholder="مبلغ دقیق به تومان" required>'+
+       '<label class="mini">تاریخ مشاهده موجودی (میلادی)</label>'+
+       '<input data-conf-date type="date" required>'+
+       '<label class="mini">توضیح / منبع</label>'+
+       '<input data-conf-note type="text" maxlength="800" value="ثبت دستی موجودی توسط مدیریت" required>'+
+       '<button type="submit" class="outline block">ثبت موجودی محرمانه</button>'+
+       '</form></div>';
+   }).join("")||'<p class="muted">حساب محرمانه‌ای ثبت نشده است.</p>';
+   wireCopyButtons(root);
+   root.querySelectorAll("form[data-conf-form]").forEach(form=>{
+     const date=form.querySelector("[data-conf-date]");
+     date.value=new Date().toISOString().slice(0,10);
+     date.max=new Date().toISOString().slice(0,10);
+     form.onsubmit=async ev=>{
+       ev.preventDefault();
+       const code=form.getAttribute("data-conf-form");
+       const amountText=latinDigits(form.querySelector("[data-conf-balance]").value.trim()).replace(/[,\s،]/g,"");
+       const amount=Number(amountText);
+       const observed=form.querySelector("[data-conf-date]").value;
+       const note=form.querySelector("[data-conf-note]").value.trim();
+       if(!/^\d+(\.\d)?$/.test(amountText)||!Number.isFinite(amount)||amount<0){
+         msg("مبلغ باید مثبت یا صفر و به تومان باشد؛ حداکثر یک رقم اعشار.",true);return;
+       }
+       if(!/^\d{4}-\d{2}-\d{2}$/.test(observed)||!note||note.length<3){
+         msg("تاریخ و توضیح کامل لازم است.",true);return;
+       }
+       const account=accounts.find(a=>a.code===code);
+       if(!confirm("موجودی دستی «"+(account?.label||code)+"» به مبلغ "+amount.toLocaleString("fa-IR")+" تومان برای تاریخ "+observed+" ثبت شود؟\nاین یک گزارش محرمانه است و واریزی انجام نمی‌دهد."))return;
+       const btn=form.querySelector('button[type="submit"]');btn.disabled=true;
+       try{
+         await rpc("rvctl_confidential_bank_record",{
+          p_code:code,p_balance_toman:amount,p_observed_on:observed,p_note:note
+         });
+         await loadConfidentialBanks();
+         msg("موجودی محرمانه به‌صورت گزارش جدید ذخیره شد؛ هیچ انتقال وجهی انجام نشد.");
+       }catch(e){btn.disabled=false;msg("ثبت موجودی محرمانه ناموفق: "+(e.message||e),true);}
+     };
+   });
+ }catch(e){
+   root.textContent="دسترسی یا دریافت اطلاعات محرمانه انجام نشد: "+(e.message||e);
+ }
+}
+
 function pettyCashKindLabel(kind){
  return {opening:"مانده اولیه",topup:"واریز به تنخواه",expense:"هزینه از تنخواه",correction_plus:"اصلاح افزایشی مانده",correction_minus:"اصلاح کاهشی مانده"}[kind]||kind;
 }
