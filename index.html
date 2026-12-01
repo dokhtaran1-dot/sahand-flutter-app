@@ -216,7 +216,7 @@ window.supabase={createClient:(base,key)=>{
 <section id="view-finance" class="hide">
  <div class="card" id="pettyCashDashboard">
    <div class="row"><h2 style="margin:0">تنخواه مجزای RM و RV</h2><button id="refreshPettyCash" type="button" class="outline action">به‌روزرسانی</button></div>
-   <p class="muted">هر واحد مانده مستقل دارد. بانک مرجع RV: تجارت؛ بانک مرجع RM: صادرات؛ صاحب حساب هر دو جهانگیر دلجو. مانده اولیه را خودت وارد می‌کنی؛ تا آن زمان موجودی «ثبت نشده» است، نه صفر.</p>
+   <p class="muted">هر واحد مانده مستقل دارد. بانک مرجع RV: تجارت؛ بانک مرجع RM: ملت؛ صاحب حساب هر دو جهانگیر دلجو. شبای بانک ملت هنوز ثبت نشده است. مانده اولیه را خودت وارد می‌کنی؛ تا آن زمان موجودی «ثبت نشده» است، نه صفر.</p>
    <div class="rv-cash-grid" id="pettyCashFunds"><p class="muted">در حال دریافت اطلاعات تنخواه‌ها...</p></div>
    <p class="muted mini">این دفتر ثبت دستی واریزها، هزینه‌ها و اصلاحات است؛ تراکنش بانکی انجام نمی‌دهد و مانده آن لزوماً برابر موجودی واقعی بانک‌های تجارت یا صادرات نیست.</p>
  </div>
@@ -1174,6 +1174,10 @@ async function loadPettyCash(){
      const entries=f.entries||[];
      const label=f.fund_code==="RV"?"رویال ویلیج (RV)":"رویال مال (RM)";
      const bank=f.bank_name+" · "+f.bank_holder;
+     const bankIbanHtml=f.bank_iban?
+       '<div class="bank-value mini" dir="ltr">'+safe(f.bank_iban)+'</div>'+
+       '<button class="outline action" data-copy-sheba="'+safe(f.bank_iban)+'" style="margin-top:6px">کپی شبای '+safe(f.bank_name)+'</button>':
+       '<p class="danger mini">شماره شبا بانک ملت هنوز تأیید و ثبت نشده است. شماره بانک قبلی را برای واریز استفاده نکن.</p>';
      const type=opened?
        '<select data-cash-kind><option value="topup">واریز / شارژ تنخواه</option><option value="expense">هزینه از تنخواه</option><option value="correction_plus">اصلاح افزایش (+)</option><option value="correction_minus">اصلاح کاهش (−)</option></select>':
        '<div class="muted mini">مرحله اول: مانده اولیه این واحد را خودت ثبت کن.</div><input type="hidden" data-cash-kind value="opening">';
@@ -1195,8 +1199,7 @@ async function loadPettyCash(){
        profileFact("کل شارژها",opened?Number(f.deposits_toman||0).toLocaleString("fa-IR")+" تومان":"ثبت نشده")+
        '</div>'+
        '<p class="muted mini">مرجع واریز: '+safe(bank)+'</p>'+
-       '<div class="bank-value mini" dir="ltr">'+safe(f.bank_iban)+'</div>'+
-       '<button class="outline action" data-copy-sheba="'+safe(f.bank_iban)+'" style="margin-top:6px">کپی شبای بانک تجارت</button>'+
+       bankIbanHtml+
        '<form data-petty-form="'+safe(f.fund_code)+'" style="margin-top:14px">'+
          '<div class="rv-cash-field"><label>'+(opened?'نوع ثبت':"شروع دفتر تنخواه")+'</label>'+type+'</div>'+
          '<div class="rv-cash-field"><label>'+(opened?'مبلغ تراکنش':'مانده اولیه')+' (تومان)</label><input data-cash-amount type="text" inputmode="numeric" placeholder="مبلغ به تومان" required></div>'+
