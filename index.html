@@ -59,7 +59,7 @@
 window.supabase={createClient:(base,key)=>{
   const STORAGE="rvctl:session:v1", AUTH=base+"/auth/v1", REST=base+"/rest/v1";
   let sess=null;try{sess=JSON.parse(localStorage.getItem(STORAGE)||"null");}catch(e){}
-  function save(s){sess=s;if(s)localStorage.setItem(STORAGE,JSON.stringify(s));else localStorage.removeItem(STORAGE);}
+  function save(s){sess=s;try{if(s)localStorage.setItem(STORAGE,JSON.stringify(s));else localStorage.removeItem(STORAGE);}catch(e){/* WebView storage may be temporarily unavailable; keep the in-memory session. */}}
   function failure(r,d){return {message:(d&&((d.error_description||d.msg||d.message||d.error)))||("HTTP "+r.status),status:r.status};}
   async function call(url,options={},bearer=true){
     const h={"apikey":key,"Content-Type":"application/json",...options.headers};
@@ -1585,7 +1585,17 @@ async function loadAccess(){
 }
 
 
-window.addEventListener("load",begin);
+window.addEventListener("load",()=>{Promise.resolve().then(begin).catch(e=>{
+  const message="RV CONTROL هنگام راه‌اندازی خطا داد: "+String(e&&e.message||e);
+  const el=document.getElementById("loading");
+  if(el){el.textContent=message;el.classList.remove("hide");}
+  const auth=document.getElementById("auth");
+  if(auth)auth.classList.add("hide");
+  const pending=document.getElementById("pending");
+  if(pending)pending.classList.add("hide");
+  const app=document.getElementById("app");
+  if(app)app.classList.add("hide");
+});});
 })();
 </script>
 </body></html>
