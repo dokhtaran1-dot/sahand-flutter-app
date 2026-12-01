@@ -736,6 +736,217 @@ function loadPersonAdminHistory(panel,unit,id){
     '</div>').join(""):'<p class="muted mini">تغییراتی که از زمان فعال‌سازی مدیریت پرونده‌ها ثبت شده‌اند اینجا نمایش داده می‌شوند.</p>');
  }).catch(e=>{host.textContent="دریافت تاریخچه انجام نشد: "+(e.message||e);});
 }
+
+function manualFinanceKindName(kind){
+ return {advance:"مساعده (کسر از خالص)",discount:"تخفیف / بخشودگی (افزایش دریافتی)",bonus:"پاداش (افزایش دریافتی)",daily_wage:"دستمزد چند روز کار"}[kind]||kind;
+}
+function jalaliDateValid(value){
+ const t=latinDigits(String(value||"").trim());
+ if(!/^14\d{2}\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])$/.test(t))return false;
+ const month=Number(t.slice(5,7)),day=Number(t.slice(8));
+ return day<=(month<=6?31:30);
+}
+function formatToman(value){
+ return Number(value||0).toLocaleString("fa-IR")+" تومان";
+}
+function appendProfileManualFinance(panel,unit,person){
+ if(!["owner","executive"].includes(role)||!person?.id)return;
+ const month=(el("peopleMonth")?.value||"1405/08").trim();
+ const section=document.createElement("section");
+ section.className="rv-manual-finance";
+ section.innerHTML='<h3>تنظیمات مالی دستی · '+safe(unit)+' · '+safe(month)+'</h3>'+
+ '<p class="muted mini">مساعده از دریافتی کم می‌شود؛ تخفیف/بخشودگی و پاداش و دستمزد چندروزه به آن اضافه می‌شوند. هر ثبت دارای تاریخ، توضیح و سابقه ابطال است.</p>'+
+ '<div class="muted mini">در حال دریافت سوابق مالی دستی...</div>';
+ panel.appendChild(section);
+ async function reload(){
+  try{
+   const data=await rpc("rvctl_owner_manual_finance_list",{
+     p_unit:unit,p_person_id:person.id,p_jalali_month:month
+   });
+   const adjusted=Number(data.adjustment_net_toman||0);
+   const payroll=unit==="RV"?controlRecords.find(x=>x.id===person.id):null;
+   const payrollNet=payroll?.net_payable_toman==null?null:Number(payroll.net_payable_toman);
+   const expected=payrollNet==null?null:payrollNet+adjusted;
+   const activeItems=(data.items||[]).filter(x=>!x.voided_at);
+   const voidedItems=(data.items||[]).filter(x=>x.voided_at);
+   const today=jalaliTodayInput();
+   const proposedDate=today&&today.startsWith(month+"/")?today:"";
+   section.innerHTML='<h3>تنظیمات مالی دستی · '+safe(unit)+' · '+safe(month)+'</h3>'+
+    '<p class="muted mini">فقط ورود دستی؛ هیچ واریزی انجام نمی‌شود. اطلاعات هر واحد و ماه مستقل است.</p>'+
+    '<div class="rv-finance-summary">'+
+      profileFact("مساعده جدید (−)",formatToman(data.advance_toman))+
+      profileFact("تخفیف/بخشودگی (+)",formatToman(data.discount_toman))+
+      profileFact("پاداش (+)",formatToman(data.bonus_toman))+
+      profileFact("دستمزد چندروزه (+)",formatToman(data.daily_wage_toman))+
+      profileFact("جمع تغییرات دستی",((adjusted>=0?"+":"−")+formatToman(Math.abs(adjusted))))+
+      (payrollNet===null?profileFact("خالص اصلی ماه","ثبت نشده یا در دسترس نیست"):
+        profileFact("برآورد خالص پس از تغییرات",formatToman(expected)))+
+    '</div>'+
+    (payrollNet===null?
+     '<p class="muted mini">تا زمانی که حقوق پایه همین ماه مشخص نشده باشد، جمع تغییرات دستی به‌تنهایی «حقوق نهایی» نیست. در RM، گزارش آخرین دوره با ماه انتخابی یکی فرض نمی‌شود.</p>':
+     '<p class="muted mini">این مبلغ برآورد است: خالص RV پس از کسر مساعده‌های قبلی و بخشودگی ثبت‌شده + تغییرات دستی جدید؛ نه سند پرداخت بانکی قطعی.</p>')+
+    (unit==="RV"&&Number(payroll?.advance_forgiven_toman||0)>0?
+     '<p class="ok mini">بخشودگی قبلی ثبت‌شده RV: '+formatToman(payroll.advance_forgiven_toman)+'. این بخشودگی قبلاً در خالص پایه محاسبه شده و دوباره اینجا افزوده نمی‌شود.</p>':"")+
+    '<form data-manual-finance-form class="rv-finance-form">'+
+      '<label>نوع عملیات دستی</label>'+
+      '<select data-finance-kind>'+
+       '<option value="advance">مساعده — کسر از حقوق</option>'+
+       '<option value="discount">تخفیف / بخشودگی — افزایش دریافتی</option>'+
+       '<option value="bonus">پاداش — افزایش دریافتی</option>'+
+       '<option value="daily_wage">دستمزد کار چندروزه — افزایش دریافتی</option>'+
+      '</select>'+
+      '<label>مبلغ به تومان</label><input data-finance-amount inputmode="numeric" placeholder="مبلغ دقیق (تومان)" required>'+
+      '<label>تاریخ واقعی این عملیات (شمسی YYYY/MM/DD)</label>'+
+      '<input data-finance-date dir="ltr" maxlength="10" placeholder="'+safe(month+'/15')+'" value="'+safe(proposedDate)+'" required>'+
+      '<label>علت / توضیح</label>'+
+      '<input data-finance-reason maxlength="800" placeholder="مثلاً مساعده شیفت یا پاداش مدیریت" required>'+
+      '<button data-finance-submit type="submit" class="block">ثبت مالی دستی</button>'+
+    '</form>'+
+    '<h3>سوابق ثبت دستی · '+activeItems.length.toLocaleString("fa-IR")+' فعال</h3>'+
+    (data.items?.length?data.items.map(e=>{
+      const cancelled=Boolean(e.voided_at);
+      const isLess=e.kind==="advance";
+      return '<div class="financial-entry'+(cancelled?' voided':'')+'">'+
+       '<div class="row"><div><b>'+safe(manualFinanceKindName(e.kind))+'</b>'+
+        '<div class="mini">'+safe(e.date_jalali)+' · '+safe(e.description)+'</div>'+
+        '<div class="muted mini">تاریخ ثبت: '+safe(prettyFull(e.recorded_at))+'</div>'+
+        (cancelled?'<div class="danger mini">ابطال‌شده: '+safe(prettyFull(e.voided_at))+' · '+safe(e.void_reason)+'</div>':"")+
+       '</div><b class="'+(isLess?'danger':'ok')+'">'+(isLess?'−':'+')+formatToman(e.amount_toman)+'</b></div>'+
+       (cancelled?'':'<button type="button" class="outline action" data-void-finance="'+safe(e.id)+'">ابطال ثبت (حفظ سابقه)</button>')+
+       '</div>';
+     }).join(""):'<p class="muted mini">هنوز ثبت مالی دستی برای این ماه انجام نشده است.</p>')+
+    '<p class="muted mini">ثبت‌های قبلی RV حذف یا تکرار نشده‌اند. برای اصلاح ثبت اشتباه، ابتدا آن را با ذکر علت ابطال کن و ردیف صحیح جدیدی ثبت کن.</p>';
+   const form=section.querySelector("[data-manual-finance-form]");
+   form.onsubmit=async ev=>{
+    ev.preventDefault();
+    const kind=form.querySelector("[data-finance-kind]").value;
+    const raw=latinDigits(form.querySelector("[data-finance-amount]").value.trim()).replace(/[,\s،]/g,"");
+    const amount=Number(raw);
+    const date=latinDigits(form.querySelector("[data-finance-date]").value.trim());
+    const reason=form.querySelector("[data-finance-reason]").value.trim();
+    if(!/^\d+$/.test(raw)||!Number.isSafeInteger(amount)||amount<=0||amount>2000000000){
+      msg("مبلغ مالی باید عدد صحیح مثبت به تومان باشد.",true);return;
+    }
+    if(!jalaliDateValid(date)||date.slice(0,7)!==month){
+      msg("تاریخ کامل این عملیات باید مربوط به همان ماه انتخابی باشد.",true);return;
+    }
+    if(reason.length<3){msg("توضیح حداقل سه حرف لازم دارد.",true);return;}
+    if(!confirm("ثبت "+manualFinanceKindName(kind)+" به مبلغ "+formatToman(amount)+" برای "+(person.full_name||person.name)+
+      " در "+date+"؟\nاین ثبت، پولی جابه‌جا نمی‌کند."))return;
+    const button=form.querySelector("[data-finance-submit]");button.disabled=true;
+    try{
+      await rpc("rvctl_owner_manual_finance_add",{
+        p_unit:unit,p_person_id:person.id,p_jalali_month:month,p_kind:kind,
+        p_amount_toman:amount,p_date_jalali:date,p_description:reason
+      });
+      await reload();
+      msg("ثبت دستی "+manualFinanceKindName(kind)+" با تاریخ کامل ذخیره شد.");
+    }catch(e){button.disabled=false;msg("ثبت مالی ناموفق: "+(e.message||e),true);}
+   };
+   section.querySelectorAll("[data-void-finance]").forEach(b=>b.onclick=async()=>{
+     const id=b.dataset.voidFinance;
+     const item=(data.items||[]).find(x=>x.id===id);
+     const reason=prompt("علت ابطال این ثبت را وارد کن (حداقل ۵ حرف):","");
+     if(reason===null)return;
+     if(reason.trim().length<5){msg("علت ابطال حداقل ۵ حرف باشد.",true);return;}
+     if(!confirm("ثبت "+manualFinanceKindName(item?.kind)+" به مبلغ "+formatToman(item?.amount_toman||0)+
+        " ابطال شود؟\nسابقه آن باقی می‌ماند."))return;
+     b.disabled=true;
+     try{
+       await rpc("rvctl_owner_manual_finance_void",{p_id:id,p_reason:reason.trim()});
+       await reload();msg("ثبت مالی ابطال شد؛ سوابق حفظ شده‌اند.");
+     }catch(e){b.disabled=false;msg("ابطال ثبت ناموفق: "+(e.message||e),true);}
+   });
+  }catch(e){section.innerHTML='<h3>تنظیمات مالی دستی</h3><p class="danger mini">'+safe(e.message||e)+'</p>';}
+ }
+ reload();
+}
+function appendShortTermArchiveDetails(panel,unit,person){
+ if(!["owner","executive"].includes(role)||!person?.id)return;
+ const record=shortTermArchives.find(x=>x.unit===unit&&x.person_id===person.id);
+ const box=document.createElement("section");
+ box.className="rv-archive-short";
+ box.innerHTML='<h3>بایگانی دستی نیروهای چندروزه</h3>'+
+  (record?
+   '<div class="rv-profile-facts">'+
+    profileFact("تاریخ ورود",record.start_date)+
+    profileFact("آخرین روز کاری",record.end_date)+
+    profileFact("تعداد روز اعلام‌شده",record.worked_days==null?"وارد نشده":record.worked_days.toLocaleString("fa-IR")+" روز")+
+    profileFact("دستمزد توافقی",record.agreed_wage_toman==null?"ثبت نشده":profileMoney(record.agreed_wage_toman))+
+    profileFact("تسویه کوتاه‌مدت",record.settlement_paid?"به تأیید مدیریت پرداخت‌شده":"پرداخت تأیید نشده")+
+    profileFact("زمان ثبت آخرین تغییر",prettyFull(record.updated_at))+
+   '</div><p class="muted mini">'+safe(record.note)+'</p>':
+   '<p class="muted mini">اگر فرد فقط دو یا چند روز کار کرده، تاریخ ورود و خروج را دستی ثبت و او را به بایگانی منتقل کن؛ هیچ سابقه‌ای حذف نمی‌شود.</p>')+
+  '<button class="outline action" type="button" data-shortterm-edit>ثبت / ویرایش بایگانی کوتاه‌مدت</button>'+
+  '<p class="muted mini">دستمزد توافقی در بایگانی فقط مرجع است. برای اثر آن روی جمع حقوق، «دستمزد چندروزه» را جدا در تنظیمات مالی دستی ثبت کن.</p>';
+ panel.appendChild(box);
+ box.querySelector("[data-shortterm-edit]").onclick=()=>openShortTermArchiveEditor(unit,person);
+}
+function openShortTermArchiveEditor(unit,person){
+ if(!["owner","executive"].includes(role)||!person?.id)return;
+ const old=shortTermArchives.find(x=>x.unit===unit&&x.person_id===person.id)||null;
+ const start=old?.start_date||(unit==="RV"?
+   controlRecords.find(x=>x.id===person.id)?.start_date:person.start_date)||"";
+ const end=old?.end_date||"";
+ const overlay=document.createElement("div");
+ overlay.className="rv-profile-overlay";overlay.style.zIndex="10030";
+ overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");
+ const panel=document.createElement("div");panel.className="rv-profile-panel";
+ panel.innerHTML='<h2 style="color:var(--gold)">بایگانی دستی · '+safe(person.full_name||person.name)+' · '+safe(unit)+'</h2>'+
+  '<p class="muted mini">برای نیرویی که چند روز کار کرده، تاریخ‌های واقعی و تعداد روز را خودت وارد کن. بایگانی فقط او را غیرفعال می‌کند و سوابق را نگه می‌دارد.</p>'+
+  '<form data-shortterm-form>'+
+   '<label>تاریخ ورود کامل شمسی</label><input data-shortterm-start class="rv-modal-input" dir="ltr" maxlength="10" required placeholder="1405/09/01" value="'+safe(start)+'">'+
+   '<label>تاریخ آخرین روز کار</label><input data-shortterm-end class="rv-modal-input" dir="ltr" maxlength="10" required placeholder="1405/09/03" value="'+safe(end)+'">'+
+   '<label>تعداد روزهای کارکرد (اختیاری؛ بدون حدس خودکار)</label><input data-shortterm-days class="rv-modal-input" inputmode="numeric" placeholder="مثلاً 3" value="'+safe(old?.worked_days??"")+'">'+
+   '<label>دستمزد توافقی کل این دوره به تومان (اختیاری)</label><input data-shortterm-wage class="rv-modal-input" inputmode="numeric" placeholder="مبلغ توافقی" value="'+safe(old?.agreed_wage_toman??"")+'">'+
+   '<label>توضیح / علت خروج</label><input data-shortterm-note class="rv-modal-input" required maxlength="800" value="'+safe(old?.note||"پایان همکاری کوتاه‌مدت")+'">'+
+   '<label style="display:flex;align-items:center;gap:8px;margin:12px 0"><input type="checkbox" data-shortterm-paid style="width:22px;height:22px"'+(old?.settlement_paid?' checked':'')+'><span>تسویه این دوره واقعاً پرداخت شد (ثبت دستی)</span></label>'+
+   '<div class="rv-profile-actions"><button type="submit" data-shortterm-save>ثبت و انتقال به بایگانی</button>'+
+   '<button type="button" class="outline action" data-shortterm-cancel>انصراف</button></div>'+
+  '</form>'+
+  '<p class="muted mini">ثبت دستمزد توافقی در این فرم، پرداخت بانکی یا ثبت دوباره حقوق نیست. برای افزایش خالص، دستمزد چندروزه را در دفتر مالی دستی ثبت کن.</p>';
+ const dismiss=()=>overlay.remove();
+ panel.querySelector("[data-shortterm-cancel]").onclick=dismiss;
+ panel.querySelector("[data-shortterm-form]").onsubmit=async ev=>{
+   ev.preventDefault();
+   const from=latinDigits(panel.querySelector("[data-shortterm-start]").value.trim());
+   const to=latinDigits(panel.querySelector("[data-shortterm-end]").value.trim());
+   const daysRaw=latinDigits(panel.querySelector("[data-shortterm-days]").value.trim());
+   const wageRaw=latinDigits(panel.querySelector("[data-shortterm-wage]").value.trim()).replace(/[,\s،]/g,"");
+   const note=panel.querySelector("[data-shortterm-note]").value.trim();
+   const paid=panel.querySelector("[data-shortterm-paid]").checked;
+   const workedDays=daysRaw===""?null:Number(daysRaw);
+   const wage=wageRaw===""?null:Number(wageRaw);
+   if(!jalaliDateValid(from)||!jalaliDateValid(to)||from>to){
+     msg("تاریخ ورود و خروج باید کامل، معتبر و به ترتیب واقعی باشند.",true);return;
+   }
+   if(workedDays!==null&&(!/^\d+$/.test(daysRaw)||!Number.isSafeInteger(workedDays)||workedDays<1||workedDays>366)){
+     msg("تعداد روز کارکرد باید عدد صحیح ۱ تا ۳۶۶ باشد.",true);return;
+   }
+   if(wage!==null&&(!/^\d+$/.test(wageRaw)||!Number.isSafeInteger(wage)||wage<0||wage>2000000000)){
+     msg("دستمزد توافقی باید به تومان و عدد صحیح باشد.",true);return;
+   }
+   if(paid&&wage===null){msg("برای علامت تسویه پرداخت‌شده، مبلغ توافقی را نیز ثبت کن.",true);return;}
+   if(note.length<3){msg("توضیح حداقل سه حرف لازم دارد.",true);return;}
+   if(!confirm("«"+(person.full_name||person.name)+"» با تاریخ "+from+" تا "+to+
+     " در بایگانی "+unit+" قرار بگیرد؟\nسوابق قدیمی حفظ می‌شوند و هیچ انتقال وجهی انجام نمی‌شود."))return;
+   const save=panel.querySelector("[data-shortterm-save]");save.disabled=true;
+   try{
+     await rpc("rvctl_owner_shortterm_archive_set",{
+       p_unit:unit,p_person_id:person.id,p_start_date:from,p_end_date:to,
+       p_worked_days:workedDays,p_agreed_wage_toman:wage,p_settlement_paid:paid,p_note:note
+     });
+     dismiss();
+     document.querySelectorAll("[data-unified-profile]").forEach(x=>x.remove());
+     selectedPeopleUnit=unit;selectedPeopleRosterView="archive";
+     await loadStaff();displayUnitPerson(unit,person.id);
+     msg("بایگانی کوتاه‌مدت با تاریخ کامل ثبت شد. هیچ انتقال وجهی انجام نشده است.");
+   }catch(e){save.disabled=false;msg("ثبت بایگانی ناموفق: "+(e.message||e),true);}
+ };
+ overlay.addEventListener("click",e=>{if(e.target===overlay)dismiss();});
+ overlay.appendChild(panel);document.body.appendChild(overlay);
+}
+
 function appendPersonActions(panel,unit,person){
  if(!["owner","executive"].includes(role)||!person?.id)return;
  const menu=document.createElement("div");
@@ -760,6 +971,8 @@ function appendPersonActions(panel,unit,person){
   }catch(e){btn.disabled=false;msg("تغییر وضعیت انجام نشد: "+(e.message||e),true);}
  };
  loadPersonAdminHistory(panel,unit,person.id);
+ appendProfileManualFinance(panel,unit,person);
+ appendShortTermArchiveDetails(panel,unit,person);
 }
 function openPersonEditor(unit,person){
  if(!["owner","executive"].includes(role)||!["RV","RM","PARK"].includes(unit))return;
