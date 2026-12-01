@@ -107,9 +107,13 @@ void main() {
     await tester.tap(find.byKey(const Key('orb:SC')));
     await tester.pumpAndSettle();
     expect(find.byType(HeritagePage), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('حامد قنبری'), 250, scrollable: find.byType(Scrollable).last);
+    await loadImages(tester, tester.element(find.byType(HeritagePage)), ['assets/image/royal_heritage_sahand_consortium_legacy.png']);
+    expect(find.descendant(of: find.byType(HeritagePage), matching: find.byType(Scrollable)), findsNothing);
+    final president = find.byKey(const ValueKey('heritage:target:President'));
+    expect(president, findsOneWidget);
+    await tester.tap(president);
     await tester.pumpAndSettle();
-    expect(find.text('حامد قنبری'), findsOneWidget);
+    expect(find.byType(PresidentPage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets('RV ENTER opens readable salon selection on a small phone', (tester) async {

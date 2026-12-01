@@ -14,27 +14,13 @@ class HeritagePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: _jade,
-    appBar: AppBar(backgroundColor: _jade, foregroundColor: _gold, title: const Text('SAHAND / HERITAGE')),
-    body: Directionality(textDirection: TextDirection.rtl, child: ListView(padding: const EdgeInsets.all(28), children: [
-      const _HeritageCover(),
-      const Text('SAHAND CONSORTIUM\nSINCE 1351', textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: TextStyle(letterSpacing: 3, height: 1.8, color: _gold)),
-      const SizedBox(height: 32),
-      const Text('ROYAL HERITAGE', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'serif', fontSize: 25, letterSpacing: 2, color: _gold)),
-      const Text('FROM FATHER TO SON', textAlign: TextAlign.center, style: TextStyle(color: _gold, letterSpacing: 2, height: 2)),
-      const SizedBox(height: 24),
-      const Text('از پدر به پسر', style: TextStyle(fontSize: 30, color: _gold)),
-      const SizedBox(height: 18),
-      const Text('سهند از سال ۱۳۵۱، با تأسیس کارخانه توسط پدر، آغاز شد؛ نامی که میراث آن در مسیر توسعهٔ کنسرسیوم سهند ادامه یافت.', style: TextStyle(fontSize: 18, height: 2, color: Colors.white70)),
-      const Divider(height: 48, color: Color(0xFF806B40)),
-      _ArchiveTile(key: const Key('heritage:president'), icon: Icons.person_outline, title: 'PRESIDENT', subtitle: 'حامد قنبری درویش · زندگی‌نامه و آثار شخصی', onTap: () => _open(context, const PresidentPage())),
-      const SizedBox(height: 24),
-      ClipRRect(borderRadius: BorderRadius.circular(24), child: Image.asset('assets/images/1.png', height: 260, fit: BoxFit.contain)),
-      const SizedBox(height: 24),
-      const Text('حامد قنبری', style: TextStyle(fontSize: 30, color: _gold)),
-      const SizedBox(height: 10),
-      const Text('رئیس کنسرسیوم سهند\nسومین وارث؛ ادامه‌دهندهٔ نام سهند', style: TextStyle(fontSize: 18, height: 2, color: Colors.white70)),
-      const SizedBox(height: 28),
-      const Text('MBA · UOWD Dubai\nDALF C2 · Français', textDirection: TextDirection.ltr, style: TextStyle(height: 2, letterSpacing: 1, color: _gold)),
+    body: SafeArea(child: Stack(children: [
+      const Positioned.fill(child: _HeritageCover()),
+      Positioned(left: 2, top: 2, child: IconButton(
+        tooltip: 'بازگشت', color: _gold,
+        style: IconButton.styleFrom(backgroundColor: const Color(0xB3071711)),
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () => Navigator.maybePop(context))),
     ])),
   );
 }
@@ -45,12 +31,11 @@ class _HeritageCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 560),
+      constraints: const BoxConstraints(),
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: Image.asset(
           'assets/image/royal_heritage_sahand_consortium_legacy.png',
-          width: double.infinity,
           fit: BoxFit.contain,
           filterQuality: FilterQuality.high,
           errorBuilder: (context, error, stackTrace) => const Text(
@@ -64,6 +49,7 @@ class _HeritageCover extends StatelessWidget {
               Positioned.fill(child: LayoutBuilder(builder: (context, bounds) {
                 Widget target(String label, double x, double y, double w, double h, VoidCallback action) =>
                   Positioned(
+                    key: ValueKey('heritage:target:$label'),
                     left: bounds.maxWidth * x, top: bounds.maxHeight * y,
                     width: bounds.maxWidth * w, height: bounds.maxHeight * h,
                     child: Semantics(
