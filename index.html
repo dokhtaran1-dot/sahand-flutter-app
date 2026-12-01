@@ -1111,6 +1111,10 @@ async function loadConfidentialBanks(){
        '<div class="muted mini">'+safe(status)+' · تاریخ: '+safe(lastDate)+'</div>'+
        (a.source_note?'<div class="muted mini">'+safe(a.source_note)+'</div>':"")+
        (a.holder?'<div class="muted mini">صاحب حساب ثبت‌شده: '+safe(a.holder)+'</div>':"")+
+       (a.local_account_number?'<div class="muted mini">شماره حساب طبق دستورالعمل ۲۷۶: <span dir="ltr">'+safe(a.local_account_number)+'</span></div>':"")+
+       (a.card_number?'<div class="muted mini">شماره کارت طبق دستورالعمل: <span dir="ltr">'+safe(a.card_number)+'</span></div>':"")+
+       (a.iban_raw_unverified?'<div class="danger mini">شبای چاپ‌شده در تصویر نیازمند اصلاح است؛ برای واریز یا کپی شبا استفاده نشود: <span dir="ltr">'+safe(a.iban_raw_unverified)+'</span></div>':"")+
+       (a.source_document_note?'<div class="muted mini">'+safe(a.source_document_note)+'</div>':"")+
        sheba+
        '<form class="rv-secret-form" data-conf-form="'+safe(a.code)+'" style="margin-top:13px">'+
        '<label class="mini">ثبت موجودی جدید (تومان)</label>'+
