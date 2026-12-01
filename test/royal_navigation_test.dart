@@ -17,11 +17,13 @@ Future<void> loadImages(WidgetTester tester, BuildContext context, List<String> 
   await tester.pumpAndSettle();
 }
 void main() {
-  test('Approved SC rotates around its vertical axis without overlays', () {
+  test('Approved SC rotates right to left around its vertical axis', () {
     final source = File('lib/src/home_page.dart').readAsStringSync();
     expect(source.contains("class _VerticalSpinningSc"), isTrue);
     expect(source.contains("const Duration(seconds: 22)"), isTrue);
-    expect(source.contains("longitude - turn + math.pi"), isTrue);
+    expect(source.contains("longitude + turn + math.pi"), isTrue);
+    expect(source.contains("const _VerticalSpinningSc(left: 322, top: 725, size: 290)"), isTrue);
+    expect(source.contains("const _ApprovedScGlint(left:"), isFalse);
     expect(source.contains("ROYAL_ONE_HOME_APPROVED_FINAL.png"), isTrue);
   });
   test('Original RV room files and correct French labels are present', () {

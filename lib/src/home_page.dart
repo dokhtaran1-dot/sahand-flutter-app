@@ -72,8 +72,9 @@ class _HomePageState extends State<HomePage> {
           fit: BoxFit.fill, filterQuality: FilterQuality.high, excludeFromSemantics: true)),
         // Move SC globe artwork across its OWN VERTICAL AXIS (22 seconds).
         // All other spheres remain the owner's approved high-quality artwork.
-        // Keep the approved SC artwork untouched; animate a subtle rim glint only.
-        const _ApprovedScGlint(left: 322, top: 725, size: 290),
+        // Animate the sphere surface right to left, not a clock or rim glint.
+        if (!MediaQuery.of(context).disableAnimations)
+          const _VerticalSpinningSc(left: 322, top: 725, size: 290),
         _OrbPortal(label: 'RM', left: 28, top: 420, size: 278, phase: 0.0, onTap: () => open(0)),
         _OrbPortal(label: 'RC', left: 300, top: 370, size: 350, phase: 0.14, onTap: () => open(1)),
         _OrbPortal(label: 'RV', left: 635, top: 420, size: 278, phase: 0.28, onTap: () => open(2)),
@@ -216,6 +217,7 @@ class _VerticalSpinningScState extends State<_VerticalSpinningSc>
 
   @override
   Widget build(BuildContext context) => Positioned(
+    key: const Key('sc:vertical-spin'),
     left: widget.left,
     top: widget.top,
     width: widget.size,
@@ -262,7 +264,7 @@ class _VerticalScSpherePainter extends CustomPainter {
     // The screenshot supplies the *front* of the sphere. Its equirectangular
     // green-and-gold SC panorama supplies the back. A textured spherical mesh
     // advances around the vertical Y axis, so the sphere stays round while its
-    // surface actually moves from left to right.
+    // surface actually moves from right to left.
     const segments = 64;
     final positions = <Offset>[];
     final texCoords = <Offset>[];
@@ -278,9 +280,9 @@ class _VerticalScSpherePainter extends CustomPainter {
         final longitude = math.atan2(xn, z);
         final latitude = math.asin(yn.clamp(-1.0, 1.0));
 
-        // Subtract turn: landmass and SC emblem travel LEFT -> RIGHT.
+        // Add turn: landmass and SC emblem travel RIGHT -> LEFT.
         // Unwrapped U + repeated ImageShader avoids a discontinuous seam.
-        final u = (longitude - turn + math.pi) / (2 * math.pi);
+        final u = (longitude + turn + math.pi) / (2 * math.pi);
         final v = (latitude + math.pi / 2) / math.pi;
 
         positions.add(Offset(
