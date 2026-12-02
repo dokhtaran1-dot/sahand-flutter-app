@@ -1,7 +1,7 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'photo_orbit.dart';
 import 'imperial_black_diamond_page.dart';
 import 'reservation_page.dart';
 import 'royal_club_game_page.dart';
@@ -241,200 +241,52 @@ class RoyalVillageEntryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFF03150E),
-    body: Stack(fit: StackFit.expand, children: [
-      const DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(
-        center: Alignment(0, .16), radius: 1.05,
-        colors: [Color(0xFF125B40), Color(0xFF05251A), Color(0xFF010C08)]))),
-      const CustomPaint(painter: _RvGoldBackdrop()),
-      SafeArea(child: LayoutBuilder(builder: (context, bounds) {
-        final w = bounds.maxWidth, h = bounds.maxHeight;
-        final scale = math.min(w / 400, h / 740);
-        // Keep the entire screen live, with no scroll or duplicated cards.
-        return Column(children: [
-          SizedBox(height: h * .075, child: Row(children: [
-            IconButton(tooltip: 'بازگشت', color: _gold,
-              onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back)),
-            Expanded(child: FittedBox(fit: BoxFit.scaleDown,
-              child: Text('LE ROYAL VILLAGE CAFÉ', style: TextStyle(
-                color: _gold, fontFamily: 'serif', fontSize: 22 * scale,
-                fontWeight: FontWeight.w600, letterSpacing: .7)))),
-            IconButton(tooltip: 'گالری سالن‌ها', color: _gold,
-              onPressed: () => _openGallery(context), icon: const Icon(Icons.photo_library_outlined)),
-          ])),
-          Container(height: h * .218, width: w,
-            decoration: const BoxDecoration(border: Border(
-              top: BorderSide(color: Color(0xFFF9DA8C), width: 1.5),
-              bottom: BorderSide(color: Color(0xFFF9DA8C), width: 1.5)),
-              boxShadow: [BoxShadow(color: Color(0x66F4C457), blurRadius: 16)]),
-            child: Image.asset('assets/image/RV_grand_salon_header.png',
-              fit: BoxFit.cover, alignment: Alignment.center, filterQuality: FilterQuality.high)),
-          SizedBox(height: h * .075, child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14 * scale, vertical: 5 * scale),
-            child: Row(children: [
-              Expanded(flex: 7, child: _RvGoldButton(
-                icon: Icons.calendar_month, label: 'رزرو میز و سالن', solid: true,
-                onTap: () => _openReservation(context))),
-              SizedBox(width: 8 * scale),
-              Expanded(flex: 3, child: _RvGoldButton(icon: Icons.call_outlined,
-                label: 'ارتباط', onTap: () => _openWhatsApp(context))),
-            ]))),
-          SizedBox(height: h * .066, child: Center(child: Column(
-            mainAxisAlignment: MainAxisAlignment.center, children: [
-              Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text('OUR PRIVATE SALONS',
-                style: TextStyle(fontFamily: 'serif', color: _gold, fontWeight: FontWeight.bold,
-                  fontSize: 21 * scale, letterSpacing: 1.4)))),
-              Container(width: w * .52, height: 1, margin: const EdgeInsets.only(top: 5),
-                decoration: const BoxDecoration(gradient: LinearGradient(colors: [
-                  Colors.transparent, Color(0xFFF9D784), Colors.transparent]))),
-            ]))),
-          Expanded(child: _RvLuxuryOrbit(
-            images: _realPhotos.map((p) => 'assets/image/$p').toList(),
-            labels: _salons, grand: _grand,
-            onGrand: () => _showFullPhoto(context, 'Grand Salon', _grand),
-            onSelected: (i) => _showFullPhoto(context, _salons[i], 'assets/image/${_realPhotos[i]}'))),
-          SizedBox(height: h * .084, child: Padding(
-            padding: EdgeInsets.fromLTRB(w * .12, 4, w * .12, 5),
-            child: _RvGoldButton(key: const Key('rv:guest-memories'),
-              icon: Icons.photo_camera_outlined, label: 'گالری مهمانان · ROYAL MEMORIES',
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => const RvGuestMemoriesPage()))))),
-          SizedBox(height: h * .028, child: Center(child: FittedBox(fit: BoxFit.scaleDown,
-            child: Text('POWERED BY SAHAND CONSORTIUM', style: TextStyle(
-              color: _gold, fontSize: 8 * scale, letterSpacing: 2))))),
-        ]);
-      })),
+    backgroundColor: const Color(0xFF061710),
+    appBar: AppBar(backgroundColor: const Color(0xFF061710), foregroundColor: _gold,
+      title: const Text('LE ROYAL VILLAGE CAFÉ', style: TextStyle(fontFamily: 'serif', fontSize: 17)),
+      actions: [IconButton(tooltip: 'گالری سالن‌ها', icon: const Icon(Icons.photo_library_outlined), onPressed: () => _openGallery(context))]),
+    body: ListView(children: [
+      AspectRatio(aspectRatio: 4 / 3, child: Image.asset(
+        'assets/image/RV_grand_salon_header.png',
+        fit: BoxFit.contain, filterQuality: FilterQuality.high,
+      )),
+      Padding(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8), child: Row(children: [
+        Expanded(child: FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: const Color(0xFF061710)), onPressed: () => _openReservation(context), icon: const Icon(Icons.calendar_month), label: const Text('رزرو میز و سالن'))),
+        const SizedBox(width: 12),
+        OutlinedButton(onPressed: () => _openWhatsApp(context), child: const Text('ارتباط')),
+      ])),
+      const Padding(padding: EdgeInsets.only(top: 26), child: Text('OUR PRIVATE SALONS', textAlign: TextAlign.center, style: TextStyle(color: _gold, letterSpacing: 3, fontSize: 17))),
+      PhotoOrbit(images: _realPhotos.map((p) => 'assets/image/$p').toList(),
+        labels: _salons, center: 'Grand Salon', centerImage: _grand,
+        onCenterSelected: () => _showFullPhoto(context, 'Grand Salon', _grand),
+        onSelected: (i) => _showFullPhoto(context, _salons[i], 'assets/image/${_realPhotos[i]}')),
+      const Padding(padding: EdgeInsets.only(top: 18), child: Text('THE ROYAL SALON COLLECTION', textAlign: TextAlign.center, style: TextStyle(color: _gold, letterSpacing: 2, fontSize: 15))),
+      Padding(padding: const EdgeInsets.all(20), child: LayoutBuilder(builder: (context, constraints) => Wrap(spacing: 12, runSpacing: 16, children: [
+        for (var i = 0; i < _salons.length; i++) SizedBox(width: (constraints.maxWidth - 12) / 2, child: _SalonCard(name: _salons[i], image: 'assets/image/${_realPhotos[i]}', onTap: () => _showFullPhoto(context, _salons[i], 'assets/image/${_realPhotos[i]}'))),
+        SizedBox(width: constraints.maxWidth, child: _SalonCard(name: 'Grand Salon', image: 'assets/image/RV_grand_salon_header.png', onTap: () => _showFullPhoto(context, 'Grand Salon', 'assets/image/RV_grand_salon_header.png'))),
+      ]))),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+        child: OutlinedButton(
+          key: const Key('rv:guest-memories'),
+          style: OutlinedButton.styleFrom(foregroundColor: _gold,
+            side: const BorderSide(color: _gold), padding: const EdgeInsets.all(18),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => const RvGuestMemoriesPage())),
+          child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.photo_camera_outlined, size: 28),
+            SizedBox(width: 14),
+            Flexible(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('گالری مهمانان', textDirection: TextDirection.rtl, style: TextStyle(fontSize: 17)),
+              Text('ROYAL MEMORIES', style: TextStyle(fontFamily: 'serif', letterSpacing: 2)),
+            ])),
+          ]),
+        ),
+      ),
+      const Padding(padding: EdgeInsets.only(bottom: 32), child: Text('POWERED BY SAHAND CONSORTIUM', textAlign: TextAlign.center, style: TextStyle(fontSize: 10, letterSpacing: 2, color: _gold))),
     ]),
   );
-}
-
-class _RvGoldButton extends StatelessWidget {
-  const _RvGoldButton({super.key, required this.icon, required this.label,
-    required this.onTap, this.solid = false});
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool solid;
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(borderRadius: BorderRadius.circular(30),
-      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-        colors: solid ? const [Color(0xFFFFEDB1), Color(0xFFC28A26), Color(0xFFF9DB8D)]
-          : const [Color(0xFF175039), Color(0xFF03150F)]),
-      border: Border.all(color: const Color(0xFFF1CA72), width: 1.3),
-      boxShadow: const [BoxShadow(color: Color(0x66F5C45A), blurRadius: 9)]),
-    child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(30),
-      child: InkWell(borderRadius: BorderRadius.circular(30), onTap: onTap,
-        child: Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 20, color: solid ? const Color(0xFF15251B) : const Color(0xFFF1CA72)),
-            const SizedBox(width: 7),
-            Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600,
-              color: solid ? const Color(0xFF15251B) : const Color(0xFFFFE6B1))),
-          ])))))),
-  );
-}
-
-class _RvLuxuryOrbit extends StatefulWidget {
-  const _RvLuxuryOrbit({required this.images, required this.labels, required this.grand,
-    required this.onGrand, required this.onSelected});
-  final List<String> images, labels;
-  final String grand;
-  final VoidCallback onGrand;
-  final ValueChanged<int> onSelected;
-  @override
-  State<_RvLuxuryOrbit> createState() => _RvLuxuryOrbitState();
-}
-class _RvLuxuryOrbitState extends State<_RvLuxuryOrbit> with SingleTickerProviderStateMixin {
-  late final AnimationController spin = AnimationController(vsync: this, duration: const Duration(seconds: 90));
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) { spin.stop(); }
-    else if (!spin.isAnimating) { spin.repeat(); }
-  }
-  @override
-  void dispose() { spin.dispose(); super.dispose(); }
-
-  Widget orb(String path, double size, String label, VoidCallback tap, {bool center = false, bool locked = false}) {
-    return Semantics(button: true, label: label, child: GestureDetector(onTap: tap,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: size, height: size, padding: EdgeInsets.all(center ? 3 : 2),
-          decoration: const BoxDecoration(shape: BoxShape.circle,
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-              colors: [Color(0xFFFFF3C0), Color(0xFFBD8421), Color(0xFFFFE3A0), Color(0xFF936118)]),
-            boxShadow: [BoxShadow(color: Color(0x99FBC64B), blurRadius: 12, spreadRadius: 1),
-              BoxShadow(color: Color(0x55000000), blurRadius: 9, offset: Offset(0, 5))]),
-          child: ClipOval(child: Stack(fit: StackFit.expand, children: [
-            Image.asset(path, fit: BoxFit.cover, filterQuality: FilterQuality.high),
-            if (center) const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
-              begin: Alignment.center, end: Alignment.bottomCenter,
-              colors: [Colors.transparent, Color(0xBB03150E)]))),
-            if (center) Align(alignment: const Alignment(0,.65), child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: FittedBox(fit: BoxFit.scaleDown, child: Text('GRAND SALON',
-                style: TextStyle(color: const Color(0xFFFFE2A0), fontFamily: 'serif',
-                  fontWeight: FontWeight.bold, fontSize: size * .12))))),
-            if (locked) const Center(child: CircleAvatar(radius: 13, backgroundColor: Color(0xDD03150E),
-              child: Icon(Icons.lock_outline, color: Color(0xFFFFD978), size: 17))),
-          ]))),
-        if (!center) SizedBox(height: size * .30, width: size * 1.17,
-          child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text(label,
-            textAlign: TextAlign.center, style: TextStyle(fontFamily: 'serif', fontSize: size * .15,
-              color: const Color(0xFFFFD98A), fontWeight: FontWeight.w600,
-              shadows: const [Shadow(color: Colors.black, blurRadius: 5)]))))),
-      ])));
-  }
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-    final w = box.maxWidth, h = box.maxHeight;
-    final d = math.min(w * .205, h * .205);
-    final cd = math.min(w * .37, h * .36);
-    final rx = (w - d * 1.17) / 2 - 3;
-    final ry = (h - d * 1.30) / 2 - 6;
-    return AnimatedBuilder(animation: spin, builder: (_, __) => Stack(
-      alignment: Alignment.center, children: [
-        Container(width: rx * 2, height: ry * 2,
-          decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.elliptical(rx, ry)),
-            border: Border.all(color: const Color(0xFFD8B063), width: 1.2),
-            boxShadow: const [BoxShadow(color: Color(0x44FFCC55), blurRadius: 12)])),
-        orb(widget.grand, cd, 'Grand Salon', widget.onGrand, center: true),
-        for (var i = 0; i < widget.images.length; i++) Positioned(
-          left: w / 2 + math.cos(i * 2 * math.pi / widget.images.length - math.pi / 2 + spin.value * 2 * math.pi) * rx - d * .585,
-          top: h / 2 + math.sin(i * 2 * math.pi / widget.images.length - math.pi / 2 + spin.value * 2 * math.pi) * ry - d * .65,
-          width: d * 1.17, height: d * 1.30,
-          child: orb(widget.images[i], d,
-            widget.labels[i] == imperialSalonName ? 'BLACK DIAMOND' : widget.labels[i].replaceFirst('Salon ', ''),
-            () => widget.onSelected(i), locked: widget.labels[i] == imperialSalonName)),
-      ]));
-  });
-}
-
-class _RvGoldBackdrop extends CustomPainter {
-  const _RvGoldBackdrop();
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    final p = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2
-      ..color = const Color(0x66D9B25E);
-    for (final y in [0.0, .94]) {
-      final path = Path()..moveTo(0,h*y)..quadraticBezierTo(w*.5,h*(y+.075),w,h*y);
-      canvas.drawPath(path, Paint()..style=PaintingStyle.stroke..strokeWidth=5
-        ..color=const Color(0x44D9B25E)..maskFilter=const MaskFilter.blur(BlurStyle.normal, 7));
-      canvas.drawPath(path,p);
-    }
-    final random = math.Random(1351);
-    for (var i=0;i<28;i++) {
-      final x = random.nextDouble()*w;
-      final y = random.nextDouble()*h;
-      final path = Path()..moveTo(x,y)..lineTo(x+w*.045,y+h*.018)
-        ..lineTo(x+w*.075,y+h*.009)..lineTo(x+w*.13,y+h*.038);
-      canvas.drawPath(path, Paint()..style=PaintingStyle.stroke..strokeWidth=.5
-        ..color=const Color(0x226FCD92));
-    }
-  }
-  @override
-  bool shouldRepaint(covariant _RvGoldBackdrop oldDelegate) => false;
 }
 
 class _SalonCard extends StatelessWidget {

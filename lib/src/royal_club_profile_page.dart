@@ -173,7 +173,7 @@ class _RoyalClubProfilePageState extends State<RoyalClubProfilePage> {
     return Scaffold(
       backgroundColor: const Color(0xFF020C07),
       body: SafeArea(child: Center(child: FittedBox(
-        fit: BoxFit.contain,
+        fit: BoxFit.fill,
         child: SizedBox(width: _width, height: _height - _statusCrop,
           child: ClipRect(child: Stack(children: [
             Positioned(left: 0, top: -_statusCrop, width: _width, height: _height,

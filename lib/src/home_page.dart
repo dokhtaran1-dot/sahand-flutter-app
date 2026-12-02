@@ -64,12 +64,19 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFF030B08),
-    body: SafeArea(child: Center(child: FittedBox(fit: BoxFit.contain, child: SizedBox(
+    body: SafeArea(child: Center(child: FittedBox(fit: BoxFit.fill, child: SizedBox(
       width: width, height: height,
       child: ClipRect(child: Stack(children: [
         // Original seven-orb photograph; never layer new drawn spheres on it.
-        const Positioned.fill(child: Image(image: AssetImage(art),
-          fit: BoxFit.fill, filterQuality: FilterQuality.high, excludeFromSemantics: true)),
+        const Positioned.fill(child: ColorFiltered(
+          colorFilter: ColorFilter.matrix(<double>[
+            1.12,-.06,-.06,0,4,
+            -.08,1.20,-.08,0,5,
+            -.05,-.05,1.10,0,2,
+            0,0,0,1,0,
+          ]),
+          child: Image(image: AssetImage(art),
+            fit: BoxFit.fill, filterQuality: FilterQuality.high, excludeFromSemantics: true))),
         // Move SC globe artwork across its OWN VERTICAL AXIS (22 seconds).
         // All other spheres remain the owner's approved high-quality artwork.
         // Animate the sphere surface right to left, not a clock or rim glint.

@@ -40,7 +40,7 @@ class _HeritageCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.ltr,
-    child: Center(child: FittedBox(fit: BoxFit.contain, child: SizedBox(
+    child: Center(child: FittedBox(fit: BoxFit.fill, child: SizedBox(
       width: 941, height: 1672,
       child: Stack(children: [
         const Positioned.fill(child: Image(
