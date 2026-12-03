@@ -150,6 +150,7 @@ window.supabase={createClient:(base,key)=>{
 <div class="tabs">
 <button data-tab="dashboard" id="nav-dashboard">مالک</button>
 <button data-tab="attendance" id="nav-attendance">حضور</button>
+<button data-tab="tracking" id="nav-tracking" class="hide">رهگیری کارکنان</button>
 <button data-tab="kiosk" id="nav-kiosk">QR شیفت</button>
 <button data-tab="requests" id="nav-requests">کالا</button>
 <button data-tab="people" id="nav-people">پرسنل</button>
@@ -190,6 +191,20 @@ window.supabase={createClient:(base,key)=>{
   <div class="card"><h2>آخرین ورود و خروج‌ها</h2><div id="events" class="muted">هنوز موردی ثبت نشده است.</div></div>
 </section>
 <section id="view-attendance" class="hide"><div class="card"><h2>حضور و غیاب QR</h2><p class="muted">با دوربین گوشی، QR زمان‌دار نصب‌شده در محل را اسکن کنید. کد فقط ۷۵ ثانیه اعتبار دارد.</p><div id="scanNotice" class="info">ابتدا با گوشی خود وارد حساب شوید و سپس QR دستگاه محل کار را اسکن کنید.</div><button id="scanButton" class="block" disabled>ثبت ورود یا خروج از QR</button><p id="scanResult" class="muted"></p></div><div id="presenceReview" class="card hide"><div class="row"><h2 style="margin:0">تأیید حضور کارکنان</h2><button id="refreshPresence" class="outline action">به‌روزرسانی</button></div><p class="muted mini">ثبت حاضر/خارج‌شده فقط با اسکن معتبر انجام می‌شود. «عدم مشاهده» نیازمند دلیل کتبی است.</p><div id="presenceList" style="margin-top:12px"></div></div></section>
+<section id="view-tracking" class="hide">
+ <div class="card">
+  <div class="row"><h2 style="margin:0">رهگیری کارکنان RV</h2><button id="refreshTracking" type="button" class="outline action">به‌روزرسانی</button></div>
+  <p class="muted">وضعیت ورود و خروج ثبت‌شده با QR برای هر شیفت؛ بدون ردیابی موقعیت مکانی. «بدون اسکن» غیبت تأییدشده نیست.</p>
+  <div id="trackingDay" class="info">دریافت وضعیت شیفت...</div>
+  <div id="trackingSummary" class="grid" style="margin:12px 0"></div>
+  <div class="input-row">
+   <div class="field"><label for="trackingSearch">جست‌وجوی کارکن</label><input id="trackingSearch" type="search" placeholder="نام یا بخش" autocomplete="off"></div>
+   <div class="field"><label for="trackingFilter">وضعیت</label><select id="trackingFilter"><option value="all">همه</option><option value="in">ورود ثبت‌شده</option><option value="out">خروج ثبت‌شده</option><option value="none">بدون اسکن شیفت</option></select></div>
+  </div>
+  <div id="trackingList" aria-live="polite"></div>
+  <button id="trackingOpenAttendance" type="button" class="outline block">بررسی و تأیید حضورها</button>
+ </div>
+</section>
 <section id="view-kiosk" class="hide"><div class="card"><h2>QR زمان‌دار حضور و غیاب</h2><p class="muted">این صفحه باید روی تبلت یا گوشی ثابتِ محل کار باز باشد. کارکنان با گوشی شخصی و حساب اختصاصی، QR را اسکن می‌کنند.</p><button id="newQR" class="block">ساخت کد جدید</button><div id="qrBox" class="qr-holder"><span style="color:#17382b">برای شروع دکمه بالا را بزنید</span></div><div id="qrExpiry" class="info"></div><p class="muted mini">QR ثابت یا عکس قدیمی پذیرفته نمی‌شود. این روش نیاز به ثبت GPS یا تصویر چهره ندارد.</p></div></section>
 <section id="view-requests" class="hide"><div class="card"><h2>درخواست کالا</h2><div class="field"><label>نام کالا</label><input id="item" maxlength="160" placeholder="مثلاً فیله مرغ"></div><div class="input-row"><div class="field"><label>مقدار</label><input id="qty" type="number" step="0.01" min="0.01" placeholder="۱۲"></div><div class="field"><label>واحد</label><select id="unit"><option>کیلوگرم</option><option>عدد</option><option>بسته</option><option>لیتر</option><option>کارتن</option></select></div></div><div class="field"><label>بخش</label><select id="department"><option>آشپزخانه</option><option>بار</option><option>VIP</option><option>سالن</option><option>خدمات</option></select></div><div class="field"><label>توضیحات</label><textarea id="note" rows="2" maxlength="600" placeholder="مشخصات و ضرورت کالا"></textarea></div><button id="makeRequest" class="block">ارسال درخواست</button></div><div class="card"><h2>گردش درخواست‌ها</h2><p class="muted mini">درخواست ← کنترل انبار ← تأیید مدیر ← خرید ← تحویل ← ثبت مالی ← حسابرسی</p><div id="requestList" style="margin-top:12px"></div></div></section>
 <section id="view-people" class="hide">
@@ -327,7 +342,8 @@ window.supabase={createClient:(base,key)=>{
 const PROJECT="https://wtwbemwyntvocdilaukk.supabase.co";
 const KEY="sb_publishable_7bhOR_5xd4ByIpOWM0jrWg_VMHNVUkH";
 const el=id=>document.getElementById(id);
-let db=null,role=null,tab="dashboard",session=null,qrToken=null,qrTimer=null,requests=[],staff=[],controlData=null,controlRecords=[],bankPeople=[],accessUsers=[],contractRows=[],unifiedPaymentData=null,unifiedBankRows=[],unifiedRoster=[],unifiedPresence=[],royalMallPeople=[],royalMallLoadError="",parkingPeople=[],parkingLoadError="",rmPaymentData=null,selectedPeopleUnit="RV",selectedPeopleRosterView="active",exitedPeople=[],shortTermArchives=[],confidentialAllowed=false;
+let trackingRows=[],trackingLoading=false;
+ let db=null,role=null,tab="dashboard",session=null,qrToken=null,qrTimer=null,requests=[],staff=[],controlData=null,controlRecords=[],bankPeople=[],accessUsers=[],contractRows=[],unifiedPaymentData=null,unifiedBankRows=[],unifiedRoster=[],unifiedPresence=[],royalMallPeople=[],royalMallLoadError="",parkingPeople=[],parkingLoadError="",rmPaymentData=null,selectedPeopleUnit="RV",selectedPeopleRosterView="active",exitedPeople=[],shortTermArchives=[],confidentialAllowed=false;
 const roles={owner:"مالک",executive:"مدیرعامل / دسترسی کلی",manager:"مدیر اجرایی",chef:"سرآشپز",stock:"انبار",procurement:"خرید",cashier:"صندوق",accountant:"حسابدار",auditor:"حسابرس",staff:"کارمند",kiosk:"دستگاه QR"};
 const statLabel={requested:"درخواست",stock_checked:"کنترل انبار",approved:"تأیید خرید",purchased:"خریداری شد",received:"تحویل انبار",accounted:"ثبت مالی",audited:"حسابرسی شد",rejected:"رد شد"};
 const stageNext={requested:"stock_checked",stock_checked:"approved",approved:"purchased",purchased:"received",received:"accounted",accounted:"audited"};
@@ -360,6 +376,10 @@ async function begin(){
  el("logout").onclick=logout;el("pendingLogout").onclick=logout;
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>nav(b.dataset.tab));
  el("newQR").onclick=issueQR;el("scanButton").onclick=scanQR;el("makeRequest").onclick=createRequest;el("refreshPresence").onclick=loadPresenceBoard;
+  el("refreshTracking").onclick=loadTracking;
+  el("trackingSearch").oninput=renderTracking;
+  el("trackingFilter").onchange=renderTracking;
+  el("trackingOpenAttendance").onclick=()=>nav("attendance");
  el("staffSearch").oninput=renderStaff;
  document.querySelectorAll("[data-people-unit]").forEach(button=>button.onclick=()=>{
    if(!["owner","executive"].includes(role))return;
@@ -440,6 +460,7 @@ async function prepare(){
   el("peopleMonthBox").classList.toggle("hide",!["owner","executive","accountant","auditor"].includes(role));
   el("nav-requests").classList.toggle("hide",role==="kiosk");
   el("nav-attendance").classList.toggle("hide",role==="kiosk");
+   el("nav-tracking").classList.toggle("hide",!["owner","executive","manager"].includes(role));
   el("nav-payroll").classList.toggle("hide",["owner","executive"].includes(role)||!["owner","executive","auditor","accountant"].includes(role));
   el("nav-shifts").classList.toggle("hide",!["owner","executive","manager"].includes(role));
   el("nav-finance").classList.toggle("hide",!["owner","executive"].includes(role));
@@ -453,13 +474,15 @@ async function prepare(){
 }
 async function logout(){await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("nav-confidential").classList.add("hide");el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
 function nav(next){
+  if(next==="tracking"&&!["owner","executive","manager"].includes(role)){msg("رهگیری کارکنان فقط برای مدیریت مجاز است.",true);return;}
  if(next==="confidential"&&!confidentialAllowed){msg("این بخش محرمانه فقط برای مالک و حساب تأییدشده جهانگیر دلجو است.",true);return;}
  if(next==="finance"&&!["owner","executive","accountant","auditor"].includes(role)){msg("دسترسی به اطلاعات مالی برای این حساب مجاز نیست.",true);return;}
  tab=next;el("flash").classList.add("hide");
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===next));
- ["dashboard","attendance","kiosk","requests","people","payroll","shifts","finance","confidential","bank","contracts","access"].forEach(t=>el("view-"+t).classList.toggle("hide",t!==next));
+ ["dashboard","attendance","tracking","kiosk","requests","people","payroll","shifts","finance","confidential","bank","contracts","access"].forEach(t=>el("view-"+t).classList.toggle("hide",t!==next));
  if(next==="dashboard")loadDashboard(true);
- if(next==="attendance"&&["owner","executive","manager"].includes(role)){el("presenceReview").classList.remove("hide");loadPresenceBoard();loadDailyTimeAccounting();}else if(next==="attendance"){el("presenceReview").classList.add("hide");if(["accountant","auditor"].includes(role))loadDailyTimeAccounting();}
+ if(next==="tracking")loadTracking();
+  if(next==="attendance"&&["owner","executive","manager"].includes(role)){el("presenceReview").classList.remove("hide");loadPresenceBoard();loadDailyTimeAccounting();}else if(next==="attendance"){el("presenceReview").classList.add("hide");if(["accountant","auditor"].includes(role))loadDailyTimeAccounting();}
  if(next==="requests")loadRequests();
  if(next==="people")loadStaff();
  if(next==="finance")loadPettyCash();
@@ -1243,6 +1266,42 @@ function openStaffProfile(key){
  wireCopyButtons(panel);
 }
 
+
+function renderTracking(){
+ if(!["owner","executive","manager"].includes(role))return;
+ const q=(el("trackingSearch").value||"").trim().replace(/ي/g,"ی").replace(/ك/g,"ک");
+ const filter=el("trackingFilter").value;
+ const visible=trackingRows.filter(x=>(filter==="all"||(x.last_event||"none")===filter)
+  && ((x.full_name+" "+x.department+" "+x.job_title).replace(/ي/g,"ی").replace(/ك/g,"ک").includes(q)));
+ el("trackingList").innerHTML=visible.map(x=>{
+   const status=x.last_event==="in"?"ورود ثبت‌شده":x.last_event==="out"?"خروج ثبت‌شده":"بدون اسکن این شیفت";
+   const last=x.last_scan_at?pretty(x.last_scan_at):"زمان اسکن ثبت نشده";
+   const late=x.time&&x.time.late_minutes!=null?"تأخیر بر اساس برنامه: "+Number(x.time.late_minutes).toLocaleString("fa-IR")+" دقیقه":"تأخیر: قابل محاسبه نیست";
+   const early=x.time&&x.time.early_exit_minutes!=null?" · خروج زودهنگام: "+Number(x.time.early_exit_minutes).toLocaleString("fa-IR")+" دقیقه":"";
+   const review=x.review_verdict==="present"?"حضور تأییدشده":x.review_verdict==="left"?"خروج تأییدشده":x.review_verdict==="not_seen"?"عدم مشاهده گزارش‌شده":x.review_verdict==="stale"?"نیازمند بازبینی":"تأیید نشده";
+   return '<div class="card" style="margin:8px 0;padding:12px"><div class="row" style="align-items:flex-start"><div><b>'+safe(x.full_name)+'</b><div class="muted mini">'+safe(x.job_title)+' · '+safe(x.department)+'</div><div class="mini">آخرین وضعیت: '+safe(status)+' · '+safe(last)+'</div><div class="muted mini">'+safe(late+early)+'</div></div><span class="tag">'+safe(review)+'</span></div></div>';
+ }).join("")||'<p class="muted">کارمندی با این جست‌وجو یا فیلتر پیدا نشد.</p>';
+}
+async function loadTracking(){
+ if(!["owner","executive","manager"].includes(role)||trackingLoading)return;
+ trackingLoading=true;
+ el("trackingList").textContent="در حال دریافت وضعیت حضور و کارکرد...";
+ try{
+   const board=await rpc("rvctl_presence_board");
+   const accounting=await rpc("rvctl_daily_time_accounting",{p_day:board.shift_day});
+   const work=new Map((accounting.records||[]).map(x=>[x.staff_id,x]));
+   trackingRows=(board.records||[]).map(x=>({...x,time:work.get(x.staff_id)||null}));
+   const scannedIn=trackingRows.filter(x=>x.last_event==="in").length;
+   const scannedOut=trackingRows.filter(x=>x.last_event==="out").length;
+   const unscanned=trackingRows.length-scannedIn-scannedOut;
+   const late=trackingRows.filter(x=>x.time&&Number(x.time.late_minutes)>0).length;
+   el("trackingDay").textContent="شیفت: "+(board.shift_day||"—")+" · آخرین دریافت: "+pretty(new Date().toISOString())+" · بر اساس QR محل کار، بدون ردیابی مکانی.";
+   const metric=(name,value)=>'<div class="stat"><span class="muted">'+name+'</span><b>'+Number(value).toLocaleString("fa-IR")+'</b></div>';
+   el("trackingSummary").innerHTML=metric("کارکنان فعال",trackingRows.length)+metric("آخرین رویداد: ورود",scannedIn)+metric("آخرین رویداد: خروج",scannedOut)+metric("بدون اسکن شیفت",unscanned)+metric("تأخیر قابل بررسی",late);
+   renderTracking();
+ }catch(e){el("trackingList").textContent="رهگیری دریافت نشد: "+(e.message||e);el("trackingSummary").textContent="";el("trackingDay").textContent="اتصال و سطح دسترسی را بررسی کنید.";}
+ finally{trackingLoading=false;}
+}
 async function loadDailyTimeAccounting(){
  if(!["owner","executive","manager","accountant","auditor"].includes(role))return;
  let box=el("dailyTimeAccounting");
