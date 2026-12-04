@@ -64,8 +64,8 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFF030B08),
-    body: SafeArea(child: Center(child: FittedBox(fit: BoxFit.fill, child: SizedBox(
-      width: width, height: height,
+    body: SizedBox.expand(child: FittedBox(fit: BoxFit.fill, child: SizedBox(
+      key: const Key('home:full-viewport'), width: width, height: height,
       child: ClipRect(child: Stack(children: [
         // Original seven-orb photograph; never layer new drawn spheres on it.
         const Positioned.fill(child: ColorFiltered(
@@ -99,7 +99,7 @@ class _HomePageState extends State<HomePage> {
         zone(733, 1400, 164, 174, 'Profile', () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const RoyalClubProfilePage()))),
       ])),
-    )))),
+    ))),
   );
 }
 

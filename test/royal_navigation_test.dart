@@ -101,6 +101,7 @@ void main() {
     await tester.pumpWidget(app());
     await loadImages(tester, tester.element(find.byType(HomePage)), ['assets/image/ROYAL_ONE_HOME_APPROVED_FINAL.png', 'assets/image/SC_upright_feathered.png', 'assets/image/SC_owner_approved_front.png']);
     expect(tester.takeException(), isNull);
+    expect(tester.getRect(find.byKey(const Key('home:full-viewport'))).height, closeTo(844, .01));
     // Visual anchor: the separate SC texture must exist for vertical-axis spin.
     expect(find.byKey(const Key('orb:SC')), findsOneWidget);
     for (final portal in ['RM', 'RC', 'RV', 'SC', 'RE', 'RS', 'RH']) {
@@ -116,6 +117,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(HeritagePage), findsOneWidget);
     await loadImages(tester, tester.element(find.byType(HeritagePage)), ['assets/image/heritage_gala_approved.png']);
+    expect(tester.getRect(find.byKey(const Key('heritage:full-viewport'))).height, closeTo(844, .01));
     expect(find.descendant(of: find.byType(HeritagePage), matching: find.byType(Scrollable)), findsNothing);
     final president = find.byKey(const ValueKey('heritage:target:President'));
     expect(president, findsOneWidget);
@@ -123,6 +125,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PresidentPage), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('Home and Heritage fill tall and wide Fold viewports even with Android insets', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    for (final size in [const Size(375, 900), const Size(760, 900)]) {
+      tester.view.physicalSize = size;
+      for (final heritage in [false, true]) {
+        await tester.pumpWidget(MaterialApp(builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true,
+            padding: const EdgeInsets.only(top: 28, bottom: 24),
+            viewPadding: const EdgeInsets.only(top: 28, bottom: 24)), child: child!),
+          home: heritage ? const HeritagePage() : const HomePage()));
+        await tester.pump();
+        final canvas = find.byKey(Key(heritage ? 'heritage:full-viewport' : 'home:full-viewport'));
+        expect(canvas, findsOneWidget);
+        final rect = tester.getRect(canvas);
+        expect(rect.left, closeTo(0, .01));
+        expect(rect.top, closeTo(0, .01));
+        expect(rect.width, closeTo(size.width, .01));
+        expect(rect.height, closeTo(size.height, .01));
+      }
+    }
   });
   testWidgets('RV ENTER opens readable salon selection on a small phone', (tester) async {
     tester.view.physicalSize = const Size(360, 740);

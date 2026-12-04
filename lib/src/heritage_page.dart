@@ -14,14 +14,14 @@ class HeritagePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: _jade,
-    body: SafeArea(child: Stack(children: [
+    body: Stack(fit: StackFit.expand, children: [
       const Positioned.fill(child: _HeritageCover()),
-      Positioned(left: 2, top: 2, child: IconButton(
+      Positioned(left: 2, top: MediaQuery.of(context).viewPadding.top + 2, child: IconButton(
         tooltip: 'بازگشت', color: _gold,
         style: IconButton.styleFrom(backgroundColor: const Color(0xB3071711)),
         icon: const Icon(Icons.arrow_back),
         onPressed: () => Navigator.maybePop(context))),
-    ])),
+    ]),
   );
 }
 
@@ -40,8 +40,8 @@ class _HeritageCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.ltr,
-    child: Center(child: FittedBox(fit: BoxFit.fill, child: SizedBox(
-      width: 941, height: 1672,
+    child: SizedBox.expand(child: FittedBox(fit: BoxFit.fill, child: SizedBox(
+      key: const Key('heritage:full-viewport'), width: 941, height: 1672,
       child: Stack(children: [
         const Positioned.fill(child: Image(
           image: AssetImage('assets/image/heritage_gala_approved.png'),
