@@ -15,7 +15,7 @@ void main() {
     await tester.pumpWidget(const RepaintBoundary(key: key, child: MaterialApp(home: HomePage())));
     await tester.runAsync(() async {
       final context = tester.element(find.byType(HomePage));
-      for (final path in ['ROYAL_ONE_HOME_APPROVED_FINAL.png', 'SC_upright_feathered.png', 'SC_owner_approved_front.png']) {
+      for (final path in ['ROYAL_ONE_PALACE_CROWNLESS.png', 'SC_upright_feathered.png', 'SC_owner_approved_front.png']) {
         await precacheImage(AssetImage('assets/image/$path'), context);
       }
       await Future<void>.delayed(const Duration(milliseconds: 300));

@@ -163,12 +163,12 @@ jobs:
         env:
           ROYAL_ONE_PREVIEW: ${{ github.ref != 'refs/heads/main' }}
           RV_IMPERIAL_WHATSAPP: ${{ secrets.RV_IMPERIAL_WHATSAPP }}
-        run: flutter build apk --release --target-platform android-arm64 --build-name 1.0.26 --build-number 28 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
+        run: flutter build apk --release --target-platform android-arm64 --build-name 1.0.27 --build-number 29 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ROYAL1-v1.0.26-ARM64-RELEASE-APK
+          name: ROYAL1-v1.0.27-ARM64-RELEASE-APK
           path: build/app/outputs/flutter-apk/app-release.apk
 
       - name: Build Web
