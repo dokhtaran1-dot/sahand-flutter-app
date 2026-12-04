@@ -63,6 +63,16 @@
 .rv-profile-bank{background:#0b241a;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
 .rv-profile-bank .bank-value{font-size:13px}
 @media(max-width:440px){.rv-profile-facts{grid-template-columns:1fr 1fr}.rv-profile-panel{padding:13px}}
+
+.rv-org-card{border:1px solid var(--line);border-radius:14px;background:#10291e;padding:13px;margin:9px 0}
+.rv-org-card summary{cursor:pointer;font-weight:700;color:var(--gold)}
+.rv-org-card summary small{font-weight:400;color:var(--muted);display:block;margin-top:4px}
+.rv-org-card li{font-size:13px;line-height:2;margin:5px 0}
+.rv-message{border:1px solid var(--line);background:#10291e;border-radius:13px;padding:12px;margin:8px 0}
+.rv-message.mine{border-color:var(--gold);background:#1b3c2a}
+.rv-message span{display:block;color:var(--muted);font-size:11px;margin:5px 0}
+.rv-message p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.rv-policy{padding:10px;border:1px solid var(--line);border-radius:11px;background:#133224;margin:9px 0;font-size:13px;line-height:1.9}
 </style>
 <script>
 /* Built-in lightweight Supabase REST/Auth adapter: no third-party JavaScript required for login. */
@@ -154,6 +164,9 @@ window.supabase={createClient:(base,key)=>{
 <button data-tab="kiosk" id="nav-kiosk">QR شیفت</button>
 <button data-tab="requests" id="nav-requests">کالا</button>
 <button data-tab="people" id="nav-people">پرسنل</button>
+<button data-tab="org" id="nav-org">چارت و وظایف</button>
+<button data-tab="messages" id="nav-messages">پیام مستقیم</button>
+<button data-tab="discipline" id="nav-discipline" class="hide">اخطار و رسیدگی</button>
 <button data-tab="payroll" id="nav-payroll">حقوق</button>
 <button data-tab="shifts" id="nav-shifts">شیفت‌بندی</button>
 <button data-tab="finance" id="nav-finance">تنخواه RM / RV</button>
@@ -257,6 +270,40 @@ window.supabase={createClient:(base,key)=>{
  <div class="card"><h2>وضعیت تکمیل اطلاعات بانکی</h2>
   <p class="muted">برای امیرمهدی، خانم ولی‌زاده و پروین قدیری شماره کارت و شبا فعلاً خالی می‌ماند. سایر اطلاعات نیز فقط پس از تأیید معتبر ثبت خواهد شد.</p>
  </div>
+</section>
+
+<section id="view-org" class="hide">
+ <div class="card">
+  <h2>چارت سازمانی و شرح وظایف RV</h2>
+  <p class="muted">نظارت مالک ← نماینده مالک و مدیرعامل: امیر چرختاب ← مدیر اجرایی: ترانه قنبری ← شف‌لیدر: سو ناز وطن‌خواه و مسئولان تخصصی. شرح وظایف مطابق سمت ثبت‌شده است؛ موارد نامشخص نیاز به تأیید مدیریت دارند.</p>
+  <div class="rv-policy"><b>مبنای ارزیابی:</b> حضور و شیفت، کیفیت خدمت، بهداشت و ایمنی، تحویل کار، پاسخ‌گویی به مشتری و گزارش مشکلات. عدم ثبت اسکن حضور، به‌تنهایی اثبات غیبت نیست.</div>
+  <button id="refreshOrg" class="outline action" type="button">به‌روزرسانی چارت</button>
+  <div id="orgList" style="margin-top:12px"></div>
+ </div>
+</section>
+<section id="view-messages" class="hide">
+ <div class="card">
+  <h2>پیام مستقیم و خصوصی کارکنان</h2>
+  <p class="muted">پیام در RV CONTROL ثبت می‌شود و کارمند پس از ورود با حساب متصل به پرونده خودش آن را می‌بیند و می‌تواند پاسخ دهد. این سرویس پیامک یا اعلان فوری گوشی ارسال نمی‌کند.</p>
+  <div id="msgPersonBox" class="field"><label>گیرنده</label><select id="msgPerson"></select></div>
+  <div id="msgThread" aria-live="polite" style="margin:12px 0"></div>
+  <div id="msgKindBox" class="field"><label>نوع پیام</label><select id="msgKind"><option value="general">پیام مدیریتی</option><option value="task">دستور کار</option><option value="warning">تذکر مستقیم (بدون کسری حقوق)</option></select></div>
+  <div class="field"><label>متن پیام</label><textarea id="msgBody" maxlength="2000" rows="4" placeholder="شرح دقیق درخواست یا پاسخ را بنویسید"></textarea></div>
+  <button id="msgSend" type="button" class="block">ارسال پیام مستقیم</button>
+  <button id="msgRefresh" type="button" class="outline block">تازه‌سازی پیام‌ها</button>
+ </div>
+</section>
+<section id="view-discipline" class="hide">
+ <div class="card">
+  <h2>ثبت تخلف، اخطار و رسیدگی</h2>
+  <div class="rv-policy"><b>فرایند:</b> ثبت مورد و سند ← اطلاع خصوصی و فرصت پاسخ ← رسیدگی مالک ← تأیید یا رد گزارش. این سامانه هیچ جریمه مالی، کسر حقوق یا فسخ قرارداد را خودکار اعمال نمی‌کند. اقدامات انضباطی باید مطابق آیین‌نامه مصوب و قانون کار انجام شود.</div>
+  <div class="field"><label>کارمند</label><select id="discPerson"></select></div>
+  <div class="field"><label>مرحله رسیدگی</label><select id="discStage"><option value="coaching">تذکر و بررسی اولیه</option><option value="written_warning">اخطار کتبی در انتظار بررسی</option><option value="escalation">ارجاع انضباطی به مدیریت</option></select></div>
+  <div class="field"><label>شرح مشخص رفتار یا تخلف</label><textarea id="discReason" maxlength="1500" rows="3" placeholder="چه اتفاقی، در کدام تاریخ و چه شیفتی رخ داد؟"></textarea></div>
+  <div class="field"><label>مستندات و شاهد (متن؛ بدون آپلود فایل)</label><textarea id="discEvidence" maxlength="1500" rows="2" placeholder="شماره گزارش، شرح سند یا نام شاهد"></textarea></div>
+  <button id="discSave" type="button" class="block">ثبت گزارش و ارسال پیام مستقیم به فرد</button>
+ </div>
+ <div class="card"><h2>پرونده‌های انضباطی</h2><button id="discRefresh" class="outline action" type="button">به‌روزرسانی</button><div id="discList" style="margin-top:12px"></div></div>
 </section>
 <section id="view-payroll" class="hide">
   <div class="card">
@@ -410,6 +457,12 @@ async function begin(){
  el("bankPaymentMonth").onchange=()=>{const m=el("bankPaymentMonth").value.trim();if(!validPaymentMonth(m)){msg("ماه باید به شکل 1405/08 باشد.",true);return;}el("payrollMonth").value=m;loadBanking();};
  el("refreshContracts").onclick=loadContracts;el("saveContract").onclick=saveContract;
  el("refreshAccess").onclick=loadAccess;
+ el("refreshOrg").onclick=loadOrgChart;
+ el("msgPerson").onchange=loadDirectThread;
+ el("msgSend").onclick=sendDirectMessage;
+ el("msgRefresh").onclick=loadDirectThread;
+ el("discSave").onclick=createDisciplineReport;
+ el("discRefresh").onclick=loadDisciplineReports;
  const r=await db.auth.getSession();session=r.data.session;
  if(session)await prepare();else show("auth");
  setInterval(async()=>{if(session&&role&&["owner","executive","manager","auditor"].includes(role)&&tab==="dashboard")await loadDashboard(false);},20000);
@@ -454,6 +507,11 @@ async function prepare(){
   el("nav-dashboard").classList.toggle("hide",!["owner","executive","manager","auditor"].includes(role));
   el("nav-kiosk").classList.toggle("hide",!["owner","executive","manager","kiosk"].includes(role));
   el("nav-people").classList.toggle("hide",role==="kiosk");
+ el("nav-org").classList.toggle("hide",role==="kiosk");
+ el("nav-messages").classList.toggle("hide",role==="kiosk");
+ el("nav-discipline").classList.toggle("hide",!["owner","executive"].includes(role));
+ el("msgPersonBox").classList.toggle("hide",!["owner","executive"].includes(role));
+ el("msgKindBox").classList.toggle("hide",!["owner","executive"].includes(role));
   el("nav-people").textContent="پروفایل پرسنل";
   selectedPeopleUnit="RV";selectedPeopleRosterView="active";
   el("peopleUnitPicker").classList.toggle("hide",!["owner","executive"].includes(role));
@@ -479,12 +537,15 @@ function nav(next){
  if(next==="finance"&&!["owner","executive","accountant","auditor"].includes(role)){msg("دسترسی به اطلاعات مالی برای این حساب مجاز نیست.",true);return;}
  tab=next;el("flash").classList.add("hide");
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===next));
- ["dashboard","attendance","tracking","kiosk","requests","people","payroll","shifts","finance","confidential","bank","contracts","access"].forEach(t=>el("view-"+t).classList.toggle("hide",t!==next));
+ ["dashboard","attendance","tracking","kiosk","requests","people","org","messages","discipline","payroll","shifts","finance","confidential","bank","contracts","access"].forEach(t=>el("view-"+t).classList.toggle("hide",t!==next));
  if(next==="dashboard")loadDashboard(true);
  if(next==="tracking")loadTracking();
   if(next==="attendance"&&["owner","executive","manager"].includes(role)){el("presenceReview").classList.remove("hide");loadPresenceBoard();loadDailyTimeAccounting();}else if(next==="attendance"){el("presenceReview").classList.add("hide");if(["accountant","auditor"].includes(role))loadDailyTimeAccounting();}
  if(next==="requests")loadRequests();
  if(next==="people")loadStaff();
+ if(next==="org")loadOrgChart();
+ if(next==="messages")loadDirectThread();
+ if(next==="discipline")loadDisciplineReports();
  if(next==="finance")loadPettyCash();
  if(next==="confidential")loadConfidentialBanks();
  if(next==="payroll")loadPayroll();
@@ -1877,6 +1938,131 @@ async function loadAccess(){
  }catch(e){el("accessList").textContent="دریافت حساب‌ها ناموفق بود: "+e.message;}
 }
 
+
+
+let directRecipientId=null;
+let orgChartItems=[];
+function roleManagement(){return ["owner","executive"].includes(role);}
+function staffOptionHtml(x){return '<option value="'+safe(x.id)+'">'+safe(x.name)+' · '+safe(x.title)+'</option>';}
+async function getOrgItems(){
+ const d=await rpc("rvctl_org_chart_list");orgChartItems=d.items||[];
+ if(roleManagement()){
+   const recipient=el("msgPerson"),casePerson=el("discPerson");
+   const oldRecipient=directRecipientId||recipient.value;
+   const oldCase=casePerson.value;
+   recipient.innerHTML=orgChartItems.map(staffOptionHtml).join("");
+   casePerson.innerHTML=orgChartItems.map(staffOptionHtml).join("");
+   if(orgChartItems.some(x=>x.id===oldRecipient))recipient.value=oldRecipient;
+   if(orgChartItems.some(x=>x.id===oldCase))casePerson.value=oldCase;
+   directRecipientId=recipient.value||null;
+ }
+ return orgChartItems;
+}
+async function loadOrgChart(){
+ const box=el("orgList");box.textContent="در حال دریافت چارت...";
+ try{
+  const items=await getOrgItems();
+  box.innerHTML=items.map(x=>{
+    const duty=(x.duties||[]).length?
+     '<ol>'+x.duties.map(t=>'<li>'+safe(t)+'</li>').join("")+'</ol>':
+     '<p class="muted mini">شرح وظیفه فردی هنوز تأیید نشده است؛ فقط شرح مسئولیت عمومی سمت قابل اعمال است.</p>';
+    const checks=(x.checks||[]).length?'<div class="muted mini">کنترل روزانه: '+x.checks.map(safe).join("، ")+'</div>':"";
+    const action=roleManagement()?'<button class="outline action" type="button" data-org-send="'+safe(x.id)+'">پیام مستقیم</button> <button class="outline action" type="button" data-org-case="'+safe(x.id)+'">ثبت تخلف / بررسی</button>':"";
+    return '<details class="rv-org-card"><summary>'+safe(x.name)+'<small>'+safe(x.title)+' · '+safe(x.department)+' · گزارش به: '+safe(x.reports_to)+'</small></summary>'+duty+checks+action+'</details>';
+  }).join("")||'<p class="muted">پرونده فعال پیدا نشد.</p>';
+  box.querySelectorAll("[data-org-send]").forEach(b=>b.onclick=()=>{
+    directRecipientId=b.dataset.orgSend;nav("messages");
+  });
+  box.querySelectorAll("[data-org-case]").forEach(b=>b.onclick=()=>{
+    nav("discipline");el("discPerson").value=b.dataset.orgCase;
+  });
+ }catch(e){box.textContent="دریافت چارت انجام نشد: "+(e.message||e);}
+}
+async function loadDirectThread(){
+ if(role==="kiosk")return;
+ const box=el("msgThread");
+ box.textContent="در حال دریافت پیام‌های اختصاصی...";
+ try{
+   if(roleManagement()&&!orgChartItems.length)await getOrgItems();
+   const personId=roleManagement()?(directRecipientId||el("msgPerson").value):null;
+   if(roleManagement()&&personId){
+    el("msgPerson").value=personId;
+    directRecipientId=personId;
+   }
+   const data=await rpc("rvctl_staff_direct_thread",{p_staff_id:personId});
+   if(!roleManagement())directRecipientId=data.person_id;
+   const rows=data.items||[];
+   box.innerHTML=rows.length?rows.map(m=>{
+    const mine=roleManagement()?m.side==="management":m.side==="employee";
+    const label=m.side==="management"?"مدیریت":"کارمند";
+    const kind={general:"پیام",task:"دستور کار",warning:"اخطار / تذکر",reply:"پاسخ"}[m.kind]||"پیام";
+    return '<div class="rv-message'+(mine?" mine":"")+'"><b>'+label+' · '+kind+'</b><span>'+safe(prettyFull(m.created_at))+'</span><p>'+safe(m.body)+'</p></div>';
+   }).join(""):'<p class="muted">هنوز پیامی در این گفت‌وگو ثبت نشده است.</p>';
+ }catch(e){box.textContent="دریافت پیام‌ها انجام نشد: "+(e.message||e);}
+}
+async function sendDirectMessage(){
+ const body=el("msgBody").value.trim();
+ if(body.length<3){msg("متن پیام باید حداقل سه حرف باشد.",true);return;}
+ const id=roleManagement()?el("msgPerson").value:directRecipientId;
+ if(!id){msg("پرونده گیرنده هنوز به حساب متصل نشده است.",true);return;}
+ const kind=roleManagement()?el("msgKind").value:"reply";
+ if(!confirm("پیام در پرونده شخصی فرد ثبت شود؟ این پیامک نیست و پس از ورود به برنامه قابل مشاهده است."))return;
+ const button=el("msgSend");button.disabled=true;
+ try{
+  await rpc("rvctl_staff_direct_send",{p_staff_id:id,p_body:body,p_kind:kind});
+  el("msgBody").value="";
+  await loadDirectThread();
+  msg("پیام اختصاصی در RV CONTROL ثبت شد. تحویل پیامکی یا مشاهده توسط فرد هنوز تأیید نشده است.");
+ }catch(e){msg("ارسال پیام انجام نشد: "+(e.message||e),true);}
+ finally{button.disabled=false;}
+}
+async function loadDisciplineReports(){
+ if(!roleManagement())return;
+ const box=el("discList");box.textContent="در حال دریافت سوابق اخطار...";
+ try{
+   if(!orgChartItems.length)await getOrgItems();
+   const d=await rpc("rvctl_discipline_case_list",{});
+   box.innerHTML=(d.items||[]).map(x=>{
+    const stage={coaching:"تذکر",written_warning:"اخطار کتبی",escalation:"ارجاع مدیریت"}[x.stage]||x.stage;
+    const status={under_review:"در انتظار رسیدگی",confirmed:"تأییدشد",dismissed:"ردشد"}[x.status]||x.status;
+    const actions=role==="owner"&&x.status==="under_review"?
+      '<button class="outline action" data-case-review="'+x.id+'" data-case-result="confirmed">تأیید گزارش</button> <button class="outline action" data-case-review="'+x.id+'" data-case-result="dismissed">رد گزارش</button>':"";
+    return '<div class="rv-org-card"><b>'+safe(x.name)+' · '+stage+'</b><div class="muted mini">'+safe(prettyFull(x.filed_at))+' · '+status+'</div>'+
+    '<p class="mini">'+safe(x.reason)+'</p>'+
+    (x.evidence_note?'<p class="muted mini">مستند: '+safe(x.evidence_note)+'</p>':"")+
+    (x.review_note?'<p class="muted mini">نتیجه رسیدگی: '+safe(x.review_note)+'</p>':"")+actions+'</div>';
+   }).join("")||'<p class="muted">گزارش تخلفی ثبت نشده است.</p>';
+   box.querySelectorAll("[data-case-review]").forEach(b=>b.onclick=async()=>{
+      const note=prompt("علت تصمیم نهایی را ثبت کنید (حداقل ۵ حرف):");
+      if(note===null)return;
+      if(note.trim().length<5){msg("توضیح کافی نیست.",true);return;}
+      if(!confirm("نتیجه رسیدگی ثبت و به فرد پیام مستقیم ارسال شود؟"))return;
+      b.disabled=true;
+      try{
+       await rpc("rvctl_discipline_case_review",{p_case_id:Number(b.dataset.caseReview),p_status:b.dataset.caseResult,p_note:note.trim()});
+       await loadDisciplineReports();
+       msg("تصمیم ثبت و پیام شخصی ارسال شد؛ هیچ جریمه مالی اعمال نشد.");
+      }catch(e){b.disabled=false;msg("رسیدگی ثبت نشد: "+(e.message||e),true);}
+   });
+ }catch(e){box.textContent="دریافت سوابق انجام نشد: "+(e.message||e);}
+}
+async function createDisciplineReport(){
+ if(!roleManagement())return;
+ const id=el("discPerson").value;
+ const stage=el("discStage").value;
+ const reason=el("discReason").value.trim();
+ const evidence=el("discEvidence").value.trim();
+ if(!id||reason.length<8){msg("فرد و شرح دقیق تخلف (حداقل ۸ حرف) لازم است.",true);return;}
+ if(!confirm("گزارش در حالت «در انتظار بررسی» ثبت و متن تذکر به فرد ارسال شود؟ هیچ جریمه نقدی خودکار اعمال نمی‌شود."))return;
+ const button=el("discSave");button.disabled=true;
+ try{
+   await rpc("rvctl_discipline_case_create",{p_staff_id:id,p_stage:stage,p_reason:reason,p_evidence_note:evidence});
+   el("discReason").value="";el("discEvidence").value="";
+   await loadDisciplineReports();
+   msg("گزارش برای بررسی ثبت شد و پیام مستقیم به پرونده کارمند اضافه شد.");
+ }catch(e){msg("ثبت گزارش انجام نشد: "+(e.message||e),true);}
+ finally{button.disabled=false;}
+}
 
 window.addEventListener("load",()=>{Promise.resolve().then(begin).catch(e=>{
   const message="RV CONTROL هنگام راه‌اندازی خطا داد: "+String(e&&e.message||e);
