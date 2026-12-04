@@ -458,7 +458,7 @@ async function begin(){
  el("refreshContracts").onclick=loadContracts;el("saveContract").onclick=saveContract;
  el("refreshAccess").onclick=loadAccess;
  el("refreshOrg").onclick=loadOrgChart;
- el("msgPerson").onchange=loadDirectThread;
+ el("msgPerson").onchange=()=>{directRecipientId=el("msgPerson").value;loadDirectThread();};
  el("msgSend").onclick=sendDirectMessage;
  el("msgRefresh").onclick=loadDirectThread;
  el("discSave").onclick=createDisciplineReport;
