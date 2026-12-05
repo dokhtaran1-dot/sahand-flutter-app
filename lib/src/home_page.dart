@@ -73,7 +73,7 @@ class _HomePageState extends State<HomePage> {
         _OrbPortal(label: 'RM', left: 18, top: 451, size: 302, phase: 0.0, onTap: () => open(0)),
         _OrbPortal(label: 'RC', left: 291, top: 416, size: 361, phase: 0.14, onTap: () => open(1)),
         _OrbPortal(label: 'RV', left: 630, top: 451, size: 303, phase: 0.28, onTap: () => open(2)),
-        _OrbPortal(label: 'SC', left: 302, top: 770, size: 337, phase: 0.42, onTap: () => open(6)),
+        _OrbPortal(label: 'SC', left: 352.55, top: 820.55, size: 235.9, phase: 0.42, onTap: () => open(6)),
         _OrbPortal(label: 'RE', left: 24, top: 1090, size: 295, phase: 0.56, onTap: () => open(3)),
         _OrbPortal(label: 'RS', left: 323, top: 1090, size: 295, phase: 0.70, onTap: () => open(4)),
         _OrbPortal(label: 'RH', left: 620, top: 1090, size: 295, phase: 0.84, onTap: () => open(5)),
@@ -194,9 +194,27 @@ class _VerticalScSpherePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
+    final image = texture;
+    if (image != null) {
+      // Cover the baked-in large globe, then redraw its original artwork at 70%.
+      final mask = size.shortestSide * .57;
+      canvas.drawCircle(center, mask, Paint()..shader=ui.Gradient.radial(center, mask,
+        const [Color(0xFF041811), Color(0xFF092C20), Color(0x00092C20)],
+        const [0, .88, 1]));
+      final src = Rect.fromLTWH(313 * image.width / 941, 778 * image.height / 1672,
+        315 * image.width / 941, 315 * image.height / 1672);
+      final dst = Rect.fromCenter(center: center, width: size.width * .7, height: size.height * .7);
+      canvas.save();
+      canvas.clipPath(Path()..addOval(dst), doAntiAlias: true);
+      canvas.drawImageRect(image, src, dst, Paint()..filterQuality=FilterQuality.high);
+      canvas.restore();
+    }
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.scale(.7);
+    canvas.translate(-center.dx, -center.dy);
     final r = size.shortestSide * .46;
     final globe = Rect.fromCircle(center: center, radius: r);
-    final image = texture;
     if (image != null && turn != 0) {
       canvas.save();
       canvas.clipPath(Path()..addOval(globe), doAntiAlias: true);
@@ -246,6 +264,7 @@ class _VerticalScSpherePainter extends CustomPainter {
       fontFamily:'serif',fontSize:fontSize,fontWeight:FontWeight.w700,foreground:gold)),
       textDirection:TextDirection.ltr)..layout();
     text.paint(canvas,offset);
+    canvas.restore();
   }
   @override
   bool shouldRepaint(covariant _VerticalScSpherePainter old) => old.turn!=turn || old.texture!=texture;
