@@ -199,9 +199,9 @@ class RoyalClubGamePage extends StatelessWidget {
               child: Image.asset(_art, fit: BoxFit.cover),
             ),
           ),
-          Center(
+          SafeArea(child: Center(
             child: FittedBox(
-              fit: BoxFit.contain,
+              fit: BoxFit.fill,
               child: SizedBox(
                 width: _artWidth,
                 height: _artHeight,
@@ -330,7 +330,7 @@ class RoyalClubGamePage extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          )),
         ],
       ),
     );
