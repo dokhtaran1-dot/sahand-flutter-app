@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -255,11 +257,16 @@ class RoyalVillageEntryPage extends StatelessWidget {
         const SizedBox(width: 12),
         OutlinedButton(onPressed: () => _openWhatsApp(context), child: const Text('ارتباط')),
       ])),
-      const Padding(padding: EdgeInsets.only(top: 26), child: Text('OUR PRIVATE SALONS', textAlign: TextAlign.center, style: TextStyle(color: _gold, letterSpacing: 3, fontSize: 17))),
-      PhotoOrbit(images: _realPhotos.map((p) => 'assets/image/$p').toList(),
+      _RoyalSalonBackdrop(child: Column(children: [
+        const SizedBox(height: 24),
+        const Text('OUR PRIVATE SALONS', textAlign: TextAlign.center, style: TextStyle(color: _gold, letterSpacing: 3, fontSize: 17, fontFamily: 'serif')),
+        const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Icon(Icons.auto_awesome, color: _gold, size: 22)),
+        PhotoOrbit(royalLuxury: true, images: _realPhotos.map((p) => 'assets/image/$p').toList(),
         labels: _salons, center: 'Grand Salon', centerImage: _grand,
         onCenterSelected: () => _showFullPhoto(context, 'Grand Salon', _grand),
         onSelected: (i) => _showFullPhoto(context, _salons[i], 'assets/image/${_realPhotos[i]}')),
+        const SizedBox(height: 22),
+      ])),
       const Padding(padding: EdgeInsets.only(top: 18), child: Text('THE ROYAL SALON COLLECTION', textAlign: TextAlign.center, style: TextStyle(color: _gold, letterSpacing: 2, fontSize: 15))),
       Padding(padding: const EdgeInsets.all(20), child: LayoutBuilder(builder: (context, constraints) => Wrap(spacing: 12, runSpacing: 16, children: [
         for (var i = 0; i < _salons.length; i++) SizedBox(width: (constraints.maxWidth - 12) / 2, child: _SalonCard(name: _salons[i], image: 'assets/image/${_realPhotos[i]}', onTap: () => _showFullPhoto(context, _salons[i], 'assets/image/${_realPhotos[i]}'))),
@@ -304,4 +311,61 @@ class _SalonCard extends StatelessWidget {
       const Padding(padding: EdgeInsets.fromLTRB(12, 0, 12, 14), child: Row(children: [Expanded(child: Text('بزرگ‌نمایی تصویر', textDirection: TextDirection.rtl, style: TextStyle(fontSize: 12))), Icon(Icons.arrow_forward, size: 18, color: Color(0xFFE7C77D))])),
     ])),
   ));
+}
+
+ 
+/// A photographic emerald backdrop with a subtle marble/gold finish. All
+/// salon photographs, labels and tap targets remain separate Flutter widgets.
+class _RoyalSalonBackdrop extends StatelessWidget {
+  final Widget child;
+  const _RoyalSalonBackdrop({required this.child});
+  @override
+  Widget build(BuildContext context) => ClipRect(child: Stack(children: [
+    Positioned.fill(child: DecoratedBox(decoration: const BoxDecoration(
+      gradient: RadialGradient(center: Alignment(.35, -.15), radius: 1.05,
+        colors: [Color(0xFF124C36), Color(0xFF062C20), Color(0xFF020D09)])))),
+    Positioned.fill(child: Opacity(opacity: .15, child: ImageFiltered(
+      imageFilter: ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9),
+      child: Image.asset('assets/image/RV_grand_salon_header.png', fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink())))),
+    const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _RoyalMarblePainter()))),
+    child,
+  ]));
+}
+
+class _RoyalMarblePainter extends CustomPainter {
+  const _RoyalMarblePainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final random = math.Random(1367);
+    final w = size.width, h = size.height;
+    for (var i = 0; i < 13; i++) {
+      final x = random.nextDouble() * w;
+      final y = random.nextDouble() * h;
+      final p = Path()..moveTo(x - w * .27, y - h * .14);
+      for (var j = 0; j < 5; j++) {
+        final t = j / 5;
+        p.quadraticBezierTo(x + w * (t - .18) + random.nextDouble() * 20,
+          y + h * (t * .36 - .10), x + w * (t - .13),
+          y + h * (t * .36 - .07) + random.nextDouble() * 22);
+      }
+      canvas.drawPath(p, Paint()..style = PaintingStyle.stroke
+        ..strokeWidth = i % 4 == 0 ? 1.0 : .45
+        ..color = i % 4 == 0 ? const Color(0x557E632E) : const Color(0x334AB884));
+    }
+    for (final c in [Offset(w*.93,h*.09), Offset(w*.08,h*.92), Offset(w*.90,h*.84)]) {
+      final r = w*.28;
+      canvas.drawCircle(c,r,Paint()..shader=ui.Gradient.radial(c,r,
+        const [Color(0x44E7C77D),Color(0x11E7C77D),Colors.transparent],
+        const [0,.38,1]));
+    }
+    final gold = Paint()..color=const Color(0xAAE7C77D)..style=PaintingStyle.stroke..strokeWidth=1.1;
+    final corner = Path()..moveTo(0,h*.15)..quadraticBezierTo(w*.18,h*.10,w*.23,0);
+    final bottom = Path()..moveTo(w*.77,h)..quadraticBezierTo(w*.82,h*.90,w,h*.85);
+    canvas.drawPath(corner,gold);
+    canvas.drawPath(bottom,gold);
+    canvas.drawLine(Offset(w*.16,h-1),Offset(w*.84,h-1),gold);
+  }
+  @override
+  bool shouldRepaint(covariant _RoyalMarblePainter oldDelegate) => false;
 }
