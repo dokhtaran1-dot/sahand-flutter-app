@@ -9,9 +9,10 @@ class PhotoOrbit extends StatefulWidget {
   final String? centerImage;
   final VoidCallback? onCenterSelected;
   final List<String>? fallbackImages;
+  final bool royalLuxury;
   const PhotoOrbit({super.key, required this.images, required this.labels,
     required this.onSelected, this.center = 'RV', this.centerImage,
-    this.onCenterSelected, this.fallbackImages});
+    this.onCenterSelected, this.fallbackImages, this.royalLuxury = false});
   @override
   State<PhotoOrbit> createState() => _PhotoOrbitState();
 }
@@ -46,11 +47,11 @@ class _PhotoOrbitState extends State<PhotoOrbit> with SingleTickerProviderStateM
   Widget build(BuildContext context) => Column(children: [
     LayoutBuilder(builder: (context, box) {
       final w = math.min(box.maxWidth, 620.0);
-      final h = w * 1.22;
+      final h = w * (widget.royalLuxury ? 1.36 : 1.22);
       final d = w * .225;
-      final centerD = w * .40;
+      final centerD = w * (widget.royalLuxury ? .28 : .40);
       final rx = (w - d) / 2 - 4;
-      final ry = h * .37;
+      final ry = h * (widget.royalLuxury ? .345 : .37);
       return Center(child: SizedBox(width: w, height: h, child: GestureDetector(
         onHorizontalDragStart: (_) => orbit.stop(),
         onHorizontalDragUpdate: (details) => setState(() => dragOffset += details.delta.dx * .008),
@@ -59,7 +60,7 @@ class _PhotoOrbitState extends State<PhotoOrbit> with SingleTickerProviderStateM
         child: AnimatedBuilder(animation: orbit, builder: (_, __) => Stack(alignment: Alignment.center, children: [
           Container(width: rx * 2, height: ry * 2, decoration: BoxDecoration(
             borderRadius: BorderRadius.all(Radius.elliptical(rx, ry)),
-            border: Border.all(color: const Color(0x887F7048)))),
+            border: Border.all(color: widget.royalLuxury ? const Color(0xBBE7C77D) : const Color(0x887F7048)))),
           Semantics(button: widget.onCenterSelected != null, label: widget.center,
             child: GestureDetector(onTap: widget.onCenterSelected, child: disc(centerD,
               Stack(fit: StackFit.expand, children: [
