@@ -360,8 +360,9 @@ window.supabase={createClient:(base,key)=>{
 <section id="view-access" class="hide">
   <div class="card">
     <div class="row"><h2 style="margin:0">دسترسی کاربران</h2><button id="refreshAccess" class="outline action">به‌روزرسانی</button></div>
-    <p class="muted">کارمند ابتدا با شماره موبایل و رمز حساب می‌سازد؛ سپس مالک حساب داخلی را تأیید و به پرونده پرسنلی متصل می‌کند.</p>
+    <p class="muted">هر فرد ابتدا با شماره موبایل و رمز حساب می‌سازد. مالک، پرونده دارای نام و سمت واقعی را انتخاب می‌کند و سطح دسترسی را جداگانه تعیین می‌کند. عنوان شغلی به‌تنهایی مجوز مدیریتی ایجاد نمی‌کند.</p>
     <div id="accessList" style="margin-top:12px"></div>
+    <div class="card" style="margin-top:16px"><h3>فهرست سمت‌های واقعی پرسنل فعال RV</h3><div id="accessStaffRoster"></div></div>
   </div>
 </section>
 <section id="view-shifts" class="hide">
@@ -1916,6 +1917,8 @@ async function loadAccess(){
    const d=await rpc("rvctl_access_board");
    accessUsers=(d.users||[]).filter(u=>!(u.role==="owner"&&u.login!=="rv-owner@sahand-consortium.com"));
    const rolesOpt=["staff","manager","chef","stock","procurement","cashier","accountant","auditor","executive"];
+   const activeStaff=staff.filter(s=>s.active);
+   el("accessStaffRoster").innerHTML=activeStaff.map(s=>'<div class="row" style="padding:9px 0"><div><b>'+safe(s.full_name)+'</b><div class="muted mini">'+safe(s.job_title||"سمت تعیین نشده")+' · '+safe(s.department||"")+"</div></div></div>").join("")||'<p class="muted">پرونده فعالی دریافت نشد.</p>';
    el("accessList").innerHTML=accessUsers.map((u,i)=>{
      const own=u.login==="rv-owner@sahand-consortium.com";
      let controls="";
@@ -1924,15 +1927,30 @@ async function loadAccess(){
      if(!own&&!protectedAccount&&!selfAccount){
        if(!u.confirmed)controls+='<button class="action" data-confirm-user="'+safe(u.user_id)+'">تأیید حساب</button>';
        const allowedRoles=role==="owner"?rolesOpt:rolesOpt.filter(r=>r!=="executive");
-       controls+='<div class="input-row" style="margin-top:8px"><select id="accStaff'+i+'">'+staff.filter(s=>s.active).map(s=>'<option value="'+safe(s.id)+'" '+(u.staff_id===s.id?'selected':'')+'>'+safe(s.full_name)+'</option>').join("")+'</select><select id="accRole'+i+'">'+allowedRoles.map(r=>'<option value="'+r+'" '+(u.role===r?'selected':'')+'>'+safe(roles[r]||r)+'</option>').join("")+'</select></div><button class="outline action" data-assign-user="'+safe(u.user_id)+'" data-index="'+i+'">اتصال / تغییر نقش</button>';
+       controls+='<div class="field" style="margin-top:8px"><label for="accStaff'+i+'">نام و سمت واقعی پرسنل</label><select id="accStaff'+i+'"><option value="">انتخاب پرونده پرسنلی</option>'+activeStaff.map(s=>'<option value="'+safe(s.id)+'" '+(u.staff_id===s.id?'selected':'')+'>'+safe(s.full_name+' — '+(s.job_title||'سمت تعیین نشده'))+'</option>').join("")+'</select></div><div class="field"><label for="accRole'+i+'">سطح دسترسی (مستقل از سمت)</label><select id="accRole'+i+'"><option value="">انتخاب سطح دسترسی</option>'+allowedRoles.map(r=>'<option value="'+r+'" '+(u.role===r?'selected':'')+'>'+safe(r==="staff"?"دسترسی شخصی / کارمند":r==="chef"?"دسترسی آشپزخانه / سرآشپز":roles[r]||r)+'</option>').join("")+'</select></div><p class="muted mini" id="accJob'+i+'"></p><button class="outline action" data-assign-user="'+safe(u.user_id)+'" data-index="'+i+'">اتصال / تغییر نقش</button>';
        if(u.role)controls+=' <button class="outline action" data-toggle-user="'+safe(u.user_id)+'" data-enabled="'+String(!u.enabled)+'">'+(u.enabled?'غیرفعال‌کردن':'فعال‌کردن')+'</button>';
      }
-     return '<div class="card"><div class="row"><div><b>'+safe(u.display_name||u.staff_name||displayInternalLogin(u.login))+'</b><div class="muted mini">'+safe(u.title||displayInternalLogin(u.login))+' · '+(u.confirmed?'تأییدشده':'تأییدنشده')+' · '+safe(u.role?roles[u.role]||u.role:"بدون نقش")+'</div></div><span class="tag">'+(u.enabled?'فعال':'غیرفعال')+'</span></div>'+controls+'</div>';
+     const linked=staff.find(s=>s.id===u.staff_id);
+     return '<div class="card"><div class="row"><div><b>'+safe(linked?.full_name||u.display_name||u.staff_name||displayInternalLogin(u.login))+'</b><div class="muted mini">'+safe(displayInternalLogin(u.login))+' · '+(u.confirmed?'تأییدشده':'تأییدنشده')+'</div><div class="mini">سمت: '+safe(linked?.job_title||u.title||(u.role==="owner"?"مالک":u.role==="executive"?"مدیرعامل / دسترسی کلی":"پرونده متصل نشده"))+'</div><div class="muted mini">سطح دسترسی: '+safe(u.role?roles[u.role]||u.role:"بدون نقش")+'</div></div><span class="tag">'+(u.enabled?'فعال':'غیرفعال')+'</span></div>'+controls+'</div>';
    }).join("")||'<p class="muted">حسابی برای مدیریت وجود ندارد.</p>';
    document.querySelectorAll("[data-confirm-user]").forEach(b=>b.onclick=async()=>{try{await rpc("rvctl_owner_confirm_user",{p_user_id:b.getAttribute("data-confirm-user")});msg("حساب داخلی تأیید شد.");await loadAccess();}catch(e){msg("تأیید حساب ناموفق: "+e.message,true);}});
-   document.querySelectorAll("[data-assign-user]").forEach(b=>b.onclick=async()=>{
-     const i=b.getAttribute("data-index"),uid=b.getAttribute("data-assign-user"),r=el("accRole"+i).value,sid=r==="executive"?null:el("accStaff"+i).value;
-     try{await rpc("rvctl_assign_existing_user",{p_user_id:uid,p_staff_id:sid,p_role:r});msg("حساب به پرونده پرسنلی متصل شد.");await loadAccess();await loadControlBoard(false);}catch(e){msg("اتصال حساب ناموفق: "+e.message,true);}
+   document.querySelectorAll("[data-assign-user]").forEach(b=>{
+     const i=b.getAttribute("data-index"),staffSelect=el("accStaff"+i),roleSelect=el("accRole"+i),jobText=el("accJob"+i);
+     const showJob=()=>{
+       const selected=activeStaff.find(s=>s.id===staffSelect.value);
+       const r=roleSelect.value;
+       jobText.textContent=r==="executive"?"نقش مدیرعامل در ساختار فعلی مستقل از پرونده پرسنلی ثبت می‌شود.":selected?"سمت ثبت‌شده: "+selected.job_title+" · "+selected.department:"ابتدا پرونده صحیح را انتخاب کنید.";
+     };
+     staffSelect.onchange=showJob;roleSelect.onchange=showJob;showJob();
+     b.onclick=async()=>{
+       const uid=b.getAttribute("data-assign-user"),r=roleSelect.value,sid=r==="executive"?null:staffSelect.value;
+       if(!r||(!sid&&r!=="executive")){msg("پرونده و سطح دسترسی را انتخاب کنید.",true);return;}
+       const person=activeStaff.find(s=>s.id===sid);
+       if(!confirm("ثبت دسترسی "+(roles[r]||r)+" برای "+(person?person.full_name:displayInternalLogin(accessUsers[Number(i)]?.login||""))+"؟"))return;
+       b.disabled=true;
+       try{await rpc("rvctl_assign_existing_user",{p_user_id:uid,p_staff_id:sid,p_role:r});msg(r==="executive"?"دسترسی مدیرعامل ثبت شد.":"حساب به پرونده پرسنلی متصل شد.");await loadAccess();await loadControlBoard(false);}catch(e){msg("اتصال حساب ناموفق: "+e.message,true);}
+       finally{b.disabled=false;}
+     };
    });
    document.querySelectorAll("[data-toggle-user]").forEach(b=>b.onclick=async()=>{try{await rpc("rvctl_set_user_enabled",{p_user_id:b.getAttribute("data-toggle-user"),p_enabled:b.getAttribute("data-enabled")==="true"});msg("وضعیت دسترسی تغییر کرد.");await loadAccess();}catch(e){msg("تغییر دسترسی ناموفق: "+e.message,true);}});
  }catch(e){el("accessList").textContent="دریافت حساب‌ها ناموفق بود: "+e.message;}
