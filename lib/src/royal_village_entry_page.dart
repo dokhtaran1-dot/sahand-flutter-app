@@ -324,11 +324,20 @@ class _RoyalSalonBackdrop extends StatelessWidget {
     Positioned.fill(child: DecoratedBox(decoration: const BoxDecoration(
       gradient: RadialGradient(center: Alignment(.35, -.15), radius: 1.05,
         colors: [Color(0xFF124C36), Color(0xFF062C20), Color(0xFF020D09)])))),
-    Positioned.fill(child: Opacity(opacity: .15, child: ImageFiltered(
-      imageFilter: ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9),
-      child: Image.asset('assets/image/RV_grand_salon_header.png', fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => const SizedBox.shrink())))),
-    const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _RoyalMarblePainter()))),
+    // User-approved emerald marble / French gold décor. The raster is
+    // only a background: all salon photos, labels, orbit and taps stay live.
+    Positioned.fill(child: IgnorePointer(child: Image.asset(
+      'assets/image/rv_approved_emerald_backdrop.webp',
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.high,
+      errorBuilder: (_, __, ___) => Stack(fit: StackFit.expand, children: [
+        Opacity(opacity: .15, child: ImageFiltered(
+          imageFilter: ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9),
+          child: Image.asset('assets/image/RV_grand_salon_header.png',
+            fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()))),
+        const CustomPaint(painter: _RoyalMarblePainter()),
+      ]),
+    ))),
     child,
   ]));
 }
