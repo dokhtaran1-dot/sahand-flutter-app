@@ -284,8 +284,8 @@ window.supabase={createClient:(base,key)=>{
 </section>
 <section id="view-messages" class="hide">
  <div class="card">
-  <h2>پیام مستقیم و خصوصی کارکنان</h2>
-  <p class="muted">پیام در RV CONTROL ثبت می‌شود و کارمند پس از ورود با حساب متصل به پرونده خودش آن را می‌بیند و می‌تواند پاسخ دهد. این سرویس پیامک یا اعلان فوری گوشی ارسال نمی‌کند.</p>
+  <h2>پیام مستقیم و خصوصی کارکنان</h2><button id="enableMessageNotices" type="button" class="outline block">🔔 فعال‌کردن اعلان و صدای پیام روی گوشی</button><p class="muted mini">در نسخه اندروید، اعلان پیام جدید هنگام اجرای برنامه فعال است. پس از نصب، مجوز اعلان را بدهید.</p>
+  <p class="muted">پیام در RV CONTROL ثبت می‌شود و کارمند پس از ورود با حساب متصل به پرونده خودش آن را می‌بیند و می‌تواند پاسخ دهد. این سرویس پیامک ارسال نمی‌کند. اعلان گوشی در نسخه اندروید هنگام اجرای برنامه و با مجوز اعلان فعال است.</p>
   <div id="msgPersonBox" class="field"><label>گیرنده</label><select id="msgPerson"></select></div>
   <div id="msgThread" aria-live="polite" style="margin:12px 0"></div>
   <div id="msgKindBox" class="field"><label>نوع پیام</label><select id="msgKind"><option value="general">پیام مدیریتی</option><option value="task">دستور کار</option><option value="warning">تذکر مستقیم (بدون کسری حقوق)</option></select></div>
@@ -461,6 +461,8 @@ async function begin(){
  el("bankPaymentMonth").onchange=()=>{const m=el("bankPaymentMonth").value.trim();if(!validPaymentMonth(m)){msg("ماه باید به شکل 1405/08 باشد.",true);return;}el("payrollMonth").value=m;loadBanking();};
  el("refreshContracts").onclick=loadContracts;el("saveContract").onclick=saveContract;
  el("refreshAccess").onclick=loadAccess;
+ el("enableMessageNotices").onclick=()=>{if(nativeNotice("permission"))msg("درخواست مجوز اعلان گوشی ارسال شد؛ از تنظیمات اعلان RV CONTROL صدا را فعال کنید.");else msg("اعلان صوتی گوشی در نسخه جدید APK در دسترس است.",true);};
+ setInterval(pollNotices,12000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollNotices();});
  el("resRefresh").onclick=loadReservations;el("resSearch").oninput=renderReservations;el("resFilter").onchange=renderReservations;el("resNew").onclick=()=>openReservation(null);el("resCancel").onclick=()=>{el("resEditor").classList.add("hide");resEditing=null;};el("resForm").onsubmit=saveReservation;el("resTotal").oninput=el("resPaid").oninput=reservationBalance;el("resDate").oninput=()=>{const d=resGregorian(el("resDate").value);el("resDatePreview").textContent=d?"تاریخ میلادی: "+d:"تاریخ کامل شمسی وارد شود.";};
  el("refreshOrg").onclick=loadOrgChart;
  el("msgPerson").onchange=()=>{directRecipientId=el("msgPerson").value;loadDirectThread();};
@@ -507,6 +509,7 @@ async function prepare(){
   el("userName").textContent=ident?.display_name||(phoneAlias?"0"+phoneAlias[1]:(internalEmail==="rv-owner@sahand-consortium.com"?"مالک رویال ویلیج":internalEmail||"کاربر"));
   el("roleText").textContent=(ident?.title?ident.title+" · ":"")+"سطح دسترسی: "+(roles[role]||role);
   show("app");
+  pollNotices();
   resPermission=null;try{resPermission=await rpc("rvctl_reservation_permission");}catch(e){}el("nav-reservation").classList.toggle("hide",!resPermission);
   try{confidentialAllowed=Boolean(await rpc("rvctl_confidential_can_access"));}catch(e){confidentialAllowed=false;}
   el("nav-confidential").classList.toggle("hide",!confidentialAllowed);
@@ -536,7 +539,7 @@ async function prepare(){
   else nav(["owner","executive"].includes(role)?"people":["manager","auditor"].includes(role)?"dashboard":role==="kiosk"?"kiosk":"attendance");
  }catch(e){show("pending");}
 }
-async function logout(){resPermission=null;resRows=[];resEditing=null;el("nav-reservation").classList.add("hide");el("resList").textContent="";el("resSummary").textContent="";el("resHistory").textContent="";el("resHistory").classList.add("hide");el("resEditor").classList.add("hide");el("resForm").reset();await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("nav-confidential").classList.add("hide");el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
+async function logout(){resetNotice();resPermission=null;resRows=[];resEditing=null;el("nav-reservation").classList.add("hide");el("resList").textContent="";el("resSummary").textContent="";el("resHistory").textContent="";el("resHistory").classList.add("hide");el("resEditor").classList.add("hide");el("resForm").reset();await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("nav-confidential").classList.add("hide");el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
 function nav(next){
  if(next==="reservation"&&!resPermission){msg("دسترسی رزرو مجاز نیست.",true);return;}
   if(next==="tracking"&&!["owner","executive","manager"].includes(role)){msg("رهگیری کارکنان فقط برای مدیریت مجاز است.",true);return;}
@@ -551,7 +554,7 @@ function nav(next){
  if(next==="requests")loadRequests();
  if(next==="people")loadStaff();
  if(next==="org")loadOrgChart();
- if(next==="messages")loadDirectThread();
+ if(next==="messages"){el("nav-messages").textContent="پیام مستقیم";nativeNotice("clear");loadDirectThread();}
  if(next==="discipline")loadDisciplineReports();
  if(next==="finance")loadPettyCash();
  if(next==="confidential")loadConfidentialBanks();
@@ -1976,6 +1979,32 @@ function renderReservations(){const q=latinDigits(el("resSearch").value).trim().
 function openReservation(r){if(resPermission!=="edit")return;resEditing=r||null;el("resForm").reset();el("resHeading").textContent=r?"ویرایش رزرو":"ثبت رزرو جدید";const values={resCustomer:r?.customer||"",resPhone:r?.phone||"",resType:r?.event_type||"birthday",resGuests:r?.guests||1,resDate:r?resJalali(r.event_date):jalaliTodayInput(),resStart:r?.start_time?.slice(0,5)||"18:00",resEnd:r?.end_time?.slice(0,5)||"21:00",resSalon:r?.salon||"Jardin",resTotal:r?.total_toman??0,resPaid:r?.paid_toman??0,resStatus:r?.status||"pending",resNotes:r?.notes||""};Object.entries(values).forEach(([k,v])=>el(k).value=v);el("resDate").oninput();reservationBalance();el("resEditor").classList.remove("hide");el("resEditor").scrollIntoView({behavior:"smooth"});}
 async function saveReservation(e){e.preventDefault();if(resPermission!=="edit")return;const date=resGregorian(el("resDate").value);if(!date){msg("تاریخ شمسی معتبر وارد کنید.",true);return;}const total=Number(el("resTotal").value),paid=Number(el("resPaid").value);if(!Number.isSafeInteger(total)||!Number.isSafeInteger(paid)||total<0||paid<0||el("resEnd").value<=el("resStart").value){msg("مبالغ یا زمان مراسم معتبر نیست.",true);return;}if(!confirm("ثبت اطلاعات رزرو و مبالغ دریافتی؟ هیچ انتقال وجهی انجام نمی‌شود."))return;el("resSave").disabled=true;try{await rpc("rvctl_reservation_save",{p_id:resEditing?.id||null,p_customer:el("resCustomer").value,p_phone:el("resPhone").value,p_event_type:el("resType").value,p_event_date:date,p_start_time:el("resStart").value,p_end_time:el("resEnd").value,p_salon:el("resSalon").value,p_guests:Number(el("resGuests").value),p_total_toman:total,p_paid_toman:paid,p_status:el("resStatus").value,p_notes:el("resNotes").value,p_expected_updated_at:resEditing?.updated_at||null});el("resEditor").classList.add("hide");resEditing=null;msg("رزرو و وضعیت مالی ثبت شد.");await loadReservations();}catch(e){msg("ثبت رزرو ناموفق: "+(e.message||e),true);}finally{el("resSave").disabled=false;}}
 async function loadResAudit(id){if(!resPermission)return;const box=el("resHistory");box.classList.remove("hide");box.textContent="دریافت سوابق...";try{const a=await rpc("rvctl_reservation_audit",{p_id:id});box.innerHTML='<h2>سوابق تغییرات رزرو</h2>'+a.map(x=>'<div class="rv-org-card"><b>'+safe(prettyFull(x.changed_at))+'</b><p class="mini">'+(x.before?"توافقی قبلی: "+resAmount(x.before.total_toman)+" · دریافتی قبلی: "+resAmount(x.before.paid_toman):"ایجاد رزرو")+'</p><p class="mini">توافقی جدید: '+resAmount(x.after.total_toman)+' · دریافتی جدید: '+resAmount(x.after.paid_toman)+' · '+safe(resStatuses[x.after.status])+'</p><p class="muted mini">'+safe(resJalali(x.after.event_date))+' · '+safe(x.after.salon)+' · '+safe(x.after.notes)+'</p></div>').join("");box.scrollIntoView({behavior:"smooth"});}catch(e){box.textContent="دریافت سوابق ناموفق: "+(e.message||e);}}
+let noticeBusy=false,noticeUser=null,noticeCursor=null;
+function nativeNotice(action){try{if(window.RVNotice){window.RVNotice.postMessage(action);return true;}}catch(e){}return false;}
+function noticeKey(uid){return "rvctl:message-notice:v1:"+uid;}
+function resetNotice(){noticeUser=null;noticeCursor=null;nativeNotice("clear");const b=el("nav-messages");if(b)b.textContent="پیام مستقیم";}
+async function pollNotices(){
+ if(noticeBusy||!session||!role||role==="kiosk")return;
+ const uid=session.user?.id;
+ if(!uid)return;
+ if(noticeUser!==uid){noticeUser=uid;noticeCursor=null;try{noticeCursor=localStorage.getItem(noticeKey(uid));}catch(e){}}
+ noticeBusy=true;
+ try{
+  const result=await rpc("rvctl_message_notice_cursor");
+  if(!session||session.user?.id!==uid||noticeUser!==uid)return;
+  const next=String(result);
+  if(!/^\d+$/.test(next))return;
+  const changed=noticeCursor!==null&&BigInt(next)>BigInt(noticeCursor);
+  if(noticeCursor===null||BigInt(next)>BigInt(noticeCursor)){noticeCursor=next;try{localStorage.setItem(noticeKey(uid),next);}catch(e){}}
+  if(changed){
+   el("nav-messages").textContent="🔔 پیام جدید";
+   nativeNotice("message");
+   if(tab==="messages")await loadDirectThread();
+   else msg("پیام جدید دارید؛ بخش پیام مستقیم را باز کنید.");
+  }
+ }catch(e){/* Offline: retry on the next poll. No message content is exposed. */}
+ finally{noticeBusy=false;}
+}
 let directRecipientId=null;
 let orgChartItems=[];
 function roleManagement(){return ["owner","executive"].includes(role);}
