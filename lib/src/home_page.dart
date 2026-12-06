@@ -20,8 +20,8 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  static const art = 'assets/image/ROYAL_ONE_PALACE_CROWNLESS.png';
-  static const width = 941.0, height = 1672.0;
+  static const art = 'assets/image/R1_home_palace_live.png';
+  static const width = 998.0, height = 1576.0;
   String language = 'FA';
   final pages = const <Widget>[
     RoyalMallPage(), RoyalClubGamePage(), RoyalVillagePage(),
@@ -69,23 +69,27 @@ class _HomePageState extends State<HomePage> {
       child: ClipRect(child: Stack(children: [
         const Positioned.fill(child: Image(image: AssetImage(art),
           fit: BoxFit.fill, filterQuality: FilterQuality.high, excludeFromSemantics: true)),
-        const _VerticalSpinningSc(left: 313, top: 778, size: 315),
-        _OrbPortal(label: 'RM', left: 18, top: 451, size: 302, phase: 0.0, onTap: () => open(0)),
-        _OrbPortal(label: 'RC', left: 291, top: 416, size: 361, phase: 0.14, onTap: () => open(1)),
-        _OrbPortal(label: 'RV', left: 630, top: 451, size: 303, phase: 0.28, onTap: () => open(2)),
-        _OrbPortal(label: 'SC', left: 352.55, top: 820.55, size: 235.9, phase: 0.42, onTap: () => open(6)),
-        _OrbPortal(label: 'RE', left: 24, top: 1090, size: 295, phase: 0.56, onTap: () => open(3)),
-        _OrbPortal(label: 'RS', left: 323, top: 1090, size: 295, phase: 0.70, onTap: () => open(4)),
-        _OrbPortal(label: 'RH', left: 620, top: 1090, size: 295, phase: 0.84, onTap: () => open(5)),
-        zone(698, 24, 225, 57, 'FA / EN / AR', languages),
-        Positioned(left: 30, top: 87, width: 65, height: 65,
+        const _VerticalSpinningSc(left: 367, top: 755, size: 260),
+        _OrbPortal(label: 'RM', left: 40, top: 490, size: 270, phase: 0.0, onTap: () => open(0)),
+        _OrbPortal(label: 'RC', left: 307, top: 390, size: 382, phase: 0.14, onTap: () => open(1)),
+        _OrbPortal(label: 'RV', left: 687, top: 490, size: 270, phase: 0.28, onTap: () => open(2)),
+        _OrbPortal(label: 'SC', left: 374, top: 762, size: 246, phase: 0.42, onTap: () => open(6)),
+        _OrbPortal(label: 'RE', left: 106, top: 1058, size: 208, phase: 0.56, onTap: () => open(3)),
+        _OrbPortal(label: 'RS', left: 392, top: 1058, size: 208, phase: 0.70, onTap: () => open(4)),
+        _OrbPortal(label: 'RH', left: 679, top: 1058, size: 208, phase: 0.84, onTap: () => open(5)),
+        Positioned(left: 751, top: 75, width: 213, height: 52,
+          child: OutlinedButton.icon(onPressed: languages,
+            style: OutlinedButton.styleFrom(backgroundColor: const Color(0xCC03160E),
+              foregroundColor: const Color(0xFFFFDC91), side: const BorderSide(color: Color(0xFFE7C77D))),
+            icon: const Icon(Icons.language, size: 26), label: Text(language, style: const TextStyle(fontSize: 24)))),
+        Positioned(left: 30, top: 75, width: 65, height: 65,
           child: IconButton(tooltip: 'Menu', onPressed: menu,
             icon: const Icon(Icons.menu, color: Color(0xFFFFDC91), size: 43))),
-        zone(32, 1510, 170, 130, 'Home', () {}),
-        zone(205, 1510, 172, 130, 'Explore', () => open(6)),
-        zone(378, 1510, 178, 130, 'Royal Club', () => open(1)),
-        zone(558, 1510, 175, 130, 'Reservations', () => open(2)),
-        zone(735, 1510, 174, 130, 'Profile', () => Navigator.of(context).push(
+        zone(28, 1415, 185, 124, 'Home', () {}),
+        zone(214, 1415, 188, 124, 'Explore', () => open(6)),
+        zone(403, 1415, 188, 124, 'Royal Club', () => open(1)),
+        zone(593, 1415, 188, 124, 'Reservations', () => open(2)),
+        zone(782, 1415, 185, 124, 'Profile', () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const RoyalClubProfilePage()))),
       ])),
     ))),
@@ -153,14 +157,15 @@ class _VerticalSpinningSc extends StatefulWidget {
   @override
   State<_VerticalSpinningSc> createState() => _VerticalSpinningScState();
 }
-class _VerticalSpinningScState extends State<_VerticalSpinningSc> with SingleTickerProviderStateMixin {
+class _VerticalSpinningScState extends State<_VerticalSpinningSc> with TickerProviderStateMixin {
   late final AnimationController turn = AnimationController(vsync: this, duration: const Duration(seconds: 22));
+  late final AnimationController hover = AnimationController(vsync: this, duration: const Duration(seconds: 8));
   ui.Image? texture;
   @override
   void initState() { super.initState(); load(); }
   Future<void> load() async {
     try {
-      final bytes = await rootBundle.load('assets/image/ROYAL_ONE_PALACE_CROWNLESS.png');
+      final bytes = await rootBundle.load('assets/image/R1_sc_atlas.png');
       final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes));
       try {
         final image = (await codec.getNextFrame()).image;
@@ -172,100 +177,86 @@ class _VerticalSpinningScState extends State<_VerticalSpinningSc> with SingleTic
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) { turn.stop(); turn.value = 0; }
-    else if (!turn.isAnimating) { turn.repeat(); }
+    if (MediaQuery.of(context).disableAnimations) { turn.stop(); hover.stop(); turn.value = 0; hover.value = 0; }
+    else { if (!turn.isAnimating) turn.repeat(); if (!hover.isAnimating) hover.repeat(); }
   }
   @override
-  void dispose() { turn.dispose(); texture?.dispose(); super.dispose(); }
+  void dispose() { turn.dispose(); hover.dispose(); texture?.dispose(); super.dispose(); }
   @override
   Widget build(BuildContext context) => Positioned(
     key: const Key('sc:vertical-spin'), left: widget.left, top: widget.top,
     width: widget.size, height: widget.size,
     child: IgnorePointer(child: RepaintBoundary(child: AnimatedBuilder(
-      animation: turn, builder: (_, __) => CustomPaint(
-        painter: _VerticalScSpherePainter(texture, turn.value * math.pi * 2),
+      animation: Listenable.merge([turn, hover]), builder: (_, __) => CustomPaint(
+        painter: _VerticalScSpherePainter(texture, turn.value * math.pi * 2, math.sin(hover.value * math.pi * 2) * 11),
         child: const SizedBox.expand())))));
 }
 
 class _VerticalScSpherePainter extends CustomPainter {
   final ui.Image? texture;
-  final double turn;
-  const _VerticalScSpherePainter(this.texture, this.turn);
+  final double turn, lift;
+  const _VerticalScSpherePainter(this.texture, this.turn, this.lift);
   @override
   void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
     final image = texture;
-    if (image != null) {
-      // Cover the baked-in large globe, then redraw its original artwork at 70%.
-      final mask = size.shortestSide * .57;
-      canvas.drawCircle(center, mask, Paint()..shader=ui.Gradient.radial(center, mask,
-        const [Color(0xFF041811), Color(0xFF092C20), Color(0x00092C20)],
-        const [0, .88, 1]));
-      final src = Rect.fromLTWH(313 * image.width / 941, 778 * image.height / 1672,
-        315 * image.width / 941, 315 * image.height / 1672);
-      final dst = Rect.fromCenter(center: center, width: size.width * .7, height: size.height * .7);
-      canvas.save();
-      canvas.clipPath(Path()..addOval(dst), doAntiAlias: true);
-      canvas.drawImageRect(image, src, dst, Paint()..filterQuality=FilterQuality.high);
-      canvas.restore();
-    }
+    if (image == null) return;
+    final center = size.center(Offset(0, -lift));
+    final front = Rect.fromCenter(center: center, width: 236, height: 222);
+    // Keep the approved thin green rim, not the former oversized solid disk.
+    canvas.drawImageRect(image, const Rect.fromLTWH(0, 0, 236, 222), front,
+      Paint()..filterQuality = FilterQuality.high);
+    if (turn == 0) return;
+    const rx = 104.0, ry = 98.0;
+    final globe = Rect.fromCenter(center: center, width: rx*2, height: ry*2);
     canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.scale(.7);
-    canvas.translate(-center.dx, -center.dy);
-    final r = size.shortestSide * .46;
-    final globe = Rect.fromCircle(center: center, radius: r);
-    if (image != null && turn != 0) {
-      canvas.save();
-      canvas.clipPath(Path()..addOval(globe), doAntiAlias: true);
-      const segments = 48;
-      final vertices = <Offset>[], uv = <Offset>[];
-      final indices = <int>[];
-      for (var row = 0; row <= segments; row++) {
-        final y = -1.0 + 2.0 * row / segments;
-        final latitudeRadius = math.sqrt(math.max(0.0, 1-y*y));
-        for (var col = 0; col <= segments; col++) {
-          final x = -1.0 + 2.0 * col / segments;
-          final z = math.sqrt(math.max(0.0, 1-x*x-y*y));
-          final longitude = math.atan2(x, z);
-          final shifted = math.sin(longitude + turn);
-          vertices.add(Offset(center.dx+x*r, center.dy+y*r));
-          uv.add(Offset((470 + 132*shifted*latitudeRadius)*image.width/941,
-            (921 + 126*y)*image.height/1672));
-          if (row < segments && col < segments) {
-            final n = row*(segments+1)+col;
-            indices.addAll([n,n+1,n+segments+1,n+1,n+segments+2,n+segments+1]);
-          }
+    canvas.clipPath(Path()..addOval(globe), doAntiAlias: true);
+    const segments = 48;
+    final vertices = <Offset>[], uv = <Offset>[];
+    final indices = <int>[];
+    for (var row = 0; row <= segments; row++) {
+      final y = -1.0 + 2.0*row/segments;
+      final latitudeRadius = math.sqrt(math.max(0.0, 1-y*y));
+      for (var col = 0; col <= segments; col++) {
+        final x = -1.0 + 2.0*col/segments;
+        final z = math.sqrt(math.max(0.0, 1-x*x-y*y));
+        final longitude = math.atan2(x,z);
+        final shifted = math.sin(longitude + turn);
+        vertices.add(Offset(center.dx+x*rx,center.dy+y*ry));
+        uv.add(Offset(342+99*shifted*latitudeRadius,111+94*y));
+        if (row < segments && col < segments) {
+          final n = row*(segments+1)+col;
+          indices.addAll([n,n+1,n+segments+1,n+1,n+segments+2,n+segments+1]);
         }
       }
-      canvas.drawVertices(ui.Vertices(ui.VertexMode.triangles, vertices, textureCoordinates: uv, indices: indices),
-        BlendMode.srcOver, Paint()..filterQuality=FilterQuality.high
-          ..shader=ui.ImageShader(image,ui.TileMode.clamp,ui.TileMode.clamp,Matrix4.identity().storage));
-      canvas.drawOval(globe,Paint()..shader=ui.Gradient.radial(
-        center-Offset(r*.24,r*.23), r*1.35,
-        const [Color(0x00000000),Color(0x00000000),Color(0xAA00150B)],
-        const [0,.48,1]));
-      canvas.restore();
     }
-    // Only the two letters appear. Keep the gold emblem stable as the earth turns.
-    final fontSize = size.width*.47;
-    final shadow = TextPainter(text: TextSpan(text: 'SC', style: TextStyle(
+    canvas.drawVertices(ui.Vertices(ui.VertexMode.triangles,vertices,
+      textureCoordinates: uv,indices:indices),BlendMode.srcOver,
+      Paint()..filterQuality=FilterQuality.high
+        ..shader=ui.ImageShader(image,ui.TileMode.clamp,ui.TileMode.clamp,Matrix4.identity().storage));
+    canvas.drawOval(globe,Paint()..shader=ui.Gradient.radial(
+      center-const Offset(23,22),136,
+      const [Color(0x00000000),Color(0x00000000),Color(0x9900150B)],
+      const [0,.48,1]));
+    canvas.restore();
+    // Keep the owner's SC monogram upright during rotation and hovering.
+    const fontSize = 84.0;
+    final shadow = TextPainter(text: const TextSpan(text:'SC',style:TextStyle(
       fontFamily:'serif',fontSize:fontSize,fontWeight:FontWeight.w700,
-      color: const Color(0xFF2A1703),
-      shadows: const [Shadow(color: Colors.black,offset: Offset(3,5),blurRadius: 8)])),
-      textDirection: TextDirection.ltr)..layout();
+      color:Color(0xFF2A1703),
+      shadows:[Shadow(color:Colors.black,offset:Offset(2,4),blurRadius:6)])),
+      textDirection:TextDirection.ltr)..layout();
     final offset = Offset(center.dx-shadow.width/2,center.dy-shadow.height/2);
     shadow.paint(canvas,offset);
     final gold = Paint()..shader=ui.Gradient.linear(Offset(0,offset.dy),
       Offset(0,offset.dy+shadow.height),const [
         Color(0xFFFFF1C0),Color(0xFFBA721B),Color(0xFFFFE69C),Color(0xFFA56510)],
-        const [0,.35,.55,1]);
+      const [0,.35,.55,1]);
     final text = TextPainter(text:TextSpan(text:'SC',style:TextStyle(
       fontFamily:'serif',fontSize:fontSize,fontWeight:FontWeight.w700,foreground:gold)),
       textDirection:TextDirection.ltr)..layout();
     text.paint(canvas,offset);
-    canvas.restore();
   }
   @override
-  bool shouldRepaint(covariant _VerticalScSpherePainter old) => old.turn!=turn || old.texture!=texture;
+  bool shouldRepaint(covariant _VerticalScSpherePainter old) =>
+    old.turn != turn || old.lift != lift || old.texture != texture;
 }
