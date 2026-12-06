@@ -17,8 +17,8 @@ class RoyalDealPage extends StatefulWidget {
 class _RoyalDealPageState extends State<RoyalDealPage> {
   static const _gold = Color(0xFFE8C36A);
   static const _goldBright = Color(0xFFFFE49A);
-  static const _burgundy = Color(0xFF7C0D18);
-  static const _deepBurgundy = Color(0xFF2D0710);
+  static const _burgundy = Color(0xFF17583D);
+  static const _deepBurgundy = Color(0xFF08271B);
 
   final _rnd = Random();
   final _music = AudioPlayer();
@@ -110,7 +110,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          backgroundColor: const Color(0xFF160708),
+          backgroundColor: const Color(0xFF061B12),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
@@ -216,7 +216,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       barrierDismissible: false,
       barrierColor: Colors.black.withOpacity(.92),
       builder: (_) => Dialog(
-        backgroundColor: const Color(0xFF0D0606),
+        backgroundColor: const Color(0xFF03130C),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(28),
           side: const BorderSide(color: _gold, width: 1.5),
@@ -478,7 +478,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
               border: Border.all(color: edge, width: 1.5),
               gradient: const LinearGradient(
                 colors: [
-                  Color(0xFF080706),
+                  Color(0xFF020F09),
                   Color(0xFF5A3718),
                   Color(0xFF0C0805),
                 ],
@@ -502,7 +502,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                 end: Alignment.bottomRight,
                 colors: [
                   Color(0xFF4C2C11),
-                  Color(0xFF160B06),
+                  Color(0xFF09271B),
                   Color(0xFF050505),
                 ],
                 stops: [0, .42, 1],
@@ -605,7 +605,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                 top: Radius.circular(8),
               ),
               border: Border.all(color: _gold.withOpacity(.7), width: 1.2),
-              color: const Color(0xFF130806),
+              color: const Color(0xFF061F15),
             ),
           ),
         ),
@@ -618,8 +618,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: jackpot
-                    ? const [Color(0xFF8E1726), Color(0xFF210508)]
-                    : const [Color(0xFF351017), Color(0xFF0B0505)],
+                    ? const [Color(0xFF216344), Color(0xFF062119)]
+                    : const [Color(0xFF12412E), Color(0xFF03160D)],
               ),
               border: Border.all(
                 color: jackpot ? _goldBright : _gold.withOpacity(.68),
@@ -780,7 +780,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF310810), Color(0xFF0B0505), Colors.black],
+                colors: [Color(0xFF164B36), Color(0xFF03160D), Colors.black],
               ),
               boxShadow: const [
                 BoxShadow(color: Color(0x557C4E13), blurRadius: 34),
@@ -972,7 +972,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
                 color: isOpen
-                    ? const Color(0xCC2A070C)
+                    ? const Color(0xCC092D20)
                     : Colors.transparent,
                 border: Border.all(
                   color: isMine
@@ -1194,8 +1194,8 @@ class _RoyalDealStagePainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Color(0xFF120708),
-          Color(0xFF23080D),
+          Color(0xFF031A10),
+          Color(0xFF0C3828),
           Color(0xFF090606),
           Colors.black,
         ],
@@ -1206,9 +1206,9 @@ class _RoyalDealStagePainter extends CustomPainter {
     final curtain = Paint()
       ..shader = const LinearGradient(
         colors: [
-          Color(0xFF240307),
-          Color(0xFF85101E),
-          Color(0xFF310409),
+          Color(0xFF041F15),
+          Color(0xFF1F5E41),
+          Color(0xFF093121),
         ],
       ).createShader(Offset.zero & size);
 

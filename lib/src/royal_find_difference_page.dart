@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'royal_club_style.dart';
 import 'package:flutter/services.dart';
 
 import 'royal_leaderboard_page.dart';
@@ -319,10 +320,10 @@ class _RoyalFindDifferencePageState
   @override
   Widget build(BuildContext context) {
     final level = _current;
-    return Scaffold(
-      backgroundColor: const Color(0xFF090708),
+    return RcScaffold(
+      backgroundColor: const Color(0xFF020D08),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF140A0D),
+        backgroundColor: const Color(0xFF041B12),
         foregroundColor: _gold,
         centerTitle: true,
         title: const Text('FIND THE DIFFERENCE',
@@ -343,7 +344,7 @@ class _RoyalFindDifferencePageState
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF31121A), Color(0xFF100B0C), Colors.black],
+            colors: [Color(0x66164B36), Color(0x33051E14), Colors.transparent],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -356,7 +357,7 @@ class _RoyalFindDifferencePageState
                 padding: const EdgeInsets.symmetric(
                     horizontal: 17, vertical: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF160C0C),
+                  color: const Color(0xFF08291D),
                   borderRadius: BorderRadius.circular(19),
                   border: Border.all(color: _gold.withOpacity(.66)),
                 ),
@@ -425,7 +426,7 @@ class _RoyalFindDifferencePageState
                         label: Text(_remaining == level.seconds
                             ? 'شروع مرحله' : 'ادامه بازی'),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF801429),
+                          backgroundColor: const Color(0xFF17583D),
                           foregroundColor: Colors.white,
                           minimumSize: const Size.fromHeight(52),
                           side: const BorderSide(color: _gold),
@@ -505,7 +506,7 @@ class _DifferencePhoto extends StatelessWidget {
                 borderRadius: BorderRadius.circular(17),
                 border: Border.all(color: _gold, width: 1.8),
                 boxShadow: const [
-                  BoxShadow(color: Color(0x332F1B0B), blurRadius: 12),
+                  BoxShadow(color: Color(0x33469A6E), blurRadius: 12),
                 ],
               ),
               child: GestureDetector(
@@ -581,7 +582,7 @@ class _RoyalDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: const Color(0xFF1B0D10),
+      backgroundColor: const Color(0xFF092B1F),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(25),
         side: const BorderSide(color: _gold, width: 1.5),
@@ -623,7 +624,7 @@ class _RoyalDialog extends StatelessWidget {
         FilledButton(
           onPressed: onPressed,
           style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF801429),
+              backgroundColor: const Color(0xFF17583D),
               foregroundColor: Colors.white),
           child: Text(button),
         ),

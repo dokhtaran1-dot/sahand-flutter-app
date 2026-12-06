@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'royal_club_style.dart';
 
 import 'royal_score_store.dart';
 
@@ -13,7 +14,7 @@ class RoyalLeaderboardPage extends StatefulWidget {
 
 class _RoyalLeaderboardPageState extends State<RoyalLeaderboardPage> {
   static const Color gold = Color(0xFFE8C36A);
-  static const Color dark = Color(0xFF100B09);
+  static const Color dark = Color(0xFF020D08);
   RoyalScoreGame? _selected;
   late Stream<List<RoyalPlayerScore>> _stream;
 
@@ -44,7 +45,7 @@ class _RoyalLeaderboardPageState extends State<RoyalLeaderboardPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setLocal) => AlertDialog(
-          backgroundColor: const Color(0xFF160E0D),
+          backgroundColor: const Color(0xFF08291D),
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(23),
               side: const BorderSide(color: gold)),
@@ -101,7 +102,7 @@ class _RoyalLeaderboardPageState extends State<RoyalLeaderboardPage> {
                 }
               },
               style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF751021),
+                  backgroundColor: const Color(0xFF17583D),
                   foregroundColor: Colors.white),
               child: const Text('ثبت نام نمایشی'),
             ),
@@ -115,7 +116,7 @@ class _RoyalLeaderboardPageState extends State<RoyalLeaderboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return RcScaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: dark,
@@ -137,7 +138,7 @@ class _RoyalLeaderboardPageState extends State<RoyalLeaderboardPage> {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF32131A), Color(0xFF140B0A), Colors.black],
+              colors: [Color(0x66154C36), Color(0x33041B12), Colors.transparent],
             ),
           ),
           child: ListView(
@@ -147,7 +148,7 @@ class _RoyalLeaderboardPageState extends State<RoyalLeaderboardPage> {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                      colors: [Color(0xFF40301B), Color(0xFF180E0D)]),
+                      colors: [Color(0xFF245343), Color(0xFF061F16)]),
                   borderRadius: BorderRadius.circular(25),
                   border: Border.all(color: gold, width: 1.2),
                 ),
@@ -216,7 +217,7 @@ class _RoyalLeaderboardPageState extends State<RoyalLeaderboardPage> {
                       padding: const EdgeInsets.symmetric(
                           vertical: 40, horizontal: 24),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1A1310),
+                        color: const Color(0xFF0D3022),
                         borderRadius: BorderRadius.circular(22),
                         border: Border.all(color: gold.withOpacity(.35)),
                       ),
@@ -277,7 +278,7 @@ class _RoyalLeaderboardPageState extends State<RoyalLeaderboardPage> {
       onSelected: (_) => _filter(game),
       showCheckmark: false,
       selectedColor: gold,
-      backgroundColor: const Color(0xFF241B17),
+      backgroundColor: const Color(0xFF153C2C),
       side: BorderSide(color: gold.withOpacity(selected ? 1 : .5)),
       labelStyle: TextStyle(
         color: selected ? Colors.black : gold,
@@ -315,9 +316,9 @@ class _RankRow extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: rank <= 3
             ? const LinearGradient(
-                colors: [Color(0xFF322518), Color(0xFF130D0C)])
+                colors: [Color(0xFF164732), Color(0xFF061E15)])
             : null,
-        color: rank <= 3 ? null : const Color(0xFF171210),
+        color: rank <= 3 ? null : const Color(0xFF08291D),
         borderRadius: BorderRadius.circular(19),
         border: Border.all(
           color: rank <= 3 ? medal : gold.withOpacity(.25),
@@ -345,7 +346,7 @@ class _RankRow extends StatelessWidget {
           ),
           const SizedBox(width: 11),
           CircleAvatar(
-            backgroundColor: const Color(0xFF422A15),
+            backgroundColor: const Color(0xFF245343),
             child: Text(player.name.substring(0, 1).toUpperCase(),
                 style: const TextStyle(
                     color: gold, fontWeight: FontWeight.w800)),
