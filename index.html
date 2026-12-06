@@ -153,24 +153,18 @@ window.supabase={createClient:(base,key)=>{
 <header class="head"><div class="brand"><div class="mark">RV</div><div><div class="eng">RV CONTROL</div><div class="tiny">ROYAL VILLAGE RESTAURANT · SAHAND CONSORTIUM</div></div></div><div class="subtitle">سامانه خصوصی مدیریت و نظارت رویال ویلیج رستوران</div></header>
 <main class="wrap">
 <div id="loading" class="card muted">در حال اتصال امن به سامانه…</div>
-<section id="auth" class="hide"><div class="card" style="max-width:450px;margin:25px auto"><h2>ورود اختصاصی</h2><p class="muted">برای مشاهده اطلاعات و ثبت حضور، حساب تأییدشده لازم است.</p><div class="field"><label>شماره موبایل یا ایمیل حساب</label><input id="email" type="text" inputmode="email" placeholder="09141159263 یا name@example.com" autocomplete="username" dir="ltr"></div><div class="field"><label>رمز عبور</label><input id="pass" type="password" autocomplete="current-password" placeholder="حداقل ۸ کاراکتر" dir="ltr"></div><div class="field"><label>کد فعال‌سازی مالک — فقط بار اول</label><input id="ownerCode" type="text" autocomplete="one-time-code" placeholder="برای کارکنان خالی بماند" dir="ltr"></div><button id="loginBtn" class="block">ورود به حساب</button><button id="signupBtn" class="outline block">ساخت حساب / فعال‌سازی اولیه</button><div id="authMsg" class="info hide"></div><p class="muted mini">مالک در اولین راه‌اندازی کد فعال‌سازی یک‌بارمصرف را وارد می‌کند. کارکنان پس از ساخت حساب باید توسط مدیریت مجاز شوند.</p></div></section>
+<section id="auth" class="hide"><div class="card" style="max-width:450px;margin:25px auto"><h2>ورود اختصاصی</h2><p class="muted">برای مشاهده اطلاعات، حساب تأییدشده لازم است.</p><div class="field"><label>شماره موبایل یا ایمیل حساب</label><input id="email" type="text" inputmode="email" placeholder="09141159263 یا name@example.com" autocomplete="username" dir="ltr"></div><div class="field"><label>رمز عبور</label><input id="pass" type="password" autocomplete="current-password" placeholder="حداقل ۸ کاراکتر" dir="ltr"></div><div class="field"><label>کد فعال‌سازی مالک — فقط بار اول</label><input id="ownerCode" type="text" autocomplete="one-time-code" placeholder="برای کارکنان خالی بماند" dir="ltr"></div><button id="loginBtn" class="block">ورود به حساب</button><button id="signupBtn" class="outline block">ساخت حساب / فعال‌سازی اولیه</button><div id="authMsg" class="info hide"></div><p class="muted mini">مالک در اولین راه‌اندازی کد فعال‌سازی یک‌بارمصرف را وارد می‌کند. کارکنان پس از ساخت حساب باید توسط مدیریت مجاز شوند.</p></div></section>
 <section id="pending" class="hide"><div class="card"><h2>حساب شما هنوز مجوز ندارد</h2><p>ورود موفق بود؛ اما این ایمیل هنوز به فهرست مجاز RV CONTROL متصل نشده است.</p><div class="info">برای فعال شدن پنل مالک یا حساب کارکنان، مدیر سامانه باید نقش را در پایگاه داده تأیید کند.</div><button id="pendingLogout" class="outline block">خروج</button></div></section>
 <section id="app" class="hide">
 <div class="card" style="padding:12px 16px"><div class="row"><div><b id="userName">کاربر</b><div id="roleText" class="muted"></div></div><button class="outline action" id="logout">خروج</button></div></div>
 <div class="tabs">
 <button data-tab="dashboard" id="nav-dashboard">مالک</button>
-<button data-tab="attendance" id="nav-attendance">حضور</button>
-<button data-tab="tracking" id="nav-tracking" class="hide">رهگیری کارکنان</button>
-<button data-tab="kiosk" id="nav-kiosk">QR شیفت</button>
-<button data-tab="requests" id="nav-requests">کالا</button>
 <button data-tab="people" id="nav-people">پرسنل</button>
 <button data-tab="org" id="nav-org">چارت و وظایف</button>
 <button data-tab="messages" id="nav-messages">پیام مستقیم</button>
 <button data-tab="discipline" id="nav-discipline" class="hide">اخطار و رسیدگی</button>
 <button data-tab="payroll" id="nav-payroll">حقوق</button>
-<button data-tab="shifts" id="nav-shifts">شیفت‌بندی</button>
 <button data-tab="finance" id="nav-finance">تنخواه RM / RV</button>
-<button data-tab="confidential" id="nav-confidential" class="hide rv-secret-tab">🔒 محرمانه</button>
 <button data-tab="bank" id="nav-bank">شبا</button>
 <button data-tab="contracts" id="nav-contracts">قرارداد</button>
 <button data-tab="access" id="nav-access">دسترسی</button>
@@ -182,8 +176,8 @@ window.supabase={createClient:(base,key)=>{
     <h2>داشبورد نظارت مالک</h2>
     <div class="grid">
       <div class="stat"><span class="muted">پرسنل فعال</span><b id="c-active">—</b></div>
-      <div class="stat"><span class="muted">داخل شیفت</span><b id="c-shift">—</b></div>
-      <div class="stat"><span class="muted">درخواست باز</span><b id="c-requests">—</b></div>
+      <div class="stat" style="display:none!important"><span class="muted">داخل شیفت</span><b id="c-shift">—</b></div>
+      <div class="stat" style="display:none!important"><span class="muted">درخواست باز</span><b id="c-requests">—</b></div>
       <div class="stat"><span class="muted">حساب فعال‌شده</span><b id="c-accounts">—</b></div>
     </div>
     <p class="muted" style="margin-top:15px">بازخوانی خودکار هر ۲۰ ثانیه؛ ثبت‌ها با ساعت سرور انجام می‌شوند.</p>
@@ -202,7 +196,7 @@ window.supabase={createClient:(base,key)=>{
     </div>
     <div id="setupMissingNames" class="info" style="margin-top:12px">در حال بررسی اطلاعات ناقص…</div>
   </div>
-  <div class="card"><h2>آخرین ورود و خروج‌ها</h2><div id="events" class="muted">هنوز موردی ثبت نشده است.</div></div>
+  <div class="card" style="display:none!important"><h2>آخرین ورود و خروج‌ها</h2><div id="events" class="muted">هنوز موردی ثبت نشده است.</div></div>
 </section>
 <section id="view-attendance" class="hide"><div class="card"><h2>حضور و غیاب QR</h2><p class="muted">با دوربین گوشی، QR زمان‌دار نصب‌شده در محل را اسکن کنید. کد فقط ۷۵ ثانیه اعتبار دارد.</p><div id="scanNotice" class="info">ابتدا با گوشی خود وارد حساب شوید و سپس QR دستگاه محل کار را اسکن کنید.</div><button id="scanButton" class="block" disabled>ثبت ورود یا خروج از QR</button><p id="scanResult" class="muted"></p></div><div id="presenceReview" class="card hide"><div class="row"><h2 style="margin:0">تأیید حضور کارکنان</h2><button id="refreshPresence" class="outline action">به‌روزرسانی</button></div><p class="muted mini">ثبت حاضر/خارج‌شده فقط با اسکن معتبر انجام می‌شود. «عدم مشاهده» نیازمند دلیل کتبی است.</p><div id="presenceList" style="margin-top:12px"></div></div></section>
 <section id="view-tracking" class="hide">
@@ -511,10 +505,8 @@ async function prepare(){
   show("app");
   pollNotices();
   resPermission=null;try{resPermission=await rpc("rvctl_reservation_permission");}catch(e){}el("nav-reservation").classList.toggle("hide",!resPermission);
-  try{confidentialAllowed=Boolean(await rpc("rvctl_confidential_can_access"));}catch(e){confidentialAllowed=false;}
-  el("nav-confidential").classList.toggle("hide",!confidentialAllowed);
+  confidentialAllowed=false;
   el("nav-dashboard").classList.toggle("hide",!["owner","executive","manager","auditor"].includes(role));
-  el("nav-kiosk").classList.toggle("hide",!["owner","executive","manager","kiosk"].includes(role));
   el("nav-people").classList.toggle("hide",role==="kiosk");
  el("nav-org").classList.toggle("hide",role==="kiosk");
  el("nav-messages").classList.toggle("hide",role==="kiosk");
@@ -525,22 +517,18 @@ async function prepare(){
   selectedPeopleUnit="RV";selectedPeopleRosterView="active";
   el("peopleUnitPicker").classList.toggle("hide",!["owner","executive"].includes(role));
   el("peopleMonthBox").classList.toggle("hide",!["owner","executive","accountant","auditor"].includes(role));
-  el("nav-requests").classList.toggle("hide",role==="kiosk");
-  el("nav-attendance").classList.toggle("hide",role==="kiosk");
-   el("nav-tracking").classList.toggle("hide",!["owner","executive","manager"].includes(role));
   el("nav-payroll").classList.toggle("hide",["owner","executive"].includes(role)||!["owner","executive","auditor","accountant"].includes(role));
-  el("nav-shifts").classList.toggle("hide",!["owner","executive","manager"].includes(role));
   el("nav-finance").classList.toggle("hide",!["owner","executive"].includes(role));
   el("nav-bank").classList.toggle("hide",role==="kiosk"||["owner","executive"].includes(role));
   el("nav-contracts").classList.toggle("hide",["owner","executive"].includes(role)||!["owner","executive","manager","accountant","auditor"].includes(role));
   el("nav-access").classList.toggle("hide",!["owner","executive"].includes(role));
-  const hash=location.hash;
-  if(hash.startsWith("#scan=")){qrToken=hash.slice(6);nav("attendance");el("scanNotice").textContent="QR اسکن شد. برای ثبت رویداد از دکمه زیر استفاده کن.";el("scanButton").disabled=false;}
-  else nav(["owner","executive"].includes(role)?"people":["manager","auditor"].includes(role)?"dashboard":role==="kiosk"?"kiosk":"attendance");
+   if(role==="kiosk"){msg("بخش حضور و QR شیفت از منو حذف شده است.",true);return;}
+   nav(["manager","auditor"].includes(role)?"dashboard":"people");
  }catch(e){show("pending");}
 }
-async function logout(){resetNotice();resPermission=null;resRows=[];resEditing=null;el("nav-reservation").classList.add("hide");el("resList").textContent="";el("resSummary").textContent="";el("resHistory").textContent="";el("resHistory").classList.add("hide");el("resEditor").classList.add("hide");el("resForm").reset();await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("nav-confidential").classList.add("hide");el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
+async function logout(){resetNotice();resPermission=null;resRows=[];resEditing=null;el("nav-reservation").classList.add("hide");el("resList").textContent="";el("resSummary").textContent="";el("resHistory").textContent="";el("resHistory").classList.add("hide");el("resEditor").classList.add("hide");el("resForm").reset();await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
 function nav(next){
+  if(["attendance","tracking","kiosk","requests","shifts","confidential"].includes(next)){msg("این بخش از منوی RV CONTROL حذف شده است.",true);return;}
  if(next==="reservation"&&!resPermission){msg("دسترسی رزرو مجاز نیست.",true);return;}
   if(next==="tracking"&&!["owner","executive","manager"].includes(role)){msg("رهگیری کارکنان فقط برای مدیریت مجاز است.",true);return;}
  if(next==="confidential"&&!confidentialAllowed){msg("این بخش محرمانه فقط برای مالک و حساب تأییدشده جهانگیر دلجو است.",true);return;}
@@ -1251,8 +1239,6 @@ function openStaffProfile(key){
    profileFact("بخش",person?.department)+
    profileFact("سمت",person?.job_title)+
    profileFact("تاریخ ورود کامل",data.start_date)+
-   profileFact("شروع شیفت",data.regular_start)+
-   profileFact("پایان شیفت",data.regular_end)+
    profileFact("حساب کاربری",person?(data.account_linked?"متصل":"متصل نشده"):"پرونده کاربری ندارد")+
    profileFact("شروع قرارداد",data.contract_start)+
    profileFact("پایان قرارداد",data.contract_end)+
@@ -1261,11 +1247,6 @@ function openStaffProfile(key){
   (financial&&data.guarantee_toman!=null?'<p class="muted mini">تضمین قرارداد: '+profileMoney(data.guarantee_toman)+'</p>':"")+
   (financial&&data.contract_note?'<p class="muted mini">یادداشت قرارداد: '+safe(data.contract_note)+'</p>':"")+
   (financial&&data.guarantee_note?'<p class="muted mini">توضیح تضمین: '+safe(data.guarantee_note)+'</p>':""));
- const presence=person?unifiedPresence.find(x=>x.staff_id===person.id):null;
- if(presence) add('<h3>آخرین وضعیت حضور</h3><p class="muted mini">'+
-    safe(presence.last_event==="in"?"ورود ثبت‌شده":presence.last_event==="out"?"خروج ثبت‌شده":"بدون ثبت اخیر")+
-    (presence.last_scan_at?' · '+safe(pretty(presence.last_scan_at)):'')+
-    (presence.review_note?' · '+safe(presence.review_note):'')+'</p>');
  if(owner&&person){
    const actions=add('<div class="row" style="margin-top:10px;flex-wrap:wrap">'+
      '<button type="button" class="outline action" data-profile-salary>اصلاح حقوق پایه</button>'+
