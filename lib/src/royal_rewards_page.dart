@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'royal_club_style.dart';
 
 /// Royal Club reward catalogue.
 ///
@@ -9,8 +10,8 @@ class RoyalRewardsPage extends StatelessWidget {
   const RoyalRewardsPage({super.key});
 
   static const Color gold = Color(0xFFE8C36A);
-  static const Color dark = Color(0xFF090907);
-  static const Color burgundy = Color(0xFF4D0D17);
+  static const Color dark = Color(0xFF020D08);
+  static const Color burgundy = Color(0xFF20523D);
 
   static const List<_Reward> grand = [
     _Reward('iPhone 18 Pro Max', '۹۰٬۰۰۰', Icons.phone_iphone_rounded,
@@ -46,7 +47,7 @@ class RoyalRewardsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return RcScaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: dark,
@@ -60,7 +61,7 @@ class RoyalRewardsPage extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF21140C), Color(0xFF110B09), Colors.black],
+            colors: [Color(0x66103A2B), Color(0x33041B12), Colors.transparent],
           ),
         ),
         child: SafeArea(
@@ -71,7 +72,7 @@ class RoyalRewardsPage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(18, 25, 18, 22),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                      colors: [Color(0xFF35240D), Color(0xFF160B0C)]),
+                      colors: [Color(0xFF245343), Color(0xFF061F16)]),
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(color: gold, width: 1),
                 ),
@@ -141,7 +142,7 @@ class RoyalRewardsPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(17),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF17110D),
+                  color: const Color(0xFF092B1F),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: gold.withOpacity(.45)),
                 ),
@@ -236,7 +237,7 @@ class _GrandPrizeCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF30210E), Color(0xFF130D0A), Color(0xFF260D14)],
+          colors: [Color(0xFF174431), Color(0xFF061D14), Color(0xFF143D2D)],
         ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: RoyalRewardsPage.gold.withOpacity(.65)),
@@ -248,7 +249,7 @@ class _GrandPrizeCard extends StatelessWidget {
             height: 82,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              color: const Color(0xFF0C0B0B),
+              color: const Color(0xFF03170E),
               border: Border.all(
                   color: RoyalRewardsPage.gold.withOpacity(.40)),
             ),
@@ -296,7 +297,7 @@ class _SmallPrizeCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
-        color: const Color(0xFF18110D),
+        color: const Color(0xFF103325),
         borderRadius: BorderRadius.circular(21),
         border: Border.all(color: RoyalRewardsPage.gold.withOpacity(.45)),
       ),

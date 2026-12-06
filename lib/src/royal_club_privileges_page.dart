@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'royal_club_style.dart';
 
 import 'royal_games_page.dart';
 import 'royal_rewards_page.dart';
@@ -78,10 +79,10 @@ class _RoyalClubPrivilegesPageState extends State<RoyalClubPrivilegesPage> {
         ? 1.0
         : (lifetime / nextTarget).clamp(0.0, 1.0).toDouble();
 
-    return Scaffold(
+    return RcScaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF16090B),
+        backgroundColor: const Color(0xFF041B12),
         foregroundColor: gold,
         centerTitle: true,
         title: const Text(
@@ -99,7 +100,7 @@ class _RoyalClubPrivilegesPageState extends State<RoyalClubPrivilegesPage> {
                 borderRadius: BorderRadius.circular(26),
                 border: Border.all(color: gold),
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF53101A), Color(0xFF16090B), Color(0xFF211508)],
+                  colors: [Color(0xFF21543E), Color(0xFF041B12), Color(0xFF09281D)],
                 ),
               ),
               child: Column(
@@ -198,7 +199,7 @@ class _RoyalClubPrivilegesPageState extends State<RoyalClubPrivilegesPage> {
                     icon: const Icon(Icons.card_giftcard_rounded),
                     label: const Text('جوایز'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6C111D),
+                      backgroundColor: const Color(0xFF13503A),
                       foregroundColor: Colors.white,
                       minimumSize: const Size.fromHeight(54),
                       side: const BorderSide(color: gold),
@@ -216,7 +217,7 @@ class _RoyalClubPrivilegesPageState extends State<RoyalClubPrivilegesPage> {
                     icon: const Icon(Icons.sports_esports_rounded),
                     label: const Text('بازی‌ها'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF211508),
+                      backgroundColor: const Color(0xFF09281D),
                       foregroundColor: gold,
                       minimumSize: const Size.fromHeight(54),
                       side: const BorderSide(color: gold),
@@ -285,7 +286,7 @@ class _Privilege extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF160E0C),
+        color: const Color(0xFF09271C),
         borderRadius: BorderRadius.circular(19),
         border: Border.all(color: const Color(0xFFE8C36A).withOpacity(.45)),
       ),
