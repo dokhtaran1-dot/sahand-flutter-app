@@ -16,7 +16,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: royal1-pages
+  group: royal1-bazaar-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -162,13 +162,87 @@ jobs:
         run: |
           printf 'ROYAL_CLUB_DART_DEFINES=--dart-define=SUPABASE_URL=https://jwddfcsikkialxzbrhle.supabase.co --dart-define=SUPABASE_ANON_KEY=sb_publishable_VYZ6sC5mRndjvlcKijTSsQ_65nyHEve --dart-define=ROYAL_CLUB_BACKEND_READY=true\\n' >> "$GITHUB_ENV"
 
+      - name: Validate Bazaar release configuration
+        if: github.ref == 'refs/heads/release/royal-one-bazaar-1.0.30'
+        shell: bash
+        env:
+          BAZAAR_KEYSTORE_BASE64: ${{ secrets.BAZAAR_KEYSTORE_BASE64 }}
+          BAZAAR_STORE_PASSWORD: ${{ secrets.BAZAAR_STORE_PASSWORD }}
+          BAZAAR_KEY_ALIAS: ${{ secrets.BAZAAR_KEY_ALIAS }}
+          BAZAAR_KEY_PASSWORD: ${{ secrets.BAZAAR_KEY_PASSWORD }}
+          BAZAAR_CERT_SHA256: ${{ vars.BAZAAR_CERT_SHA256 }}
+          BAZAAR_PREVIOUS_VERSION_CODE: ${{ vars.BAZAAR_PREVIOUS_VERSION_CODE }}
+        run: |
+          set -euo pipefail
+          for name in BAZAAR_KEYSTORE_BASE64 BAZAAR_STORE_PASSWORD BAZAAR_KEY_ALIAS BAZAAR_KEY_PASSWORD BAZAAR_CERT_SHA256 BAZAAR_PREVIOUS_VERSION_CODE; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Missing required Bazaar release setting: $name"
+              exit 1
+            fi
+          done
+          if [[ ! "$BAZAAR_PREVIOUS_VERSION_CODE" =~ ^[0-9]+$ ]] || (( 10#$BAZAAR_PREVIOUS_VERSION_CODE >= 32 )); then
+            echo "::error::The published Bazaar version code must be lower than 32."
+            exit 1
+          fi
+          if [[ ! "${BAZAAR_CERT_SHA256//:/}" =~ ^[[:xdigit:]]{64}$ ]]; then
+            echo "::error::BAZAAR_CERT_SHA256 must contain the existing app signing certificate SHA-256."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$BAZAAR_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/royal-one-bazaar.jks"
+          test -s "$RUNNER_TEMP/royal-one-bazaar.jks"
+
+      - name: Build signed Bazaar APK
+        if: github.ref == 'refs/heads/release/royal-one-bazaar-1.0.30'
+        env:
+          ROYAL_ONE_BAZAAR_RELEASE: "true"
+          ROYAL_ONE_PREVIEW: "false"
+          BAZAAR_KEYSTORE_PATH: ${{ runner.temp }}/royal-one-bazaar.jks
+          BAZAAR_STORE_PASSWORD: ${{ secrets.BAZAAR_STORE_PASSWORD }}
+          BAZAAR_KEY_ALIAS: ${{ secrets.BAZAAR_KEY_ALIAS }}
+          BAZAAR_KEY_PASSWORD: ${{ secrets.BAZAAR_KEY_PASSWORD }}
+        run: flutter build apk --release --target-platform android-arm,android-arm64 --build-name 1.0.30 --build-number 32
+
+      - name: Verify Bazaar APK identity and signature
+        if: github.ref == 'refs/heads/release/royal-one-bazaar-1.0.30'
+        shell: bash
+        env:
+          BAZAAR_CERT_SHA256: ${{ vars.BAZAAR_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$apksigner"
+          test -x "$aapt"
+          actual="$("$apksigner" verify --print-certs "$apk" | awk -F ': ' '/Signer #1 certificate SHA-256 digest:/ {print $2}')"
+          expected="$(printf '%s' "$BAZAAR_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          test "$(printf '%s' "$actual" | tr -d ':' | tr '[:upper:]' '[:lower:]')" = "$expected"
+          badging="$("$aapt" dump badging "$apk")"
+          printf '%s\n' "$badging" | grep -q "^package: name='com.example.sahand_consortium' versionCode='32' versionName='1.0.30'"
+          cp "$apk" build/app/outputs/flutter-apk/ROYAL-ONE-1.0.30-BAZAAR.apk
+
+      - name: Upload signed Bazaar APK
+        if: github.ref == 'refs/heads/release/royal-one-bazaar-1.0.30'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROYAL-ONE-1.0.30-BAZAAR
+          path: build/app/outputs/flutter-apk/ROYAL-ONE-1.0.30-BAZAAR.apk
+          if-no-files-found: error
+
+      - name: Remove temporary Bazaar signing key
+        if: always() && github.ref == 'refs/heads/release/royal-one-bazaar-1.0.30'
+        run: rm -f "$RUNNER_TEMP/royal-one-bazaar.jks"
+
       - name: Build APK
+        if: github.ref != 'refs/heads/release/royal-one-bazaar-1.0.30'
         env:
           ROYAL_ONE_PREVIEW: ${{ github.ref != 'refs/heads/main' }}
           RV_IMPERIAL_WHATSAPP: ${{ secrets.RV_IMPERIAL_WHATSAPP }}
         run: flutter build apk --release --target-platform android-arm64 --build-name 1.0.30 --build-number 32 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
 
       - name: Upload APK
+        if: github.ref != 'refs/heads/release/royal-one-bazaar-1.0.30'
         uses: actions/upload-artifact@v4
         with:
           name: ROYAL1-v1.0.30-ARM64-RELEASE-APK
