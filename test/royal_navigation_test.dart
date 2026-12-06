@@ -5,6 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sahand_consortium/src/home_page.dart';
+import 'package:sahand_consortium/src/royal_club_explore_page.dart';
+import 'package:sahand_consortium/src/royal_games_page.dart';
+import 'package:sahand_consortium/src/royal_club_style.dart';
 import 'package:sahand_consortium/src/heritage_page.dart';
 import 'package:sahand_consortium/src/royal_village_page.dart';
 import 'package:sahand_consortium/src/royal_mall_page.dart';
@@ -17,14 +20,16 @@ Future<void> loadImages(WidgetTester tester, BuildContext context, List<String> 
   await tester.pumpAndSettle();
 }
 void main() {
-  test('Approved SC rotates right to left around its vertical axis', () {
+  test('Approved SC rotates and gently floats', () {
     final source = File('lib/src/home_page.dart').readAsStringSync();
     expect(source.contains("class _VerticalSpinningSc"), isTrue);
     expect(source.contains("const Duration(seconds: 22)"), isTrue);
     expect(source.contains("longitude + turn"), isTrue);
-    expect(source.contains("const _VerticalSpinningSc(left: 313, top: 778, size: 315)"), isTrue);
+    expect(source.contains("const Duration(seconds: 8)"), isTrue);
+    expect(source.contains("math.sin(hover.value"), isTrue);
+    expect(source.contains("const _VerticalSpinningSc(left: 367, top: 755, size: 260)"), isTrue);
     expect(source.contains("const _ApprovedScGlint(left:"), isFalse);
-    expect(source.contains("ROYAL_ONE_PALACE_CROWNLESS.png"), isTrue);
+    expect(source.contains("R1_home_palace_live.png"), isTrue);
   });
   test('Original RV room files and correct French labels are present', () {
     final entry = File('lib/src/royal_village_entry_page.dart').readAsStringSync();
@@ -99,7 +104,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(app());
-    await loadImages(tester, tester.element(find.byType(HomePage)), ['assets/image/ROYAL_ONE_PALACE_CROWNLESS.png', 'assets/image/SC_upright_feathered.png', 'assets/image/SC_owner_approved_front.png']);
+    await loadImages(tester, tester.element(find.byType(HomePage)), ['assets/image/R1_home_palace_live.png', 'assets/image/R1_sc_atlas.png']);
     expect(tester.takeException(), isNull);
     expect(tester.getRect(find.byKey(const Key('home:full-viewport'))).height, closeTo(844, .01));
     // Visual anchor: the separate SC texture must exist for vertical-axis spin.
@@ -155,7 +160,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(app());
-    await loadImages(tester, tester.element(find.byType(HomePage)), ['assets/image/ROYAL_ONE_PALACE_CROWNLESS.png', 'assets/image/SC_upright_feathered.png', 'assets/image/SC_owner_approved_front.png']);
+    await loadImages(tester, tester.element(find.byType(HomePage)), ['assets/image/R1_home_palace_live.png', 'assets/image/R1_sc_atlas.png']);
     await tester.tap(find.byKey(const Key('orb:RV')));
     await tester.pumpAndSettle();
     expect(find.byType(RoyalVillagePage), findsOneWidget);
@@ -165,5 +170,22 @@ void main() {
     Navigator.of(tester.element(find.byType(RoyalVillagePage))).pop();
     await tester.pumpAndSettle();
     expect(find.byType(HomePage), findsOneWidget);
+  });
+
+  testWidgets('Royal Club internal menus use the profile style and remain interactive', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const MaterialApp(home: RoyalClubExplorePage()));
+    await tester.pumpAndSettle();
+    expect(find.byType(RcScaffold), findsOneWidget);
+    final games = find.text('بازی‌های رویال');
+    await tester.ensureVisible(games);
+    await tester.tap(games);
+    await tester.pumpAndSettle();
+    expect(find.byType(RoyalGamesPage), findsOneWidget);
+    expect(find.text('DEAL OR NO DEAL'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
