@@ -71,7 +71,7 @@ class RoyalClubGamePage extends StatelessWidget {
   void _openMenu(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF0A0705),
+      backgroundColor: const Color(0xFF03150D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         side: BorderSide(color: _gold),
@@ -142,7 +142,7 @@ class RoyalClubGamePage extends StatelessWidget {
   void _showInfo(BuildContext context, String title, String body) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF0A0705),
+      backgroundColor: const Color(0xFF03150D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         side: BorderSide(color: _gold),
@@ -371,7 +371,7 @@ class _MenuAction extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
       child: Material(
-        color: const Color(0xFF18100D),
+        color: const Color(0xFF092B1F),
         borderRadius: BorderRadius.circular(17),
         child: InkWell(
           onTap: onTap,

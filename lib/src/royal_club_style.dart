@@ -29,6 +29,7 @@ class RcScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Theme(
     data: Theme.of(context).copyWith(
+      brightness: Brightness.dark,
       colorScheme: const ColorScheme.dark(primary: RcStyle.gold,
         secondary: RcStyle.gold, surface: RcStyle.green, onSurface: Colors.white),
       appBarTheme: const AppBarTheme(backgroundColor: RcStyle.dark,
