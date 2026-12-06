@@ -5,6 +5,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val bazaarRelease = System.getenv("ROYAL_ONE_BAZAAR_RELEASE") == "true"
+
+fun requiredSigningEnv(name: String): String =
+    System.getenv(name)?.takeIf { it.isNotBlank() }
+        ?: error("Missing required Bazaar signing configuration: $name")
+
 android {
     namespace = "com.example.sahand_consortium"
     compileSdk = 35
@@ -31,6 +37,17 @@ android {
         manifestPlaceholders["appLabel"] = "ROYAL 1"
     }
 
+    signingConfigs {
+        if (bazaarRelease) {
+            create("bazaarRelease") {
+                storeFile = file(requiredSigningEnv("BAZAAR_KEYSTORE_PATH"))
+                storePassword = requiredSigningEnv("BAZAAR_STORE_PASSWORD")
+                keyAlias = requiredSigningEnv("BAZAAR_KEY_ALIAS")
+                keyPassword = requiredSigningEnv("BAZAAR_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"
@@ -38,13 +55,15 @@ android {
         }
         release {
             // Preserve the original app/data: preview builds have a distinct ID.
-            if (System.getenv("ROYAL_ONE_PREVIEW") == "true") {
+            if (bazaarRelease) {
+                manifestPlaceholders["appLabel"] = "ROYAL ONE"
+            } else if (System.getenv("ROYAL_ONE_PREVIEW") == "true") {
                 applicationIdSuffix = ".preview"
                 manifestPlaceholders["appLabel"] = "ROYAL 1 Preview"
             }
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (bazaarRelease) "bazaarRelease" else "debug")
             isMinifyEnabled = false
             isShrinkResources = false
             // Keep proguard configuration available if you decide to enable shrinking again.
