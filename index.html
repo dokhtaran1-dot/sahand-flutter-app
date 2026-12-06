@@ -160,6 +160,8 @@ window.supabase={createClient:(base,key)=>{
 <div class="tabs">
 <button data-tab="dashboard" id="nav-dashboard">مالک</button>
 <button data-tab="people" id="nav-people">پرسنل</button>
+<button data-tab="tracking" id="nav-tracking" class="hide">رهگیری کارکنان</button>
+<button data-tab="kiosk" id="nav-kiosk" class="hide">QR شیفت</button>
 <button data-tab="org" id="nav-org">چارت و وظایف</button>
 <button data-tab="messages" id="nav-messages">پیام مستقیم</button>
 <button data-tab="discipline" id="nav-discipline" class="hide">اخطار و رسیدگی</button>
@@ -522,13 +524,19 @@ async function prepare(){
   el("nav-bank").classList.toggle("hide",role==="kiosk"||["owner","executive"].includes(role));
   el("nav-contracts").classList.toggle("hide",["owner","executive"].includes(role)||!["owner","executive","manager","accountant","auditor"].includes(role));
   el("nav-access").classList.toggle("hide",!["owner","executive"].includes(role));
-   if(role==="kiosk"){msg("بخش حضور و QR شیفت از منو حذف شده است.",true);return;}
-   nav(["manager","auditor"].includes(role)?"dashboard":"people");
+   el("nav-tracking").classList.toggle("hide",!["owner","executive","manager"].includes(role));
+   el("nav-kiosk").classList.toggle("hide",!["owner","executive","manager","kiosk"].includes(role));
+   const hash=location.hash;
+   if(role==="kiosk"){nav("kiosk");return;}
+   if(hash.startsWith("#scan=")&&hash.length>6){qrToken=hash.slice(6);nav("attendance");el("scanNotice").textContent="QR اسکن شد. برای ثبت رویداد از دکمه زیر استفاده کن.";el("scanButton").disabled=false;}
+   else nav(["manager","auditor"].includes(role)?"dashboard":"people");
  }catch(e){show("pending");}
 }
 async function logout(){resetNotice();resPermission=null;resRows=[];resEditing=null;el("nav-reservation").classList.add("hide");el("resList").textContent="";el("resSummary").textContent="";el("resHistory").textContent="";el("resHistory").classList.add("hide");el("resEditor").classList.add("hide");el("resForm").reset();await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
 function nav(next){
-  if(["attendance","tracking","kiosk","requests","shifts","confidential"].includes(next)){msg("این بخش از منوی RV CONTROL حذف شده است.",true);return;}
+  if(["requests","shifts","confidential"].includes(next)){msg("این بخش از منوی RV CONTROL حذف شده است.",true);return;}
+ if(next==="kiosk"&&!["owner","executive","manager","kiosk"].includes(role)){msg("دسترسی QR مجاز نیست.",true);return;}
+ if(next==="attendance"&&(role==="kiosk"||(!qrToken&&!["owner","executive","manager","accountant","auditor"].includes(role)))){msg("ابتدا QR شیفت را اسکن کنید.",true);return;}
  if(next==="reservation"&&!resPermission){msg("دسترسی رزرو مجاز نیست.",true);return;}
   if(next==="tracking"&&!["owner","executive","manager"].includes(role)){msg("رهگیری کارکنان فقط برای مدیریت مجاز است.",true);return;}
  if(next==="confidential"&&!confidentialAllowed){msg("این بخش محرمانه فقط برای مالک و حساب تأییدشده جهانگیر دلجو است.",true);return;}
