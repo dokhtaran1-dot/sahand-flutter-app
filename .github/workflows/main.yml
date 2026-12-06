@@ -201,7 +201,8 @@ jobs:
           BAZAAR_STORE_PASSWORD: ${{ secrets.BAZAAR_STORE_PASSWORD }}
           BAZAAR_KEY_ALIAS: ${{ secrets.BAZAAR_KEY_ALIAS }}
           BAZAAR_KEY_PASSWORD: ${{ secrets.BAZAAR_KEY_PASSWORD }}
-        run: flutter build apk --release --target-platform android-arm,android-arm64 --build-name 1.0.30 --build-number 32
+          RV_IMPERIAL_WHATSAPP: ${{ secrets.RV_IMPERIAL_WHATSAPP }}
+        run: flutter build apk --release --target-platform android-arm,android-arm64 --build-name 1.0.30 --build-number 32 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
 
       - name: Verify Bazaar APK identity and signature
         if: github.ref == 'refs/heads/release/royal-one-bazaar-1.0.30'
