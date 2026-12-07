@@ -311,6 +311,14 @@ class _MonthlyOnlineStatusState extends State<_MonthlyOnlineStatus> {
           } catch (_) {
             // Do not display a fabricated zero if the award API is offline.
           }
+          try {
+            final wallet = await db.rpc('rc_wallet');
+            if (wallet is Map && wallet['tickets'] is num) {
+              status['server_tickets'] = wallet['tickets'];
+            }
+          } catch (_) {
+            // No local substitute for the authoritative server balance.
+          }
           yield status;
         }
       } catch (_) {
@@ -347,6 +355,17 @@ class _MonthlyOnlineStatusState extends State<_MonthlyOnlineStatus> {
             const SizedBox(height: 8),
             Text(message, textDirection: TextDirection.rtl, textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white70)),
+            if (data['server_tickets'] is num)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Text('موجودی کیف تیکت سرور: ${data['server_tickets']}',
+                  textDirection: TextDirection.rtl, textAlign: TextAlign.center,
+                  style: const TextStyle(color: RcStyle.gold, fontSize: 18, fontWeight: FontWeight.w700)),
+              )
+            else if (status == 'active' || status == 'draft')
+              const Text('موجودی کیف سرور هنوز در دسترس نیست.',
+                textDirection: TextDirection.rtl, textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white60, fontSize: 12)),
             if (data['my_awarded_tickets'] is num)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
