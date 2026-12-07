@@ -165,6 +165,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   }
 
   void _deal() {
+    if (ended || bankerOffer == null) return;
     _bankerTimer?.cancel();
     final win = bankerOffer ?? 0;
     setState(() => ended = true);
@@ -177,6 +178,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   }
 
   void _noDeal() {
+    if (ended || bankerOffer == null) return;
     _bankerTimer?.cancel();
     _fx('no_deal', volume: .95);
 
@@ -207,7 +209,9 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     await RoyalScoreStore.recordScore(
       RoyalScoreGame.deal,
       points,
-      tickets: 2 + min(5, points ~/ 1000),
+      // Free-play prototype: credit the exact completed-round result.
+      // Paid entry and actual prize redemption are not enabled here.
+      tickets: points,
     );
 
     if (!mounted) return;
