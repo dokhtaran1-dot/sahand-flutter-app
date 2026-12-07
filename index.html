@@ -163,7 +163,7 @@ window.supabase={createClient:(base,key)=>{
 <button data-tab="tracking" id="nav-tracking" class="hide">رهگیری کارکنان</button>
 <button data-tab="kiosk" id="nav-kiosk" class="hide">QR شیفت</button>
 <button data-tab="org" id="nav-org">چارت و وظایف</button>
-<button data-tab="messages" id="nav-messages">پیام مستقیم</button>
+<button data-tab="messages" id="nav-messages">مرکز پیام‌ها</button>
 <button data-tab="discipline" id="nav-discipline" class="hide">اخطار و رسیدگی</button>
 <button data-tab="payroll" id="nav-payroll">حقوق</button>
 <button data-tab="finance" id="nav-finance">تنخواه RM / RV</button>
@@ -279,7 +279,11 @@ window.supabase={createClient:(base,key)=>{
  </div>
 </section>
 <section id="view-messages" class="hide">
- <div class="card">
+ <div id="rvInboxCard" class="card hide"><div class="row"><h2 style="margin:0">صندوق پیام‌ها</h2><button id="rvInboxRefresh" type="button" class="outline action">به‌روزرسانی</button></div><p class="muted mini">آخرین پیام هر گفتگو، جدیدترین در بالا؛ برای پاسخ روی نام بزنید.</p><div class="field"><input id="rvInboxSearch" type="search" placeholder="جست‌وجوی نام یا پیام"></div><div id="rvInboxList"></div></div>
+ <div class="card" id="rvGroupsCard"><div class="row"><h2 style="margin:0">RV GROUP | اطلاعیه‌ها</h2><button id="rvGroupRefresh" class="outline action" type="button">به‌روزرسانی</button></div><p class="muted mini">اطلاعیه، تشویق و دستور کار مالک؛ فقط برای اعضای انتخاب‌شده. پیام خصوصی و مبلغ حقوق در این بخش منتشر نمی‌شود مگر مالک خودش در متن وارد کند.</p>
+ <div id="rvGroupOwner" class="hide"><button id="rvGroupNew" type="button" class="outline block">+ ساخت گروه</button><form id="rvGroupForm" class="hide"><label>نام گروه</label><input id="rvGroupName" maxlength="100" required><label style="margin-top:10px">انتخاب اعضا</label><div id="rvGroupMembers" style="max-height:300px;overflow:auto"></div><button id="rvGroupSave" type="submit" class="block">ذخیره گروه و اعضا</button><button id="rvGroupCancel" type="button" class="outline block">انصراف</button></form>
+ <form id="rvGroupPost" class="hide"><label>گروه مقصد</label><select id="rvGroupTarget"></select><label style="margin-top:8px">نوع اطلاعیه</label><select id="rvGroupKind"><option value="notice">اطلاعیه مالک</option><option value="reward">🏆 جایزه و تشویق</option><option value="task">دستور کار</option></select><label style="margin-top:8px">متن</label><textarea id="rvGroupBody" rows="3" maxlength="2000" required></textarea><button id="rvGroupSend" type="submit" class="block">انتشار برای اعضای گروه</button></form></div><div id="rvGroupList" style="margin-top:12px"></div></div>
+ <div class="card" id="rvDirectCard">
   <h2>پیام مستقیم و خصوصی کارکنان</h2><button id="enableMessageNotices" type="button" class="outline block">🔔 فعال‌کردن اعلان و صدای پیام روی گوشی</button><p class="muted mini">در نسخه اندروید، اعلان پیام جدید هنگام اجرای برنامه فعال است. پس از نصب، مجوز اعلان را بدهید.</p>
   <p class="muted">پیام در RV CONTROL ثبت می‌شود و کارمند پس از ورود با حساب متصل به پرونده خودش آن را می‌بیند و می‌تواند پاسخ دهد. این سرویس پیامک ارسال نمی‌کند. اعلان گوشی در نسخه اندروید هنگام اجرای برنامه و با مجوز اعلان فعال است.</p>
   <div id="msgPersonBox" class="field"><label>گیرنده</label><select id="msgPerson"></select></div>
@@ -457,6 +461,7 @@ async function begin(){
  el("bankPaymentMonth").onchange=()=>{const m=el("bankPaymentMonth").value.trim();if(!validPaymentMonth(m)){msg("ماه باید به شکل 1405/08 باشد.",true);return;}el("payrollMonth").value=m;loadBanking();};
  el("refreshContracts").onclick=loadContracts;el("saveContract").onclick=saveContract;
  el("refreshAccess").onclick=loadAccess;
+ setupCommunication();
  el("enableMessageNotices").onclick=()=>{if(nativeNotice("permission"))msg("درخواست مجوز اعلان گوشی ارسال شد؛ از تنظیمات اعلان RV CONTROL صدا را فعال کنید.");else msg("اعلان صوتی گوشی در نسخه جدید APK در دسترس است.",true);};
  setInterval(pollNotices,12000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollNotices();});
  el("resRefresh").onclick=loadReservations;el("resSearch").oninput=renderReservations;el("resFilter").onchange=renderReservations;el("resNew").onclick=()=>openReservation(null);el("resCancel").onclick=()=>{el("resEditor").classList.add("hide");resEditing=null;};el("resForm").onsubmit=saveReservation;el("resTotal").oninput=el("resPaid").oninput=reservationBalance;el("resDate").oninput=()=>{const d=resGregorian(el("resDate").value);el("resDatePreview").textContent=d?"تاریخ میلادی: "+d:"تاریخ کامل شمسی وارد شود.";};
@@ -532,7 +537,7 @@ async function prepare(){
    else nav(["manager","auditor"].includes(role)?"dashboard":"people");
  }catch(e){show("pending");}
 }
-async function logout(){resetNotice();resPermission=null;resRows=[];resEditing=null;el("nav-reservation").classList.add("hide");el("resList").textContent="";el("resSummary").textContent="";el("resHistory").textContent="";el("resHistory").classList.add("hide");el("resEditor").classList.add("hide");el("resForm").reset();await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
+async function logout(){resetNotice();clearCommunication();resPermission=null;resRows=[];resEditing=null;el("nav-reservation").classList.add("hide");el("resList").textContent="";el("resSummary").textContent="";el("resHistory").textContent="";el("resHistory").classList.add("hide");el("resEditor").classList.add("hide");el("resForm").reset();await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
 function nav(next){
   if(["requests","shifts","confidential"].includes(next)){msg("این بخش از منوی RV CONTROL حذف شده است.",true);return;}
  if(next==="kiosk"&&!["owner","executive","manager","kiosk"].includes(role)){msg("دسترسی QR مجاز نیست.",true);return;}
@@ -550,7 +555,7 @@ function nav(next){
  if(next==="requests")loadRequests();
  if(next==="people")loadStaff();
  if(next==="org")loadOrgChart();
- if(next==="messages"){el("nav-messages").textContent="پیام مستقیم";nativeNotice("clear");loadDirectThread();}
+ if(next==="messages"){el("nav-messages").textContent="مرکز پیام‌ها";nativeNotice("clear");loadCommunication();loadDirectThread();}
  if(next==="discipline")loadDisciplineReports();
  if(next==="finance")loadPettyCash();
  if(next==="confidential")loadConfidentialBanks();
@@ -1971,7 +1976,7 @@ async function loadResAudit(id){if(!resPermission)return;const box=el("resHistor
 let noticeBusy=false,noticeUser=null,noticeCursor=null;
 function nativeNotice(action){try{if(window.RVNotice){window.RVNotice.postMessage(action);return true;}}catch(e){}return false;}
 function noticeKey(uid){return "rvctl:message-notice:v1:"+uid;}
-function resetNotice(){noticeUser=null;noticeCursor=null;nativeNotice("clear");const b=el("nav-messages");if(b)b.textContent="پیام مستقیم";}
+function resetNotice(){noticeUser=null;noticeCursor=null;nativeNotice("clear");const b=el("nav-messages");if(b)b.textContent="مرکز پیام‌ها";}
 async function pollNotices(){
  if(noticeBusy||!session||!role||role==="kiosk")return;
  const uid=session.user?.id;
@@ -1988,11 +1993,73 @@ async function pollNotices(){
   if(changed){
    el("nav-messages").textContent="🔔 پیام جدید";
    nativeNotice("message");
-   if(tab==="messages")await loadDirectThread();
+   if(tab==="messages"){await loadInbox();await loadDirectThread();}
    else msg("پیام جدید دارید؛ بخش پیام مستقیم را باز کنید.");
   }
  }catch(e){/* Offline: retry on the next poll. No message content is exposed. */}
  finally{noticeBusy=false;}
+}
+let rvInbox=[],rvGroups=[],rvGroupEdit=null,rvGroupPollBusy=false;
+function clearCommunication(){
+ rvInbox=[];rvGroups=[];rvGroupEdit=null;directRecipientId=null;orgChartItems=[];
+ for(const id of ["rvInboxList","rvGroupList","rvGroupMembers","msgThread","msgPerson","rvGroupTarget"])el(id).textContent="";
+ for(const id of ["rvGroupForm","rvGroupPost"]) {el(id).reset();el(id).classList.add("hide");}
+ el("rvInboxSearch").value="";el("msgBody").value="";
+}
+function renderInbox(){
+ const q=el("rvInboxSearch").value.trim().toLowerCase();
+ el("rvInboxList").innerHTML=rvInbox.filter(m=>(m.full_name+" "+m.body+" "+m.job_title).toLowerCase().includes(q)).map(m=>'<button type="button" class="rv-person-entry" data-inbox-person="'+safe(m.staff_id)+'"><strong>'+safe(m.full_name)+'</strong><small>'+safe(m.job_title)+' · '+safe(prettyFull(m.created_at))+'</small><p class="mini" style="white-space:pre-wrap;overflow-wrap:anywhere">'+(m.side==="employee"?"دریافتی: ":"ارسالی: ")+safe(m.body)+'</p></button>').join("")||'<p class="muted">پیامی یافت نشد.</p>';
+ el("rvInboxList").querySelectorAll("[data-inbox-person]").forEach(b=>b.onclick=async()=>{directRecipientId=b.dataset.inboxPerson;if(!orgChartItems.length)await getOrgItems();if(!Array.from(el("msgPerson").options).some(o=>o.value===directRecipientId)){const m=rvInbox.find(x=>x.staff_id===directRecipientId);if(m)el("msgPerson").add(new Option(m.full_name,directRecipientId));}el("msgPerson").value=directRecipientId;await loadDirectThread();el("rvDirectCard").scrollIntoView({behavior:"smooth"});});
+}
+async function loadInbox(){
+ if(!roleManagement())return;
+ const uid=session?.user?.id;
+ try{const d=await rpc("rvctl_inbox_v1");if(session?.user?.id!==uid)return;rvInbox=d||[];renderInbox();}catch(e){if(session?.user?.id===uid)el("rvInboxList").textContent="دریافت صندوق پیام ناموفق: "+(e.message||e);}
+}
+function renderGroups(){
+ const owner=role==="owner",old=el("rvGroupTarget").value;
+ el("rvGroupTarget").innerHTML=rvGroups.map(g=>'<option value="'+safe(g.id)+'">'+safe(g.name)+'</option>').join("");
+ if(rvGroups.some(g=>g.id===old))el("rvGroupTarget").value=old;
+ el("rvGroupPost").classList.toggle("hide",!owner||!rvGroups.length);
+ const types={notice:"اطلاعیه مالک",reward:"🏆 جایزه و تشویق",task:"دستور کار"};
+ el("rvGroupList").innerHTML=rvGroups.map(g=>'<div class="rv-org-card"><div class="row"><b style="color:var(--gold)">'+safe(g.name)+'</b>'+(owner?'<button type="button" class="outline action" data-group-edit="'+safe(g.id)+'">اعضا / ویرایش ('+g.members.length+')</button>':'')+'</div>'+((g.posts||[]).map(p=>'<div class="rv-message"><b>'+safe(types[p.kind]||p.kind)+'</b><span>'+safe(prettyFull(p.created_at))+'</span><p>'+safe(p.body)+'</p></div>').join("")||'<p class="muted mini">هنوز اطلاعیه‌ای منتشر نشده است.</p>')+'</div>').join("")||'<p class="muted">هنوز گروهی برای شما ثبت نشده است.</p>';
+ el("rvGroupList").querySelectorAll("[data-group-edit]").forEach(b=>b.onclick=()=>openGroupEditor(rvGroups.find(g=>g.id===b.dataset.groupEdit)));
+}
+async function loadGroups(){
+ if(!session||!role||role==="kiosk")return;
+ const uid=session.user?.id;
+ try{const d=await rpc("rvctl_groups_v1",{p_action:"list"});if(session?.user?.id!==uid)return;rvGroups=d||[];renderGroups();}catch(e){if(session?.user?.id===uid)el("rvGroupList").textContent="دریافت گروه‌ها ناموفق: "+(e.message||e);}
+}
+async function openGroupEditor(g){
+ if(role!=="owner")return;
+ const uid=session?.user?.id;
+ try{const d=await db.from("rvctl_staff").select("id,full_name,job_title,active").order("full_name");if(d.error)throw d.error;if(session?.user?.id!==uid||role!=="owner")return;
+ rvGroupEdit=g?.id||null;el("rvGroupName").value=g?.name||"";
+ el("rvGroupMembers").innerHTML=(d.data||[]).filter(x=>x.active).map(x=>'<label class="manual-paid"><input type="checkbox" value="'+safe(x.id)+'" '+(g?.members.includes(x.id)?"checked":"")+'><span>'+safe(x.full_name)+' · '+safe(x.job_title)+'</span></label>').join("");
+ el("rvGroupForm").classList.remove("hide");el("rvGroupForm").scrollIntoView({behavior:"smooth"});
+ }catch(e){msg("دریافت اعضا ناموفق: "+(e.message||e),true);}
+}
+async function loadCommunication(){
+ el("rvInboxCard").classList.toggle("hide",!roleManagement());el("rvGroupOwner").classList.toggle("hide",role!=="owner");
+ await Promise.all([loadInbox(),loadGroups()]);
+}
+async function pollGroupNotices(){
+ if(rvGroupPollBusy||!session||!role||["owner","kiosk"].includes(role))return;
+ rvGroupPollBusy=true;const uid=session.user?.id;
+ try{const next=String(await rpc("rvctl_groups_v1",{p_action:"cursor"}));if(session?.user?.id!==uid||!/^\d+$/.test(next))return;
+ const key="rvctl:group-notice:v1:"+uid;const old=localStorage.getItem(key);
+ if(old===null||BigInt(next)>BigInt(old))localStorage.setItem(key,next);
+ if(old!==null&&BigInt(next)>BigInt(old)){nativeNotice("message");el("nav-messages").textContent="🔔 اطلاعیه جدید";if(tab==="messages")await loadGroups();else msg("اطلاعیه جدید مالک در مرکز پیام‌ها");}
+ }catch(e){}finally{rvGroupPollBusy=false;}
+}
+function setupCommunication(){
+ el("rvInboxRefresh").onclick=loadInbox;el("rvInboxSearch").oninput=renderInbox;el("rvGroupRefresh").onclick=loadGroups;
+ el("rvGroupNew").onclick=()=>openGroupEditor(null);el("rvGroupCancel").onclick=()=>el("rvGroupForm").classList.add("hide");
+ el("rvGroupForm").onsubmit=async e=>{e.preventDefault();if(role!=="owner")return;const members=Array.from(el("rvGroupMembers").querySelectorAll("input:checked")).map(x=>x.value);const name=el("rvGroupName").value.trim();if(name.length<2||!members.length){msg("نام گروه و حداقل یک عضو را انتخاب کنید.",true);return;}el("rvGroupSave").disabled=true;
+ try{await rpc("rvctl_groups_v1",{p_action:"save",p_group:rvGroupEdit,p_name:name,p_members:members});el("rvGroupForm").classList.add("hide");await loadGroups();msg("گروه و اعضا ذخیره شدند.");}catch(e){msg("ذخیره گروه ناموفق: "+(e.message||e),true);}finally{el("rvGroupSave").disabled=false;}};
+ el("rvGroupPost").onsubmit=async e=>{e.preventDefault();if(role!=="owner")return;const gid=el("rvGroupTarget").value,body=el("rvGroupBody").value.trim(),g=rvGroups.find(x=>x.id===gid);if(!g||body.length<3)return;if(!confirm("انتشار اطلاعیه برای اعضای گروه «"+g.name+"»؟"))return;el("rvGroupSend").disabled=true;
+ try{await rpc("rvctl_groups_v1",{p_action:"post",p_group:gid,p_kind:el("rvGroupKind").value,p_body:body});el("rvGroupBody").value="";await loadGroups();msg("اطلاعیه برای گروه ثبت شد.");}catch(e){msg("انتشار ناموفق: "+(e.message||e),true);}finally{el("rvGroupSend").disabled=false;}};
+ setInterval(pollGroupNotices,12000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollGroupNotices();});
 }
 let directRecipientId=null;
 let orgChartItems=[];
@@ -2065,7 +2132,7 @@ async function sendDirectMessage(){
  try{
   await rpc("rvctl_staff_direct_send",{p_staff_id:id,p_body:body,p_kind:kind});
   el("msgBody").value="";
-  await loadDirectThread();
+  await loadDirectThread();await loadInbox();
   msg("پیام اختصاصی در RV CONTROL ثبت شد. تحویل پیامکی یا مشاهده توسط فرد هنوز تأیید نشده است.");
  }catch(e){msg("ارسال پیام انجام نشد: "+(e.message||e),true);}
  finally{button.disabled=false;}
