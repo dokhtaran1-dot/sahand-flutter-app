@@ -150,7 +150,7 @@ window.supabase={createClient:(base,key)=>{
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" async></script>
 </head>
 <body>
-<header class="head"><div class="brand"><div class="mark">RV</div><div><div class="eng">RV CONTROL</div><div class="tiny">ROYAL VILLAGE RESTAURANT · SAHAND CONSORTIUM</div></div></div><div class="subtitle">سامانه خصوصی مدیریت و نظارت رویال ویلیج رستوران</div></header>
+<header class="head" id="rvMainHeader"><div id="rvTeamHeader" class="hide" style="max-width:970px;margin:0 auto;text-align:center"><img id="rvTeamPhoto" alt="ROYAL VILLAGE TEAM" style="display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--gold)"><div style="font:600 12px Georgia,serif;letter-spacing:3px;color:var(--gold);padding-top:8px">ROYAL VILLAGE · OUR TEAM</div></div><div id="rvHeaderBrand" class="brand"><div class="mark">RV</div><div><div class="eng">RV CONTROL</div><div class="tiny">ROYAL VILLAGE RESTAURANT · SAHAND CONSORTIUM</div></div></div><div id="rvHeaderSubtitle" class="subtitle">سامانه خصوصی مدیریت و نظارت رویال ویلیج رستوران</div><div id="rvTeamOwner" class="hide" style="text-align:center;margin-top:8px"><button type="button" class="outline" id="rvTeamChoose" style="font-size:12px;padding:7px 12px">انتخاب عکس گروهی تیم RV</button><input id="rvTeamInput" type="file" accept="image/png,image/jpeg,image/webp" class="hide"><div id="rvTeamStatus" class="muted" role="status"></div></div></header>
 <main class="wrap">
 <div id="loading" class="card muted">در حال اتصال امن به سامانه…</div>
 <section id="auth" class="hide"><div class="card" style="max-width:450px;margin:25px auto"><h2>ورود اختصاصی</h2><p class="muted">برای مشاهده اطلاعات، حساب تأییدشده لازم است.</p><div class="field"><label>شماره موبایل یا ایمیل حساب</label><input id="email" type="text" inputmode="email" placeholder="09141159263 یا name@example.com" autocomplete="username" dir="ltr"></div><div class="field"><label>رمز عبور</label><input id="pass" type="password" autocomplete="current-password" placeholder="حداقل ۸ کاراکتر" dir="ltr"></div><div class="field"><label>کد فعال‌سازی مالک — فقط بار اول</label><input id="ownerCode" type="text" autocomplete="one-time-code" placeholder="برای کارکنان خالی بماند" dir="ltr"></div><button id="loginBtn" class="block">ورود به حساب</button><button id="signupBtn" class="outline block">ساخت حساب / فعال‌سازی اولیه</button><div id="authMsg" class="info hide"></div><p class="muted mini">مالک در اولین راه‌اندازی کد فعال‌سازی یک‌بارمصرف را وارد می‌کند. کارکنان پس از ساخت حساب باید توسط مدیریت مجاز شوند.</p></div></section>
@@ -413,7 +413,7 @@ async function copyText(value){
 function wireCopyButtons(root=document){
  root.querySelectorAll("[data-copy-sheba]").forEach(b=>b.onclick=()=>copyText(b.getAttribute("data-copy-sheba")));
 }
-function show(id){["loading","auth","pending","app"].forEach(x=>el(x).classList.toggle("hide",x!==id));}
+function show(id){["loading","auth","pending","app"].forEach(x=>el(x).classList.toggle("hide",x!==id));if(id!=="app")clearTeamHeader();}
 function msg(value,bad=false){const box=el("flash");box.textContent=value;box.classList.remove("hide");box.classList.toggle("err",bad);}
 function authMessage(value,bad=false){el("authMsg").textContent=value;el("authMsg").classList.remove("hide");el("authMsg").classList.toggle("err",bad);}
 function pretty(t){try{return new Date(t).toLocaleString("fa-IR",{timeZone:"Asia/Tehran",dateStyle:"short",timeStyle:"short"});}catch(e){return t||"";}}
@@ -461,7 +461,7 @@ async function begin(){
  el("bankPaymentMonth").onchange=()=>{const m=el("bankPaymentMonth").value.trim();if(!validPaymentMonth(m)){msg("ماه باید به شکل 1405/08 باشد.",true);return;}el("payrollMonth").value=m;loadBanking();};
  el("refreshContracts").onclick=loadContracts;el("saveContract").onclick=saveContract;
  el("refreshAccess").onclick=loadAccess;
- setupCommunication();
+ setupCommunication();setupTeamHeader();
  el("enableMessageNotices").onclick=()=>{if(nativeNotice("permission"))msg("درخواست مجوز اعلان گوشی ارسال شد؛ از تنظیمات اعلان RV CONTROL صدا را فعال کنید.");else msg("اعلان صوتی گوشی در نسخه جدید APK در دسترس است.",true);};
  setInterval(pollNotices,12000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollNotices();});
  el("resRefresh").onclick=loadReservations;el("resSearch").oninput=renderReservations;el("resFilter").onchange=renderReservations;el("resNew").onclick=()=>openReservation(null);el("resCancel").onclick=()=>{el("resEditor").classList.add("hide");resEditing=null;};el("resForm").onsubmit=saveReservation;el("resTotal").oninput=el("resPaid").oninput=reservationBalance;el("resDate").oninput=()=>{const d=resGregorian(el("resDate").value);el("resDatePreview").textContent=d?"تاریخ میلادی: "+d:"تاریخ کامل شمسی وارد شود.";};
@@ -510,6 +510,7 @@ async function prepare(){
   el("userName").textContent=ident?.display_name||(phoneAlias?"0"+phoneAlias[1]:(internalEmail==="rv-owner@sahand-consortium.com"?"مالک رویال ویلیج":internalEmail||"کاربر"));
   el("roleText").textContent=(ident?.title?ident.title+" · ":"")+"سطح دسترسی: "+(roles[role]||role);
   show("app");
+  loadTeamHeader();
   pollNotices();
   resPermission=null;try{resPermission=await rpc("rvctl_reservation_permission");}catch(e){}el("nav-reservation").classList.toggle("hide",!resPermission);
   confidentialAllowed=false;
@@ -537,7 +538,7 @@ async function prepare(){
    else nav(["manager","auditor"].includes(role)?"dashboard":"people");
  }catch(e){show("pending");}
 }
-async function logout(){resetNotice();clearCommunication();resPermission=null;resRows=[];resEditing=null;el("nav-reservation").classList.add("hide");el("resList").textContent="";el("resSummary").textContent="";el("resHistory").textContent="";el("resHistory").classList.add("hide");el("resEditor").classList.add("hide");el("resForm").reset();await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
+async function logout(){clearTeamHeader();resetNotice();clearCommunication();resPermission=null;resRows=[];resEditing=null;el("nav-reservation").classList.add("hide");el("resList").textContent="";el("resSummary").textContent="";el("resHistory").textContent="";el("resHistory").classList.add("hide");el("resEditor").classList.add("hide");el("resForm").reset();await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
 function nav(next){
   if(["requests","shifts","confidential"].includes(next)){msg("این بخش از منوی RV CONTROL حذف شده است.",true);return;}
  if(next==="kiosk"&&!["owner","executive","manager","kiosk"].includes(role)){msg("دسترسی QR مجاز نیست.",true);return;}
@@ -1998,6 +1999,37 @@ async function pollNotices(){
   }
  }catch(e){/* Offline: retry on the next poll. No message content is exposed. */}
  finally{noticeBusy=false;}
+}
+let rvTeamRequest=0;
+function clearTeamHeader(){
+ rvTeamRequest++;el("rvTeamPhoto").removeAttribute("src");el("rvTeamHeader").classList.add("hide");el("rvHeaderBrand").classList.remove("hide");el("rvHeaderSubtitle").classList.remove("hide");el("rvTeamOwner").classList.add("hide");el("rvTeamStatus").textContent="";el("rvTeamInput").value="";
+}
+function renderTeamHeader(photo){
+ if(!photo||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo))return;
+ el("rvTeamPhoto").src=photo;el("rvTeamHeader").classList.remove("hide");el("rvHeaderBrand").classList.add("hide");el("rvHeaderSubtitle").classList.add("hide");
+}
+async function loadTeamHeader(){
+ clearTeamHeader();if(!session||!role||role==="kiosk")return;
+ const req=rvTeamRequest,uid=session.user?.id;
+ el("rvTeamOwner").classList.toggle("hide",role!=="owner");
+ try{const photo=await rpc("rvctl_team_header_get_v1");if(req!==rvTeamRequest||session?.user?.id!==uid)return;renderTeamHeader(photo);}catch(e){if(req===rvTeamRequest&&role==="owner")el("rvTeamStatus").textContent="دریافت تصویر ناموفق بود.";}
+}
+function setupTeamHeader(){
+ el("rvTeamChoose").onclick=()=>{if(role==="owner")el("rvTeamInput").click();};
+ el("rvTeamInput").onchange=async()=>{
+  const file=el("rvTeamInput").files?.[0];if(role!=="owner"||!file)return;
+  const req=rvTeamRequest,uid=session?.user?.id;
+  if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>2990000){el("rvTeamStatus").textContent="عکس PNG یا JPEG یا WebP تا ۲.۹ مگابایت انتخاب کنید.";el("rvTeamInput").value="";return;}
+  el("rvTeamChoose").disabled=true;el("rvTeamStatus").textContent="در حال ثبت عکس...";
+  try{
+   const photo=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
+   if(req!==rvTeamRequest||session?.user?.id!==uid||role!=="owner")return;
+   await rpc("rvctl_team_header_set_v1",{p_photo:photo});
+   if(req!==rvTeamRequest||session?.user?.id!==uid)return;
+   renderTeamHeader(photo);el("rvTeamStatus").textContent="عکس تیم برای کاربران مجاز ثبت شد.";
+  }catch(e){if(req===rvTeamRequest)el("rvTeamStatus").textContent="ثبت عکس ناموفق: "+(e.message||e);}
+  finally{el("rvTeamChoose").disabled=false;el("rvTeamInput").value="";}
+ };
 }
 let rvInbox=[],rvGroups=[],rvGroupEdit=null,rvGroupPollBusy=false;
 function clearCommunication(){
