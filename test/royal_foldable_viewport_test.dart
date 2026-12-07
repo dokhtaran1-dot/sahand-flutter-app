@@ -22,8 +22,8 @@ void main() {
       expect(rect.height / rect.width, closeTo(1672 / 941, 0.01));
       expect(tester.takeException(), isNull);
       if (rect.height > size.height) {
-        await tester.drag(find.byType(SingleChildScrollView),
-          Offset(0, -(rect.height - size.height)));
+        final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
+        scroll.position.jumpTo(scroll.position.maxScrollExtent);
         await tester.pumpAndSettle();
         expect(tester.getRect(find.byKey(artKey)).bottom,
           lessThanOrEqualTo(size.height + 1));
