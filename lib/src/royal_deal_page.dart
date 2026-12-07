@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'royal_club_style.dart';
 
 import 'royal_deal_audio.dart';
 import 'royal_score_store.dart';
@@ -1099,11 +1100,9 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       const Rect.fromLTWH(738, 1415, 170, 170),
     ];
 
-    return FittedBox(
-      fit: BoxFit.fill,
-      child: SizedBox(
-        width: artW,
-        height: artH,
+    return RcArtworkViewport(
+        artWidth: artW,
+        artHeight: artH,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -1163,7 +1162,6 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
               ),
           ],
         ),
-      ),
     );
   }
 
@@ -1174,7 +1172,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          SafeArea(child: _lockedGameArtwork()),
+          _lockedGameArtwork(),
           if (bankerOffer != null) _bankerOverlay(),
         ],
       ),

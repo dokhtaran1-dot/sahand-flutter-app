@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'royal_club_style.dart';
 import 'package:flutter/services.dart';
 
 import 'royal_deal_audio.dart';
@@ -208,12 +209,9 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
                   child: Image.asset(_art, fit: BoxFit.cover),
                 ),
               ),
-              Center(
-                child: FittedBox(
-                  fit: BoxFit.contain,
-                  child: SizedBox(
-                    width: _artWidth,
-                    height: _artHeight,
+              RcArtworkViewport(
+                    artWidth: _artWidth,
+                    artHeight: _artHeight,
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -374,12 +372,10 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
                         ),
                       ],
                     ),
-                  ),
-                ),
               ),
 
               // Top controls stay readable across phone aspect ratios.
-              SafeArea(
+              Align(alignment: Alignment.topCenter, child: SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
                   child: Row(
@@ -400,7 +396,7 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
                     ],
                   ),
                 ),
-              ),
+              )),
 
               // Final cinematic fade into gameplay.
               IgnorePointer(
