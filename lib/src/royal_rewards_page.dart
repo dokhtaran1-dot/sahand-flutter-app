@@ -301,7 +301,17 @@ class _MonthlyOnlineStatusState extends State<_MonthlyOnlineStatus> {
         } else {
           final data = await db.rpc('rc_monthly_status');
           if (data is! Map) throw const FormatException('Invalid campaign response');
-          yield Map<String, dynamic>.from(data);
+          final status = Map<String, dynamic>.from(data);
+          try {
+            final awards = await db.rpc('rc_my_monthly_awards');
+            if (awards is Map) {
+              status['my_awarded_tickets'] = awards['total_awarded'];
+              status['my_championships'] = awards['championships'];
+            }
+          } catch (_) {
+            // Do not display a fabricated zero if the award API is offline.
+          }
+          yield status;
         }
       } catch (_) {
         yield {'status': 'offline'};
@@ -337,6 +347,17 @@ class _MonthlyOnlineStatusState extends State<_MonthlyOnlineStatus> {
             const SizedBox(height: 8),
             Text(message, textDirection: TextDirection.rtl, textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white70)),
+            if (data['my_awarded_tickets'] is num)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Text('مجموع پاداش قهرمانی من: ${data['my_awarded_tickets']} تیکت',
+                  textDirection: TextDirection.rtl, textAlign: TextAlign.center,
+                  style: const TextStyle(color: RcStyle.gold, fontWeight: FontWeight.w700)),
+              ),
+            if (data['my_championships'] is num)
+              Text('تعداد قهرمانی من: ${data['my_championships']}',
+                textDirection: TextDirection.rtl, textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white70)),
             if (active && data['ends_at'] is String)
               Text('پایان (UTC): ${data['ends_at']}', textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white60, fontSize: 11)),
