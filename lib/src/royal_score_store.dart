@@ -127,64 +127,14 @@ class RoyalScoreStore {
         });
   }
 
-  static Future<void> _syncRemoteScore(
-      RoyalScoreGame game, int points, String name) async {
-    if (!backendReady) return;
-    final user = _db.auth.currentUser;
-    if (user == null) return;
-    final existing = await _db
-        .from('royal_club_scores')
-        .select('deal,crown,difference,first_played')
-        .eq('user_id', user.id)
-        .maybeSingle();
-    final row = existing == null
-        ? <String, dynamic>{
-            'deal': 0, 'crown': 0, 'difference': 0,
-            'first_played': DateTime.now().toUtc().toIso8601String(),
-          }
-        : Map<String, dynamic>.from(existing);
-    final key = game.name;
-    row[key] = RoyalPlayerScore._nonnegative(row[key]) + points;
-    await _db.from('royal_club_scores').upsert({
-      'user_id': user.id,
-      'display_name': name,
-      'deal': RoyalPlayerScore._nonnegative(row['deal']),
-      'crown': RoyalPlayerScore._nonnegative(row['crown']),
-      'difference': RoyalPlayerScore._nonnegative(row['difference']),
-      'first_played': row['first_played'],
-      'ticket_balance': await ticketBalance(),
-      'lifetime_tickets': await lifetimeTickets(),
-      'updated_at': DateTime.now().toUtc().toIso8601String(),
-    }, onConflict: 'user_id');
-  }
-
+  // Prototype results stay on-device. Never overwrite them with a stale
+  // server value, or promote unverified client points into the real wallet.
   static Future<int> ticketBalance() async {
     final prefs = await SharedPreferences.getInstance();
-    if (backendReady && _db.auth.currentUser != null) {
-      try {
-        final row = await _db.from('royal_club_scores')
-            .select('ticket_balance')
-            .eq('user_id', _db.auth.currentUser!.id).maybeSingle();
-        final remote = RoyalPlayerScore._nonnegative(row?['ticket_balance']);
-        await prefs.setInt(_ticketKey, remote);
-        return remote;
-      } catch (_) {}
-    }
     return prefs.getInt(_ticketKey) ?? 0;
   }
-
   static Future<int> lifetimeTickets() async {
     final prefs = await SharedPreferences.getInstance();
-    if (backendReady && _db.auth.currentUser != null) {
-      try {
-        final row = await _db.from('royal_club_scores')
-            .select('lifetime_tickets')
-            .eq('user_id', _db.auth.currentUser!.id).maybeSingle();
-        final remote = RoyalPlayerScore._nonnegative(row?['lifetime_tickets']);
-        await prefs.setInt(_earnedKey, remote);
-        return remote;
-      } catch (_) {}
-    }
     return prefs.getInt(_earnedKey) ?? 0;
   }
 
@@ -193,7 +143,6 @@ class RoyalScoreStore {
       final balance = await ticketBalance();
       final lifetime = await lifetimeTickets();
       yield {'balance': balance, 'lifetime': lifetime};
-      if (!backendReady || _db.auth.currentUser == null) return;
       await Future<void>.delayed(const Duration(seconds: 2));
     }
   }
@@ -284,11 +233,6 @@ class RoyalScoreStore {
     await prefs.setString(_scoresKey,
         jsonEncode(players.values.map((p) => p.toJson()).toList()));
     await _creditTickets(prefs, tickets);
-    try {
-      await _syncRemoteScore(game, points, name);
-    } catch (_) {
-      // Keep the completed score locally if the live service is unavailable.
-    }
     revision.value += 1;
   }
 

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'royal_club_style.dart';
 
 import 'royal_games_page.dart';
-import 'royal_leaderboard_page.dart';
 import 'royal_rewards_page.dart';
 import 'royal_club_membership_page.dart';
 import 'royal_club_privileges_page.dart';
@@ -12,6 +11,8 @@ import 'royal_club_photo_album_page.dart';
 import 'royal_club_explore_page.dart';
 import 'royal_club_profile_page.dart';
 import 'royal_prize_tv.dart';
+import 'royal_loyalty_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class RoyalClubGamePage extends StatelessWidget {
   const RoyalClubGamePage({super.key});
@@ -21,15 +22,13 @@ class RoyalClubGamePage extends StatelessWidget {
   static const String _art = 'assets/image/RC_Approved.jpg';
   static const Color _gold = Color(0xFFE8C36A);
 
+  void _openStore(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RoyalLoyaltyPage()));
+  }
+
   void _openGames(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const RoyalGamesPage()),
-    );
-  }
-
-  void _openLeaderboard(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const RoyalLeaderboardPage()),
     );
   }
 
@@ -100,6 +99,11 @@ class RoyalClubGamePage extends StatelessWidget {
                   Navigator.pop(sheetContext);
                   _openMembership(context);
                 },
+              ),
+              _MenuAction(
+                icon: Icons.confirmation_number_outlined,
+                title: 'تعرفه و فروشگاه تیکت',
+                onTap: () { Navigator.pop(sheetContext); _openStore(context); },
               ),
               _MenuAction(
                 icon: Icons.sports_esports_rounded,
@@ -203,6 +207,17 @@ class RoyalClubGamePage extends StatelessWidget {
           RcArtworkViewport(
             artWidth: _artWidth,
             artHeight: _artHeight,
+            footer: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
+              child: Material(color: Colors.transparent, child: Ink(
+                decoration: RcStyle.panel(radius: 18),
+                child: InkWell(onTap: () => _openStore(context), borderRadius: BorderRadius.circular(18),
+                  child: const ListTile(leading: Icon(Icons.confirmation_number_outlined, color: RcStyle.gold),
+                    title: Text('تعرفه و فروشگاه تیکت', textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    subtitle: Text('ROYAL GAME STORE', style: TextStyle(color: RcStyle.gold)),
+                    trailing: Icon(Icons.chevron_right, color: RcStyle.gold))),
+              )),
+            ),
             child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -257,7 +272,7 @@ class RoyalClubGamePage extends StatelessWidget {
                       top: 650,
                       width: 441,
                       height: 485,
-                      child: _TapZone(onTap: () => _openLeaderboard(context)),
+                      child: _RcMonthlyBoard(onTap: () => _openRewards(context)),
                     ),
 
                     // Membership
@@ -404,4 +419,79 @@ class _MenuAction extends StatelessWidget {
       ),
     );
   }
+}
+
+class _RcMonthlyBoard extends StatefulWidget {
+  const _RcMonthlyBoard({required this.onTap});
+  final VoidCallback onTap;
+  @override
+  State<_RcMonthlyBoard> createState() => _RcMonthlyBoardState();
+}
+class _RcMonthlyBoardState extends State<_RcMonthlyBoard> {
+  late final Stream<Map<String,dynamic>> _status;
+  @override
+  void initState() {
+    super.initState();
+    _status = _poll();
+  }
+  Stream<Map<String,dynamic>> _poll() async* {
+    while (mounted) {
+      try {
+        final db = Supabase.instance.client;
+        if (db.auth.currentUser == null) {
+          yield {'status':'sign_in'};
+        } else {
+          final data = await db.rpc('rc_monthly_status');
+          if (data is! Map) throw const FormatException('Invalid status');
+          yield Map<String,dynamic>.from(data);
+        }
+      } catch (_) {
+        yield {'status':'offline'};
+      }
+      await Future<void>.delayed(const Duration(seconds:10));
+    }
+  }
+  @override
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xFF061A12),
+    borderRadius: BorderRadius.circular(24),
+    child: InkWell(onTap: widget.onTap, borderRadius: BorderRadius.circular(24),
+      child: Container(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: RcStyle.gold,width:3),
+          gradient: RcStyle.cardGradient),
+        padding: const EdgeInsets.all(14),
+        child: StreamBuilder<Map<String,dynamic>>(stream:_status,builder:(context,snapshot){
+          final data=snapshot.data??<String,dynamic>{};
+          final active=data['status']=='active';
+          final rows=active && data['top10'] is List ? data['top10'] as List : const [];
+          final status=switch(data['status']){
+            'draft'=>'مسابقه هنوز آغاز نشده',
+            'active'=>'نتایج تأییدشده',
+            'sign_in'=>'برای مشاهده وارد شوید',
+            'offline'=>'ارتباط برقرار نیست',
+            _=>'در حال دریافت اطلاعات',
+          };
+          return Column(children:[
+            const Text('MONTHLY TOP 10',style:TextStyle(color:RcStyle.gold,fontSize:23,fontWeight:FontWeight.w800)),
+            const Text('20,000 TICKETS',style:TextStyle(color:RcStyle.gold,fontSize:24)),
+            const Divider(color:RcStyle.gold),
+            if(rows.isEmpty) Expanded(child: Center(child:Text(status,textDirection:TextDirection.rtl,textAlign:TextAlign.center,
+              style:const TextStyle(color:Colors.white70,fontSize:24)))),
+            if(rows.isNotEmpty) Expanded(child: Column(children:[
+              for(final row in rows.take(10).whereType<Map>())
+                Expanded(child:Row(children:[
+                  Text('#${row['rank']}',style:const TextStyle(color:RcStyle.gold,fontSize:21)),
+                  const SizedBox(width:10),
+                  Expanded(child:Text('${row['display_name']}',maxLines:1,overflow:TextOverflow.ellipsis,
+                    style:const TextStyle(color:Colors.white,fontSize:20))),
+                  Text('${row['points']}',style:const TextStyle(color:RcStyle.gold,fontSize:20)),
+                ])),
+            ])),
+            const Text('ROYAL MONTHLY CHAMPION',style:TextStyle(color:RcStyle.gold,fontSize:15)),
+          ]);
+        }),
+      ),
+    ),
+  );
 }

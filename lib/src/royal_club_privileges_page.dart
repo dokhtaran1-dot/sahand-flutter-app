@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 import 'royal_loyalty_page.dart';
 import 'royal_club_style.dart';
@@ -97,13 +98,7 @@ class _RoyalClubPrivilegesPageState extends State<RoyalClubPrivilegesPage> {
           children: [
             Container(
               padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: gold),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF21543E), Color(0xFF041B12), Color(0xFF09281D)],
-                ),
-              ),
+              decoration: RcStyle.panel(radius: 26),
               child: Column(
                 children: [
                   const Icon(Icons.workspace_premium_rounded,
@@ -123,14 +118,14 @@ class _RoyalClubPrivilegesPageState extends State<RoyalClubPrivilegesPage> {
                     children: [
                       Expanded(
                         child: _Metric(
-                          title: 'موجودی تیکت',
+                          title: 'تیکت آزمایشی دستگاه',
                           value: loading ? '...' : '$balance',
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: _Metric(
-                          title: 'کل تیکت کسب‌شده',
+                          title: 'کل تیکت آزمایشی',
                           value: loading ? '...' : '$lifetime',
                         ),
                       ),
@@ -155,6 +150,9 @@ class _RoyalClubPrivilegesPageState extends State<RoyalClubPrivilegesPage> {
                 ],
               ),
             ),
+            const SizedBox(height: 12),
+            const _ServerWalletPanel(),
+            const SizedBox(height: 12),
             const RoyalLoyaltyLink(),
             const SizedBox(height: 22),
             const Text(
@@ -287,11 +285,7 @@ class _Privilege extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF09271C),
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFFE8C36A).withOpacity(.45)),
-      ),
+      decoration: RcStyle.panel(radius: 19),
       child: Row(
         textDirection: TextDirection.rtl,
         children: [
@@ -332,4 +326,47 @@ class _Privilege extends StatelessWidget {
 
 class _RoyalGold {
   static const value = Color(0x66E8C36A);
+}
+
+class _ServerWalletPanel extends StatefulWidget {
+  const _ServerWalletPanel();
+  @override
+  State<_ServerWalletPanel> createState() => _ServerWalletPanelState();
+}
+class _ServerWalletPanelState extends State<_ServerWalletPanel> {
+  late final Stream<String> _wallet;
+  @override
+  void initState(){
+    super.initState();
+    _wallet=_poll();
+  }
+  Stream<String> _poll() async* {
+    while(mounted){
+      try{
+        final db=Supabase.instance.client;
+        if(db.auth.currentUser==null){
+          yield 'برای مشاهده وارد حساب شوید';
+        }else{
+          final data=await db.rpc('rc_wallet');
+          yield data is Map && data['tickets'] is num ? '${data['tickets']}' : 'هنوز ایجاد نشده';
+        }
+      }catch(_){yield 'ارتباط برقرار نیست';}
+      await Future<void>.delayed(const Duration(seconds:10));
+    }
+  }
+  @override
+  Widget build(BuildContext context)=>Container(
+    decoration:RcStyle.panel(),padding:const EdgeInsets.all(18),
+    child:Column(children:[
+      const Icon(Icons.account_balance_wallet_outlined,color:RcStyle.gold,size:32),
+      const SizedBox(height:8),
+      const Text('موجودی تأییدشده کیف سرور',textDirection:TextDirection.rtl,
+        style:TextStyle(color:RcStyle.gold,fontSize:18,fontWeight:FontWeight.w700)),
+      StreamBuilder<String>(stream:_wallet,builder:(context,snap)=>Text(snap.data??'در حال دریافت…',
+        textDirection:TextDirection.rtl,textAlign:TextAlign.center,
+        style:const TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.bold))),
+      const Text('تیکت آزمایشی دستگاه با اعتبار سرور جمع نمی‌شود.',textDirection:TextDirection.rtl,
+        textAlign:TextAlign.center,style:TextStyle(color:Colors.white70,fontSize:12)),
+    ]),
+  );
 }

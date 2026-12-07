@@ -22,20 +22,11 @@ class RoyalLoyaltyPage extends StatelessWidget {
   Widget build(BuildContext context) => RcScaffold(
     appBar: AppBar(title: const Text('ROYAL ONE • CLUB')),
     body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('باشگاه مشتریان یکپارچه', textAlign: TextAlign.center, style: TextStyle(color: RcStyle.gold, fontSize: 24)),
+      const Text('ROYAL GAME STORE', textAlign: TextAlign.center, style: TextStyle(color: RcStyle.gold, fontSize: 24, fontFamily: 'serif')),
+      const Text('تعرفه و فروشگاه تیکت', textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white, fontSize: 20)),
       const SizedBox(height: 8),
       const Text('پیش‌نمایش طرح تخفیف ثابت ۱۰٪ اعضا؛ هنوز فعال نشده است.', textAlign: TextAlign.center, textDirection: TextDirection.rtl),
       const SizedBox(height: 12),
-      for (final item in const [
-        ('RM • ROYAL MALL', 'خرید از فروشگاه‌های طرف قرارداد'),
-        ('RV • ROYAL VILLAGE', 'خرید و خدمات مشمول در کافه'),
-        ('RC • ROYAL CLUB', 'پک‌های دیجیتال و خدمات مشمول'),
-        ('RE / RS / RH / SC', 'پیشنهادهای مشمول سایر بخش‌های رویال وان'),
-      ])
-        Card(color: RcStyle.green, child: ListTile(title: Text(item.$1, style: const TextStyle(color: RcStyle.gold)), subtitle: Text(item.$2, textDirection: TextDirection.rtl), trailing: const Icon(Icons.local_offer_outlined, color: RcStyle.gold))),
-      const SizedBox(height: 12),
-      FilledButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RoyalClubMembershipPage())), icon: const Icon(Icons.workspace_premium_outlined), label: const Text('عضویت در باشگاه مشتریان')),
-      const SizedBox(height: 24),
       const Text('ROYAL GAME STORE', textAlign: TextAlign.center, style: TextStyle(color: RcStyle.gold, fontSize: 20)),
       const Text('پیش‌نمایش پک‌های سرگرمی — خرید غیرفعال', textAlign: TextAlign.center, textDirection: TextDirection.rtl),
       const SizedBox(height: 8),
@@ -47,6 +38,16 @@ class RoyalLoyaltyPage extends StatelessWidget {
           Text('قیمت عادی: ${money(pack.$2)} تومان', textDirection: TextDirection.rtl),
           Text('قیمت اعضا: ${money(memberPrice(pack.$2))} تومان', textDirection: TextDirection.rtl, style: const TextStyle(color: RcStyle.gold, fontSize: 18)),
         ])),
+      for (final item in const [
+        ('RM • ROYAL MALL', 'خرید از فروشگاه‌های طرف قرارداد'),
+        ('RV • ROYAL VILLAGE', 'خرید و خدمات مشمول در کافه'),
+        ('RC • ROYAL CLUB', 'پک‌های دیجیتال و خدمات مشمول'),
+        ('RE / RS / RH / SC', 'پیشنهادهای مشمول سایر بخش‌های رویال وان'),
+      ])
+        Card(color: RcStyle.green, child: ListTile(title: Text(item.$1, style: const TextStyle(color: RcStyle.gold)), subtitle: Text(item.$2, textDirection: TextDirection.rtl), trailing: const Icon(Icons.local_offer_outlined, color: RcStyle.gold))),
+      const SizedBox(height: 12),
+      FilledButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RoyalClubMembershipPage())), icon: const Icon(Icons.workspace_premium_outlined), label: const Text('عضویت در باشگاه مشتریان')),
+      const SizedBox(height: 24),
       const Text('تعداد و قیمت پک‌ها پیشنهادی است. خرید هنوز فعال نیست. تیکت سرگرمی قابل تبدیل به جایزه واقعی نیست و برای مسابقات دارای جایزه واقعی استفاده نمی‌شود.', textDirection: TextDirection.rtl, textAlign: TextAlign.center),
     ])),
   );

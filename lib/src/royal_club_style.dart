@@ -7,16 +7,16 @@ class RcStyle {
   static const green = Color(0xFF092C20);
   static const cardGradient = LinearGradient(
     begin: Alignment.topLeft, end: Alignment.bottomRight,
-    colors: [Color(0xFF245343), Color(0xFF08291D), Color(0xFF03150E), Color(0xFF12392A)],
+    colors: [Color(0xFF27624C), Color(0xFF103A2B), Color(0xFF020E09), Color(0xFF174B36)],
     stops: [0, .30, .78, 1],
   );
   static BoxDecoration panel({double radius = 23}) => BoxDecoration(
     gradient: cardGradient,
     borderRadius: BorderRadius.circular(radius),
-    border: Border.all(color: gold, width: 1.15),
+    border: Border.all(color: const Color(0xFFD8B16A), width: 1.4),
     boxShadow: const [
-      BoxShadow(color: Color(0x44000000), blurRadius: 16, offset: Offset(0, 7)),
-      BoxShadow(color: Color(0x227BD5A6), blurRadius: 12),
+      BoxShadow(color: Color(0x99000000), blurRadius: 22, offset: Offset(0, 9)),
+      BoxShadow(color: Color(0x30E8C36A), blurRadius: 9),
     ],
   );
 }
@@ -157,8 +157,9 @@ class RcArtworkViewport extends StatelessWidget {
   final double artWidth;
   final double artHeight;
   final Widget child;
+  final Widget? footer;
   const RcArtworkViewport({
-    super.key, required this.artWidth, required this.artHeight, required this.child,
+    super.key, required this.artWidth, required this.artHeight, required this.child, this.footer,
   });
 
   @override
@@ -170,16 +171,20 @@ class RcArtworkViewport extends StatelessWidget {
         primary: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: viewport.maxHeight),
-          child: Align(
-            alignment: Alignment.center,
-            child: SizedBox(
-              width: width,
-              height: height,
-              child: FittedBox(
-                fit: BoxFit.contain,
-                child: SizedBox(width: artWidth, height: artHeight, child: child),
+          child: Column(
+            mainAxisAlignment: footer == null ? MainAxisAlignment.center : MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: width,
+                height: height,
+                child: FittedBox(
+                  fit: BoxFit.contain,
+                  child: SizedBox(width: artWidth, height: artHeight, child: child),
+                ),
               ),
-            ),
+              if (footer != null) footer!,
+            ],
           ),
         ),
       );

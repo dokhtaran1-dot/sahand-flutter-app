@@ -417,11 +417,7 @@ class _SmallPrizeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        color: const Color(0xFF103325),
-        borderRadius: BorderRadius.circular(21),
-        border: Border.all(color: RoyalRewardsPage.gold.withOpacity(.45)),
-      ),
+      decoration: RcStyle.panel(radius: 21),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
