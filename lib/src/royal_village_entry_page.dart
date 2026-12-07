@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'royal_loyalty_page.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'photo_orbit.dart';
@@ -248,6 +249,7 @@ class RoyalVillageEntryPage extends StatelessWidget {
       title: const Text('LE ROYAL VILLAGE CAFÉ', style: TextStyle(fontFamily: 'serif', fontSize: 17)),
       actions: [IconButton(tooltip: 'گالری سالن‌ها', icon: const Icon(Icons.photo_library_outlined), onPressed: () => _openGallery(context))]),
     body: ListView(children: [
+      const RoyalLoyaltyLink(),
       AspectRatio(aspectRatio: 4 / 3, child: Image.asset(
         'assets/image/RV_grand_salon_header.png',
         fit: BoxFit.contain, filterQuality: FilterQuality.high,

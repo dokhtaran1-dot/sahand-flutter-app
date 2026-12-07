@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'royal_loyalty_page.dart';
 import 'royal_club_style.dart';
 import 'royal_mall_page.dart';
 import 'royal_village_page.dart';
@@ -40,6 +41,7 @@ class _HomePageState extends State<HomePage> {
     builder: (sheet) => SafeArea(child: SingleChildScrollView(child: Column(
       mainAxisSize: MainAxisSize.min, children: [
         const Padding(padding: EdgeInsets.all(16), child: Text('ROYAL ONE', style: TextStyle(color: Color(0xFFE7C77D), letterSpacing: 3))),
+        const RoyalLoyaltyLink(),
         for (var i = 0; i < pages.length; i++) ListTile(
           title: Text(names[language]![i]), trailing: const Icon(Icons.chevron_right, color: Color(0xFFE7C77D)),
           onTap: () { Navigator.pop(sheet); open(i); },

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'royal_loyalty_page.dart';
 import 'royal_club_style.dart';
 
 import 'royal_games_page.dart';
@@ -154,6 +155,7 @@ class _RoyalClubPrivilegesPageState extends State<RoyalClubPrivilegesPage> {
                 ],
               ),
             ),
+            const RoyalLoyaltyLink(),
             const SizedBox(height: 22),
             const Text(
               'مزایای رویال کلاب',
