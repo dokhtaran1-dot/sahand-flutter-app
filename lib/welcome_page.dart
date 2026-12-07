@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'src/royal_club_style.dart';
 
 class WelcomePage extends StatefulWidget {
   final VoidCallback onEnter;
@@ -66,26 +66,13 @@ class _WelcomePageState extends State<WelcomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: ClipRect(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final scale = math.max(
-              constraints.maxWidth / _designWidth,
-              constraints.maxHeight / _designHeight,
-            );
-            final canvasWidth = _designWidth * scale;
-            final canvasHeight = _designHeight * scale;
-
-            return OverflowBox(
-              alignment: Alignment.center,
-              minWidth: canvasWidth,
-              maxWidth: canvasWidth,
-              minHeight: canvasHeight,
-              maxHeight: canvasHeight,
-              child: SizedBox(
-                width: canvasWidth,
-                height: canvasHeight,
-                child: Stack(
+      body: RcArtworkViewport(
+        artWidth: _designWidth, artHeight: _designHeight,
+        child: Builder(builder: (context) {
+            const scale = 1.0;
+            final canvasWidth = _designWidth;
+            final canvasHeight = _designHeight;
+            return Stack(
                   fit: StackFit.expand,
                   children: [
                     Image.asset(
@@ -185,11 +172,8 @@ class _WelcomePageState extends State<WelcomePage> {
                       ),
                     ),
                   ],
-                ),
-              ),
             );
-          },
-        ),
+          }),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'royal_club_style.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 const _jade = Color(0xFF071711);
@@ -40,8 +41,8 @@ class _HeritageCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.ltr,
-    child: SizedBox.expand(child: FittedBox(fit: BoxFit.fill, child: SizedBox(
-      key: const Key('heritage:full-viewport'), width: 941, height: 1672,
+    child: RcArtworkViewport(
+      key: const Key('heritage:full-viewport'), artWidth: 941, artHeight: 1672,
       child: Stack(children: [
         const Positioned.fill(child: Image(
           image: AssetImage('assets/image/heritage_gala_approved.png'),
@@ -81,7 +82,7 @@ class _HeritageCover extends StatelessWidget {
             ]),
           )),
       ]),
-    ))),
+    ),
   );
 }
 

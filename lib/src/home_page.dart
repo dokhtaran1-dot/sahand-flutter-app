@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'royal_club_style.dart';
 import 'royal_mall_page.dart';
 import 'royal_village_page.dart';
 import 'royal_club_game_page.dart';
@@ -64,8 +65,8 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFF030B08),
-    body: SizedBox.expand(child: FittedBox(fit: BoxFit.fill, child: SizedBox(
-      key: const Key('home:full-viewport'), width: width, height: height,
+    body: RcArtworkViewport(
+      key: const Key('home:full-viewport'), artWidth: width, artHeight: height,
       child: ClipRect(child: Stack(children: [
         const Positioned.fill(child: Image(image: AssetImage(art),
           fit: BoxFit.fill, filterQuality: FilterQuality.high, excludeFromSemantics: true)),
@@ -92,7 +93,7 @@ class _HomePageState extends State<HomePage> {
         zone(782, 1415, 185, 124, 'Profile', () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const RoyalClubProfilePage()))),
       ])),
-    ))),
+    ),
   );
 }
 

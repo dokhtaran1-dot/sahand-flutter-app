@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'royal_club_style.dart';
 
 import 'royal_games_page.dart';
 import 'royal_leaderboard_page.dart';
@@ -77,7 +78,7 @@ class RoyalClubGamePage extends StatelessWidget {
         side: BorderSide(color: _gold),
       ),
       builder: (sheetContext) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -134,7 +135,7 @@ class RoyalClubGamePage extends StatelessWidget {
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }
@@ -199,13 +200,10 @@ class RoyalClubGamePage extends StatelessWidget {
               child: Image.asset(_art, fit: BoxFit.cover),
             ),
           ),
-          SafeArea(child: Center(
-            child: FittedBox(
-              fit: BoxFit.fill,
-              child: SizedBox(
-                width: _artWidth,
-                height: _artHeight,
-                child: Stack(
+          RcArtworkViewport(
+            artWidth: _artWidth,
+            artHeight: _artHeight,
+            child: Stack(
                   fit: StackFit.expand,
                   children: [
                     Image.asset(
@@ -327,10 +325,8 @@ class RoyalClubGamePage extends StatelessWidget {
                       child: _TapZone(onTap: () => _openProfile(context)),
                     ),
                   ],
-                ),
-              ),
             ),
-          )),
+          ),
         ],
       ),
     );
