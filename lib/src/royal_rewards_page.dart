@@ -13,17 +13,15 @@ class RoyalRewardsPage extends StatelessWidget {
   static const Color dark = Color(0xFF020D08);
   static const Color burgundy = Color(0xFF20523D);
 
-  static const List<_Reward> grand = [
-    _Reward('iPhone 18 Pro Max', '۹۰٬۰۰۰', Icons.phone_iphone_rounded,
-        'APPLE', 'جایزه بزرگ'),
-    _Reward('Galaxy Z Fold8 Ultra', '۸۰٬۰۰۰', Icons.tablet_android_rounded,
-        'SAMSUNG', 'جایزه بزرگ'),
-    _Reward('Galaxy S26 Ultra', '۶۵٬۰۰۰', Icons.smartphone_rounded,
-        'SAMSUNG', 'جایزه ویژه'),
-    _Reward('Galaxy Z Flip7', '۴۵٬۰۰۰', Icons.flip_to_front_rounded,
-        'SAMSUNG', 'جایزه ویژه'),
-    _Reward('PlayStation 5', '۳۰٬۰۰۰', Icons.sports_esports_rounded,
-        'SONY', 'جایزه ویژه'),
+  // Proposed campaign sequence. Actual dates, stock, and winners must come
+  // from a verified server campaign. No device clock activates an award.
+  static const monthlyGifts = <String>[
+    'iPhone Pro Max',
+    'Galaxy Z Fold',
+    'PlayStation 5',
+    'Galaxy Z Flip',
+    'کارت خرید رویال مال',
+    'Galaxy S Ultra',
   ];
 
   static const List<_Reward> more = [
@@ -84,41 +82,25 @@ class RoyalRewardsPage extends StatelessWidget {
                         style: TextStyle(color: gold, letterSpacing: 4,
                             fontSize: 16)),
                     SizedBox(height: 6),
-                    Text('فروشگاه جوایز رویال',
+                    Text('جوایز رویال',
                         textDirection: TextDirection.rtl,
                         style: TextStyle(color: Colors.white,
                             fontSize: 25, fontWeight: FontWeight.w800)),
                     SizedBox(height: 12),
-                    Text('جمع کن، پیشرفت کن، جایزه انتخاب کن',
+                    Text('۱۲ ماه، ۱۲ جایزه بزرگ',
                         textAlign: TextAlign.center,
                         textDirection: TextDirection.rtl,
                         style: TextStyle(color: Colors.white70, fontSize: 15)),
                     SizedBox(height: 10),
-                    Text('تیکت‌ها بدون سقف روزانه جمع می‌شوند.',
+                    Text('هر ماه فقط یک جایزه بزرگ، پس از فعال‌سازی کمپین.',
                         textDirection: TextDirection.rtl,
                         style: TextStyle(color: gold, fontSize: 13)),
                   ],
                 ),
               ),
               const SizedBox(height: 28),
-              const _SectionTitle(
-                english: 'GRAND PRIZES',
-                persian: 'جوایز بزرگ',
-                icon: Icons.diamond_outlined,
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'هدف‌های پیشنهادی تیکت؛ فعال‌سازی هر جایزه پس از تأیید مدیریت و موجودی.',
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.right,
-                style: TextStyle(color: Colors.white60, fontSize: 12),
-              ),
-              const SizedBox(height: 12),
-              for (final reward in grand) ...[
-                _GrandPrizeCard(reward: reward),
-                const SizedBox(height: 12),
-              ],
-              const SizedBox(height: 16),
+              const _MonthlyGiftPanel(),
+              const SizedBox(height: 24),
               const _SectionTitle(
                 english: 'MORE REWARDS',
                 persian: 'جوایز و تجربه‌های رویال',
@@ -129,11 +111,11 @@ class RoyalRewardsPage extends StatelessWidget {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: more.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 260,
                   mainAxisSpacing: 11,
                   crossAxisSpacing: 11,
-                  childAspectRatio: .95,
+                  mainAxisExtent: 160,
                 ),
                 itemBuilder: (context, index) =>
                     _SmallPrizeCard(reward: more[index]),
@@ -227,65 +209,75 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-class _GrandPrizeCard extends StatelessWidget {
-  final _Reward reward;
-  const _GrandPrizeCard({required this.reward});
+class _MonthlyGiftPanel extends StatelessWidget {
+  const _MonthlyGiftPanel();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF174431), Color(0xFF061D14), Color(0xFF143D2D)],
+  Widget build(BuildContext context) => Container(
+    key: const Key('rc:monthly-gift'),
+    padding: const EdgeInsets.all(18),
+    decoration: RcStyle.panel(radius: 26),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Icon(Icons.card_giftcard_rounded, color: RcStyle.gold, size: 52),
+        const SizedBox(height: 10),
+        const Text('ROYAL MONTHLY GIFT', textAlign: TextAlign.center,
+          style: TextStyle(color: RcStyle.gold, fontSize: 22, fontFamily: 'serif', letterSpacing: 1.4)),
+        const SizedBox(height: 8),
+        const Text('هر ماه یک برنده • یک جایزه بزرگ',
+          textAlign: TextAlign.center, textDirection: TextDirection.rtl,
+          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 10),
+        const Text('پیش‌نمایش برنامه؛ مسابقه هنوز آغاز نشده است.',
+          textAlign: TextAlign.center, textDirection: TextDirection.rtl,
+          style: TextStyle(color: RcStyle.gold, fontSize: 13)),
+        const SizedBox(height: 16),
+        const Text('جایزه پیشنهادی ماه اول', textDirection: TextDirection.rtl, textAlign: TextAlign.center),
+        const SizedBox(height: 6),
+        const Text('iPhone Pro Max', textAlign: TextAlign.center,
+          style: TextStyle(color: RcStyle.gold, fontSize: 26, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 16),
+        const Divider(color: RcStyle.gold),
+        const Text('شرایط پیشنهادی مسابقه ماهانه', textDirection: TextDirection.rtl,
+          textAlign: TextAlign.right, style: TextStyle(color: RcStyle.gold, fontSize: 16)),
+        const SizedBox(height: 8),
+        const Text(
+          'شرکت رایگان برای اعضا؛ برنده بر اساس عملکرد در مسابقه مهارتی مستقل و پس از بررسی نتایج تعیین می‌شود. خرید پک، تیکت پولی و امتیاز بازی‌های شانسی هیچ تأثیری بر نتیجه مسابقه ندارد. زمان آغاز و پایان، معیار رتبه‌بندی، حل تساوی و شرایط دریافت جایزه قبل از آغاز اعلام خواهد شد.',
+          textDirection: TextDirection.rtl, textAlign: TextAlign.right,
+          style: TextStyle(color: Colors.white70, height: 1.8)),
+        const SizedBox(height: 12),
+        const Text('جدول عمومی مسابقه و اعلام برنده پس از اتصال سامانه امن فعال می‌شود.',
+          textDirection: TextDirection.rtl, textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.white60, fontSize: 12)),
+        const SizedBox(height: 14),
+        ExpansionTile(
+          title: const Text('تقویم ۱۲ ماهه', textDirection: TextDirection.rtl,
+            style: TextStyle(color: RcStyle.gold)),
+          children: [
+            for (int i = 0; i < 12; i++)
+              _MonthlyGiftRow(month: i + 1,
+                gift: i < RoyalRewardsPage.monthlyGifts.length
+                  ? RoyalRewardsPage.monthlyGifts[i] : 'در انتظار تعیین مدیریت'),
+          ],
         ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: RoyalRewardsPage.gold.withOpacity(.65)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 74,
-            height: 82,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              color: const Color(0xFF03170E),
-              border: Border.all(
-                  color: RoyalRewardsPage.gold.withOpacity(.40)),
-            ),
-            child: Icon(reward.icon, color: RoyalRewardsPage.gold, size: 43),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(reward.brand,
-                    style: const TextStyle(
-                        color: RoyalRewardsPage.gold,
-                        letterSpacing: 2, fontSize: 10)),
-                const SizedBox(height: 4),
-                Text(reward.name,
-                    style: const TextStyle(color: Colors.white, fontSize: 17,
-                        fontWeight: FontWeight.w800)),
-                const SizedBox(height: 10),
-                Text(reward.badge,
-                    textDirection: TextDirection.rtl,
-                    style: const TextStyle(
-                        color: Colors.white54, fontSize: 11)),
-                const SizedBox(height: 4),
-                Text(reward.tickets + '  RC TICKETS',
-                    style: const TextStyle(
-                        color: RoyalRewardsPage.gold,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+      ],
+    ),
+  );
+}
+
+class _MonthlyGiftRow extends StatelessWidget {
+  const _MonthlyGiftRow({required this.month, required this.gift});
+  final int month;
+  final String gift;
+  @override
+  Widget build(BuildContext context) => ListTile(
+    dense: true,
+    leading: CircleAvatar(backgroundColor: RcStyle.green,
+      child: Text('$month', style: const TextStyle(color: RcStyle.gold))),
+    title: Text(gift, textAlign: TextAlign.start,
+      style: const TextStyle(color: Colors.white)),
+  );
 }
 
 class _SmallPrizeCard extends StatelessWidget {
