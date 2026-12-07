@@ -149,3 +149,40 @@ class RcMenuPage extends StatelessWidget {
     ))),
   );
 }
+
+
+/// Keep approved artwork and its interactive overlays on a single scale.
+/// Wide/foldable displays scroll vertically rather than cropping or stretching.
+class RcArtworkViewport extends StatelessWidget {
+  final double artWidth;
+  final double artHeight;
+  final Widget child;
+  const RcArtworkViewport({
+    super.key, required this.artWidth, required this.artHeight, required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: LayoutBuilder(builder: (context, viewport) {
+      final width = viewport.maxWidth;
+      final height = width * artHeight / artWidth;
+      return SingleChildScrollView(
+        primary: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: viewport.maxHeight),
+          child: Align(
+            alignment: Alignment.center,
+            child: SizedBox(
+              width: width,
+              height: height,
+              child: FittedBox(
+                fit: BoxFit.contain,
+                child: SizedBox(width: artWidth, height: artHeight, child: child),
+              ),
+            ),
+          ),
+        ),
+      );
+    }),
+  );
+}
