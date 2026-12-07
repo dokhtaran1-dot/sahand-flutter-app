@@ -6,10 +6,10 @@ import 'royal_club_membership_page.dart';
 class RoyalLoyaltyPage extends StatelessWidget {
   const RoyalLoyaltyPage({super.key});
   static const int discountPercent = 10;
-  static const packs = <(String, int, String)>[
-    ('SILVER', 59000, 'مراحل اضافه بازی'),
-    ('GOLD', 119000, 'مراحل و امکانات ویژه'),
-    ('BLACK VIP', 229000, 'اشتراک ماهانه و امکانات اختصاصی'),
+  static const packs = <(String, int, int)>[
+    ('SILVER', 59000, 5),
+    ('GOLD', 119000, 10),
+    ('BLACK VIP', 229000, 20),
   ];
   static int memberPrice(int amount) => amount * (100 - discountPercent) ~/ 100;
   static String money(int amount) {
@@ -37,16 +37,17 @@ class RoyalLoyaltyPage extends StatelessWidget {
       FilledButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RoyalClubMembershipPage())), icon: const Icon(Icons.workspace_premium_outlined), label: const Text('عضویت در باشگاه مشتریان')),
       const SizedBox(height: 24),
       const Text('ROYAL GAME STORE', textAlign: TextAlign.center, style: TextStyle(color: RcStyle.gold, fontSize: 20)),
+      const Text('پیش‌نمایش پک‌های سرگرمی — خرید غیرفعال', textAlign: TextAlign.center, textDirection: TextDirection.rtl),
       const SizedBox(height: 8),
       for (final pack in packs)
         Container(margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(16), decoration: RcStyle.panel(), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(pack.$1, style: const TextStyle(color: RcStyle.gold, fontSize: 20)),
-          Text(pack.$3, textDirection: TextDirection.rtl),
+          Text('${money(pack.$3)} تیکت سرگرمی', textDirection: TextDirection.rtl),
           const SizedBox(height: 8),
           Text('قیمت عادی: ${money(pack.$2)} تومان', textDirection: TextDirection.rtl),
           Text('قیمت اعضا: ${money(memberPrice(pack.$2))} تومان', textDirection: TextDirection.rtl, style: const TextStyle(color: RcStyle.gold, fontSize: 18)),
         ])),
-      const Text('قیمت‌ها پیشنهادی هستند. پرداخت و تخفیف تا اتصال سامانه فروش فعال نیست. خرید پک به شانس برنده شدن جایزه واقعی ارتباط ندارد.', textDirection: TextDirection.rtl, textAlign: TextAlign.center),
+      const Text('تعداد و قیمت پک‌ها پیشنهادی است. خرید هنوز فعال نیست. تیکت سرگرمی قابل تبدیل به جایزه واقعی نیست و برای مسابقات دارای جایزه واقعی استفاده نمی‌شود.', textDirection: TextDirection.rtl, textAlign: TextAlign.center),
     ])),
   );
 }
