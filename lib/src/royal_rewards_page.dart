@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'royal_club_style.dart';
 
 /// Royal Club reward catalogue.
@@ -225,13 +226,14 @@ class _MonthlyGiftPanel extends StatelessWidget {
         const Text('ROYAL MONTHLY GIFT', textAlign: TextAlign.center,
           style: TextStyle(color: RcStyle.gold, fontSize: 22, fontFamily: 'serif', letterSpacing: 1.4)),
         const SizedBox(height: 8),
-        const Text('هر ماه یک برنده • یک جایزه بزرگ',
+        const Text('فقط نفر اول جدول آنلاین ماهانه • یک جایزه بزرگ',
           textAlign: TextAlign.center, textDirection: TextDirection.rtl,
           style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
-        const Text('پیش‌نمایش برنامه؛ مسابقه هنوز آغاز نشده است.',
-          textAlign: TextAlign.center, textDirection: TextDirection.rtl,
-          style: TextStyle(color: RcStyle.gold, fontSize: 13)),
+        const Text('20,000 ROYAL TICKETS', textAlign: TextAlign.center,
+          style: TextStyle(color: RcStyle.gold, fontSize: 25, fontWeight: FontWeight.w900)),
+        const Text('پاداش اضافه قهرمان ماه', textAlign: TextAlign.center,
+          textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white70)),
         const SizedBox(height: 16),
         const Text('جایزه پیشنهادی ماه اول', textDirection: TextDirection.rtl, textAlign: TextAlign.center),
         const SizedBox(height: 6),
@@ -247,9 +249,11 @@ class _MonthlyGiftPanel extends StatelessWidget {
           textDirection: TextDirection.rtl, textAlign: TextAlign.right,
           style: TextStyle(color: Colors.white70, height: 1.8)),
         const SizedBox(height: 12),
-        const Text('جدول عمومی مسابقه و اعلام برنده پس از اتصال سامانه امن فعال می‌شود.',
-          textDirection: TextDirection.rtl, textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white60, fontSize: 12)),
+        const Text('فقط رتبه اول جایزه ماهانه و ۲۰٬۰۰۰ تیکت دریافت می‌کند. در تساوی، کسی که مجموع نهایی را زودتر ثبت کرده اول است؛ رتبه ماه جدید مستقل است و موجودی تیکت حفظ می‌شود.',
+          textDirection: TextDirection.rtl, textAlign: TextAlign.right,
+          style: TextStyle(color: Colors.white70, height: 1.7)),
+        const SizedBox(height: 18),
+        const _MonthlyOnlineStatus(),
         const SizedBox(height: 14),
         ExpansionTile(
           title: const Text('تقویم ۱۲ ماهه', textDirection: TextDirection.rtl,
@@ -263,6 +267,103 @@ class _MonthlyGiftPanel extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+/// Reads only the server-verified monthly contest, never local game totals.
+class _MonthlyOnlineStatus extends StatefulWidget {
+  const _MonthlyOnlineStatus();
+  @override
+  State<_MonthlyOnlineStatus> createState() => _MonthlyOnlineStatusState();
+}
+
+class _MonthlyOnlineStatusState extends State<_MonthlyOnlineStatus> {
+  late final Stream<Map<String, dynamic>> _updates;
+
+  @override
+  void initState() {
+    super.initState();
+    _updates = _poll();
+  }
+
+  Stream<Map<String, dynamic>> _poll() async* {
+    while (mounted) {
+      try {
+        final db = Supabase.instance.client;
+        if (db.auth.currentUser == null) {
+          yield {'status': 'sign_in'};
+        } else {
+          final data = await db.rpc('rc_monthly_status');
+          if (data is! Map) throw const FormatException('Invalid campaign response');
+          yield Map<String, dynamic>.from(data);
+        }
+      } catch (_) {
+        yield {'status': 'offline'};
+      }
+      await Future<void>.delayed(const Duration(seconds: 10));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<Map<String, dynamic>>(
+    stream: _updates,
+    builder: (context, snap) {
+      final data = snap.data ?? <String, dynamic>{};
+      final status = data['status'];
+      final active = status == 'active';
+      final rows = data['top10'] is List ? data['top10'] as List : const [];
+      final champions = data['champions'] is List ? data['champions'] as List : const [];
+      final message = switch (status) {
+        'active' => 'جدول آنلاین • نتایج تأییدشده',
+        'draft' => 'برنامه آماده‌سازی شده؛ مسابقه هنوز آغاز نشده است.',
+        'sign_in' => 'برای مشاهده جدول آنلاین وارد حساب عضو شوید.',
+        'offline' => 'ارتباط با جدول آنلاین برقرار نیست.',
+        _ => 'در حال دریافت وضعیت مسابقه…',
+      };
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: RcStyle.panel(radius: 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('MONTHLY TOP 10', textAlign: TextAlign.center,
+              style: TextStyle(color: RcStyle.gold, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+            const SizedBox(height: 8),
+            Text(message, textDirection: TextDirection.rtl, textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white70)),
+            if (active && data['gift'] is String)
+              Padding(padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Text(data['gift'] as String, textAlign: TextAlign.center,
+                  style: const TextStyle(color: RcStyle.gold, fontSize: 18))),
+            if (active && data['ends_at'] is String)
+              Text('پایان (UTC): ${data['ends_at']}', textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white60, fontSize: 11)),
+            if (active && rows.isEmpty)
+              const Padding(padding: EdgeInsets.all(10),
+                child: Text('هنوز نتیجه تأییدشده‌ای ثبت نشده است.',
+                  textDirection: TextDirection.rtl, textAlign: TextAlign.center)),
+            for (final row in rows.whereType<Map>())
+              ListTile(dense: true,
+                leading: Text('#${row['rank']}', style: const TextStyle(color: RcStyle.gold)),
+                title: Text('${row['display_name']}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                trailing: Text('${row['points']}', style: const TextStyle(color: RcStyle.gold))),
+            const Divider(color: RcStyle.gold),
+            const Text('HALL OF FAME', textAlign: TextAlign.center,
+              style: TextStyle(color: RcStyle.gold, fontWeight: FontWeight.bold)),
+            if (champions.isEmpty)
+              const Padding(padding: EdgeInsets.all(8),
+                child: Text('هنوز قهرمانی ثبت نشده است.', textAlign: TextAlign.center,
+                  textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white60))),
+            for (final row in champions.whereType<Map>())
+              ListTile(dense: true,
+                leading: const Icon(Icons.emoji_events, color: RcStyle.gold),
+                title: Text('${row['display_name']}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text('${row['gift']} • 20,000 TICKETS',
+                  style: const TextStyle(color: Colors.white70))),
+          ],
+        ),
+      );
+    },
   );
 }
 
