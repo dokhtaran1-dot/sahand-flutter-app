@@ -12,8 +12,8 @@ Future<void> main() async {
   }
   runApp(MaterialApp(
     title: 'Royal One RC TEST',
-    debugShowCheckedModeBanner: true,
-    theme: ThemeData.dark(useMaterial3: true),
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData.dark(useMaterial3: true).copyWith(colorScheme: const ColorScheme.dark(primary: Color(0xFFE8C36A), surface: Color(0xFF061B15), onPrimary: Color(0xFF061B15))),
     home: url.isEmpty || key.isEmpty ? const _SetupRequired() : const _AuthGate(),
   ));
 }
@@ -75,7 +75,7 @@ class _AuthGateState extends State<_AuthGate> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFF061B15),
-    appBar: AppBar(title: const Text('ROYAL ONE · RC TEST')),
+    appBar: Supabase.instance.client.auth.currentUser == null ? AppBar(title: const Text('ROYAL ONE · RC TEST')) : null,
     body: StreamBuilder<AuthState>(
       stream: Supabase.instance.client.auth.onAuthStateChange,
       builder: (context, snapshot) {

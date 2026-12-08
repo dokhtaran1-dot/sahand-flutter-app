@@ -29,6 +29,7 @@ class _RcDealStagingPageState extends State<RcDealStagingPage> {
   final Set<int> skillGuesses = {};
   int? skillTarget;
   bool skillFinished = false;
+  int section = 0;
 
   Future<void> _call(Future<void> Function() action) async {
     if (busy) return;
@@ -36,7 +37,9 @@ class _RcDealStagingPageState extends State<RcDealStagingPage> {
     try {
       await action();
     } catch (error) {
-      if (mounted) setState(() => status = 'خطا: $error');
+      if (mounted) setState(() => status = error is PostgrestException && error.code == '23505'
+        ? 'دور قبلی هنوز فعال است؛ دوباره ادامه بازی را بزنید.'
+        : 'عملیات انجام نشد؛ اتصال یا موجودی را بررسی کنید.');
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -45,8 +48,32 @@ class _RcDealStagingPageState extends State<RcDealStagingPage> {
   @override
   void initState() { super.initState(); Future.microtask(_refresh); }
 
+  Future<bool> _restoreDeal() async {
+    final data = await client.rpc('rc_resume_deal');
+    if (data is! Map || !mounted) return false;
+    final values = data['opened'];
+    setState(() {
+      roundId = data['id'] as String;
+      selected = (data['selected_case'] as num?)?.toInt();
+      opened.clear();
+      if (values is Map) {
+        for (final entry in values.entries) {
+          opened[int.parse(entry.key.toString())] = (entry.value as num).toInt();
+        }
+      }
+      finalAward = null;
+      bankerOffer = (data['banker_offer'] as num?)?.toInt();
+      rejectedStages.clear();
+      final stages = data['rejected_stages'];
+      if (stages is List) rejectedStages.addAll(stages.whereType<num>().map((n) => n.toInt()));
+      status = 'دور قبلی بازی بازیابی شد؛ بدون کسر تیکت مجدد.';
+    });
+    return true;
+  }
+
   Future<void> _refresh() => _call(() async {
     final wallet = await client.rpc('rc_wallet');
+    await _restoreDeal();
     final top = await client.rpc('rc_weekly_top10');
     if (mounted) setState(() {
       if (wallet is Map) {
@@ -90,6 +117,7 @@ class _RcDealStagingPageState extends State<RcDealStagingPage> {
   });
 
   Future<void> _start() => _call(() async {
+    if (await _restoreDeal()) return;
     final id = await client.rpc('rc_start_deal') as String;
     if (mounted) setState(() {
       roundId = id;
@@ -167,106 +195,144 @@ class _RcDealStagingPageState extends State<RcDealStagingPage> {
     });
   });
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFF061B15),
-    appBar: AppBar(title: const Text('ROYAL DEAL · TEST'),
-      backgroundColor: const Color(0xFF061B15), foregroundColor: gold),
-    body: SafeArea(child: Center(child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 720),
-      child: ListView(padding: const EdgeInsets.all(18), children: [
-        const Text('ROYAL POINTS', textAlign: TextAlign.center,
-          style: TextStyle(color: gold, fontSize: 26, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 10),
-        Text('تیکت: ${tickets ?? "—"}     RP: ${points ?? "—"}',
-          textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18)),
-        const SizedBox(height: 10),
-        const Text('نسخه آزمایشی؛ جوایز واقعی غیرفعال هستند',
-          textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
-        const SizedBox(height: 12),
-        Text(status, textAlign: TextAlign.center, style: const TextStyle(color: gold)),
-        const SizedBox(height: 16),
-        Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 10,
-          children: [
-            OutlinedButton(onPressed: busy ? null : _claim,
-              child: const Text('دریافت تیکت روزانه')),
-            FilledButton(onPressed: busy ? null : _start,
-              child: const Text('شروع بازی · ۳ تیکت')),
-          ]),
-        const SizedBox(height: 20),
-        GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-          itemCount: 26,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4, childAspectRatio: 1.12, crossAxisSpacing: 8, mainAxisSpacing: 8),
-          itemBuilder: (context, index) {
-            final n = index + 1;
-            final isSelected = selected == n;
-            final value = opened[n];
-            return InkWell(
-              onTap: busy || roundId == null || finalAward != null || bankerOffer != null || (selected != null && offerStages.contains(opened.length) && !rejectedStages.contains(opened.length)) || isSelected || value != null
-                ? null : () => _tap(n),
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: isSelected
-                    ? [const Color(0xFF986C26), gold]
-                    : [const Color(0xFF143C30), const Color(0xFF071B15)]),
-                  border: Border.all(color: gold.withOpacity(.7)),
-                  borderRadius: BorderRadius.circular(14)),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Icon(value == null ? Icons.work_outline : Icons.lock_open, color: gold),
-                  Text(value == null ? '$n' : '$value RP',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                  if (isSelected) const Text('MY CASE', style: TextStyle(color: Colors.white, fontSize: 10)),
-                ]),
-              ),
-            );
-          }),
-        const SizedBox(height: 16),
-        if (selected != null && bankerOffer == null && offerStages.contains(opened.length)
-            && !rejectedStages.contains(opened.length) && finalAward == null)
-          FilledButton(onPressed: busy ? null : _offer,
-            child: const Text('تماس بانکدار · دریافت پیشنهاد')),
-        if (bankerOffer != null) ...[
-          Text('BANKER OFFER: $bankerOffer RP', textAlign: TextAlign.center,
-            style: const TextStyle(color: gold, fontSize: 24)),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            FilledButton(onPressed: busy ? null : () => _decision(true),
-              child: const Text('DEAL')),
-            OutlinedButton(onPressed: busy ? null : () => _decision(false),
-              child: const Text('NO DEAL')),
-          ]),
-        ],
-        FilledButton(
-          onPressed: busy || bankerOffer != null || opened.length != 25 || finalAward != null ? null : _settle,
-          child: const Text('بازکردن چمدان نهایی و ثبت RP')),
-        const SizedBox(height: 14),
-        const SizedBox(height: 18),
-        const Text('ROYAL SKILL GAMES',textAlign: TextAlign.center,style: TextStyle(color:gold,fontSize:21)),
-        Wrap(alignment:WrapAlignment.center,spacing:8,children:[
-          OutlinedButton(onPressed:busy || (skillRound!=null && !skillFinished) ? null : ()=>_startSkill('crown'),child:const Text('CROWN · 2 TICKETS')),
-          OutlinedButton(onPressed:busy || (skillRound!=null && !skillFinished) ? null : ()=>_startSkill('difference'),child:const Text('FIND DIFFERENCE · 1 TICKET')),
-        ]),
-        if (skillRound!=null) ...[
-          const SizedBox(height:12),
-          Text(skillGame=='crown'?'تاج پنهان':'نماد متفاوت',textAlign:TextAlign.center,style:const TextStyle(color:gold)),
-          GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:9,
-            gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:3,mainAxisSpacing:8,crossAxisSpacing:8),
-            itemBuilder:(context,i) {
-              final cell=i+1;
-              return OutlinedButton(onPressed:busy || skillFinished || skillGuesses.contains(cell)?null:()=>_guessSkill(cell),
-                child:Icon(skillFinished && skillTarget==cell?Icons.workspace_premium:
-                  skillGuesses.contains(cell)?Icons.close:Icons.inventory_2_outlined,color:gold));
-            }),
-        ],
-        const SizedBox(height:20),
-        const Text('WEEKLY TOP 10',textAlign:TextAlign.center,style:TextStyle(color:gold,fontSize:21)),
-        OutlinedButton(onPressed:busy?null:_refresh,child:const Text('به‌روزرسانی امتیاز و رتبه‌بندی')),
-        for (var i=0;i<leaderboard.length;i++)
-          ListTile(title:Text('${i+1}. ${leaderboard[i]['display_name']}'),
-            trailing:Text('${leaderboard[i]['weekly_points']} RP')),
-        const Text('نسخه آزمایشی · بدون جوایز واقعی',textAlign:TextAlign.center,style:TextStyle(color:Colors.white60)),
+  Widget _button(String label, VoidCallback? action, {bool filled = false}) {
+    final child = FittedBox(fit: BoxFit.scaleDown, child: Text(label,
+      textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)));
+    return SizedBox(height: 40, child: filled
+      ? FilledButton(onPressed: action, child: child)
+      : OutlinedButton(onPressed: action, child: child));
+  }
+
+  Widget _case(int n) {
+    final isSelected = selected == n;
+    final value = opened[n];
+    final enabled = !busy && roundId != null && finalAward == null &&
+      bankerOffer == null && !isSelected && value == null &&
+      !(selected != null && offerStages.contains(opened.length) &&
+        !rejectedStages.contains(opened.length));
+    return Material(color: Colors.transparent, child: Ink(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: gold.withOpacity(.8)),
+        gradient: LinearGradient(colors: isSelected
+          ? const [Color(0xFF80511A),Color(0xFFBE923B)]
+          : const [Color(0xFF1E4F3A),Color(0xFF061710)])),
+      child: InkWell(onTap: enabled ? () => _tap(n) : null,
+        borderRadius: BorderRadius.circular(9),
+        child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Column(
+          mainAxisSize: MainAxisSize.min, children: [
+            Icon(value == null ? Icons.work_outline : Icons.lock_open,color:gold,size:20),
+            Text(value == null ? '$n' : '$value RP',
+              style: const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:13)),
+            if (isSelected) const Text('MY CASE',style:TextStyle(color:Colors.white,fontSize:9)),
+          ],
+        ))),
+      ),
+    ));
+  }
+
+  Widget _dealPanel() {
+    final needsOffer = selected != null && bankerOffer == null &&
+      offerStages.contains(opened.length) && !rejectedStages.contains(opened.length) &&
+      finalAward == null;
+    return Column(children: [
+      Row(children: [
+        Expanded(child:_button('دریافت تیکت روزانه',busy?null:_claim)),
+        const SizedBox(width:8),
+        Expanded(child:_button(roundId != null && finalAward == null
+          ? 'ادامه بازی' : 'شروع بازی · ۳ تیکت',busy?null:_start,filled:true)),
       ]),
-    ))),
+      const SizedBox(height:8),
+      Expanded(child: Column(children: [
+        for (int row=0; row<5;row++)
+          Expanded(child: Padding(padding: const EdgeInsets.only(bottom:5),
+            child:Row(children: [
+              for(int col=0;col<6;col++) ...[
+                if(col>0)const SizedBox(width:5),
+                Expanded(child:row*6+col<26 ? _case(row*6+col+1):const SizedBox.shrink()),
+              ],
+            ]))),
+      ])),
+      if (bankerOffer != null) ...[
+        Text('BANKER OFFER: $bankerOffer RP',style:const TextStyle(color:gold,fontSize:20)),
+        Row(children:[
+          Expanded(child:_button('DEAL',busy?null:()=>_decision(true),filled:true)),
+          const SizedBox(width:8),
+          Expanded(child:_button('NO DEAL',busy?null:()=>_decision(false))),
+        ]),
+      ] else if(needsOffer)
+        SizedBox(width:double.infinity,child:_button('تماس بانکدار · دریافت پیشنهاد',busy?null:_offer,filled:true))
+      else
+        SizedBox(width:double.infinity,child:_button('بازکردن چمدان نهایی و ثبت RP',
+          busy || opened.length !=25 || finalAward !=null ? null : _settle)),
+    ]);
+  }
+
+  Widget _skillPanel()=>Column(children:[
+    Row(children:[
+      Expanded(child:_button('CROWN · 2 TICKETS',busy || (skillRound!=null&&!skillFinished)?null:()=>_startSkill('crown'))),
+      const SizedBox(width:8),
+      Expanded(child:_button('FIND DIFFERENCE · 1 TICKET',busy || (skillRound!=null&&!skillFinished)?null:()=>_startSkill('difference'))),
+    ]),
+    const SizedBox(height:12),
+    if(skillRound==null) const Expanded(child:Center(child:Text('بازی را انتخاب کنید',textDirection:TextDirection.rtl)))
+    else Expanded(child:Column(children:[
+      Text(skillGame=='crown'?'تاج پنهان':'نماد متفاوت',style:const TextStyle(color:gold)),
+      const SizedBox(height:8),
+      for(int row=0;row<3;row++)
+        Expanded(child:Padding(padding:const EdgeInsets.only(bottom:8),child:Row(children:[
+          for(int col=0;col<3;col++) ...[
+            if(col>0)const SizedBox(width:8),
+            Expanded(child: SizedBox.expand(child:OutlinedButton(
+              onPressed:busy||skillFinished||skillGuesses.contains(row*3+col+1)?null:()=>_guessSkill(row*3+col+1),
+              child:Icon(skillFinished&&skillTarget==row*3+col+1?Icons.workspace_premium:
+                skillGuesses.contains(row*3+col+1)?Icons.close:Icons.inventory_2_outlined,color:gold)))),
+          ],
+        ]))),
+    ])),
+  ]);
+
+  Widget _rankingPanel()=>Column(children:[
+    SizedBox(width:double.infinity,child:_button('به‌روزرسانی رتبه‌بندی آزمایشی هفتگی',busy?null:_refresh)),
+    const SizedBox(height:8),
+    Expanded(child:leaderboard.isEmpty?const Center(child:Text('هنوز نتیجه‌ای ثبت نشده است')):
+      Column(children:[
+        for(int i=0;i<leaderboard.length&&i<10;i++)
+          Expanded(child:Row(children:[
+            Text('#${i+1}',style:const TextStyle(color:gold)),
+            const SizedBox(width:12),
+            Expanded(child:Text('${leaderboard[i]['display_name']}',maxLines:1,overflow:TextOverflow.ellipsis)),
+            Text('${leaderboard[i]['weekly_points']} RP',style:const TextStyle(color:gold)),
+          ])),
+      ])),
+  ]);
+
+  @override
+  Widget build(BuildContext context)=>Scaffold(
+    backgroundColor:const Color(0xFF061B15),
+    body:SafeArea(child:LayoutBuilder(builder:(context,box){
+      // A fixed design canvas scales proportionally within the safe viewport.
+      // All 26 cases, controls and navigation are visible without scrolling.
+      return Center(child:FittedBox(fit:BoxFit.contain,child:SizedBox(
+        width:420,height:680,
+        child:Padding(padding:const EdgeInsets.all(14),child:Column(children:[
+          const Text('ROYAL ONE · RC TEST',style:TextStyle(color:gold,fontSize:18,letterSpacing:1)),
+          const SizedBox(height:6),
+          const Text('ROYAL POINTS',style:TextStyle(color:gold,fontSize:25,fontWeight:FontWeight.bold)),
+          Text('تیکت: ${tickets??"—"}     RP: ${points??"—"}',
+            style:const TextStyle(color:Colors.white,fontSize:18)),
+          const Text('آزمایشی · جوایز واقعی غیرفعال',style:TextStyle(color:Colors.white70,fontSize:12)),
+          SizedBox(height:44,child:Center(child:Text(status,maxLines:2,overflow:TextOverflow.ellipsis,
+            textAlign:TextAlign.center,textDirection:TextDirection.rtl,style:const TextStyle(color:gold,fontSize:13)))),
+          Row(children:[
+            for(final item in const [(0,'DEAL'),(1,'GAMES'),(2,'TOP 10')])
+              Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:3),
+                child:_button(item.$2,()=>setState(()=>section=item.$1),filled:section==item.$1))),
+          ]),
+          const SizedBox(height:10),
+          Expanded(child:switch(section){1=>_skillPanel(),2=>_rankingPanel(),_=>_dealPanel()}),
+        ])),
+      )));
+    })),
   );
 }
