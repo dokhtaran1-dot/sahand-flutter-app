@@ -13,7 +13,7 @@ class RoyalGamesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     void open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     return RcMenuPage(subtitle: 'GAMES', items: [
-      RcMenuItem('فروشگاه پک و تخفیف اعضا', 'ROYAL GAME STORE', Icons.shopping_bag_outlined, () => open(const RoyalLoyaltyPage())),
+      RcMenuItem('فروشگاه پک و تخفیف اعضا', 'ROYAL STORE', Icons.card_giftcard_outlined, () => open(const RoyalLoyaltyPage())),
       RcMenuItem('بازی معامله', 'DEAL OR NO DEAL', Icons.work_outline, () => open(const RoyalDealIntroPage())),
       RcMenuItem('تاج رویال', 'THE ROYAL CROWN', Icons.workspace_premium_outlined, () => open(const RoyalCrownGamePage())),
       RcMenuItem('تفاوت‌ها را پیدا کن', 'FIND THE DIFFERENCE', Icons.find_replace, () => open(const RoyalFindDifferencePage())),

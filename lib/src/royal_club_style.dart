@@ -210,7 +210,7 @@ class RoyalStoreNavButton extends StatelessWidget {
   final bool burgundy;
   const RoyalStoreNavButton({super.key, required this.onTap, this.burgundy = false});
   @override
-  Widget build(BuildContext context) => Semantics(button: true, label: 'RIYAL STORE',
+  Widget build(BuildContext context) => Semantics(button: true, label: 'ROYAL STORE',
     child: Material(color: Colors.transparent, child: Ink(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
@@ -222,10 +222,30 @@ class RoyalStoreNavButton extends StatelessWidget {
         child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(Icons.card_giftcard_rounded, color: RcStyle.gold, size: 43),
           SizedBox(height: 4),
-          Text('RIYAL STORE', maxLines: 1,
+          Text('ROYAL STORE', maxLines: 1,
             style: TextStyle(color: RcStyle.gold, fontFamily: 'serif', fontSize: 24,
               fontWeight: FontWeight.w600)),
         ])),
     )),
+  );
+}
+
+class RcLuxuryEmblem extends StatelessWidget {
+  final IconData icon;
+  final double size;
+  final Color accent;
+  const RcLuxuryEmblem({super.key, required this.icon, this.size = 50, this.accent = RcStyle.gold});
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size, height: size,
+    decoration: BoxDecoration(shape: BoxShape.circle,
+      gradient: const RadialGradient(center: Alignment(-.35,-.45),
+        colors: [Color(0xFF325745), Color(0xFF0A1B13), Color(0xFF020B07)]),
+      border: Border.all(color: accent, width: 1.5),
+      boxShadow: [BoxShadow(color: accent.withOpacity(.2), blurRadius: 9)]),
+    child: Center(child: Container(width: size-8,height: size-8,
+      decoration: BoxDecoration(shape: BoxShape.circle,
+        border: Border.all(color: accent.withOpacity(.35))),
+      child: Icon(icon,size: size*.49,color: accent))),
   );
 }

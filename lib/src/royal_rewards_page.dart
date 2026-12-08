@@ -116,7 +116,7 @@ class RoyalRewardsPage extends StatelessWidget {
                   child: Container(
                     decoration: RcStyle.panel(radius: 18),
                     child: ListTile(
-                      leading: Icon(reward.icon, color: RcStyle.gold),
+                      leading: RcLuxuryEmblem(icon: reward.icon, size: 48),
                       title: Text(reward.name, style: const TextStyle(color: Colors.white)),
                       subtitle: Text('${reward.tickets} RC TICKETS',
                         style: const TextStyle(color: RcStyle.gold)),
@@ -138,7 +138,7 @@ class RoyalRewardsPage extends StatelessWidget {
                   maxCrossAxisExtent: 260,
                   mainAxisSpacing: 11,
                   crossAxisSpacing: 11,
-                  mainAxisExtent: 160,
+                  mainAxisExtent: 145,
                 ),
                 itemBuilder: (context, index) =>
                     _SmallPrizeCard(reward: more[index]),
@@ -421,7 +421,7 @@ class _SmallPrizeCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(reward.icon, size: 31, color: RoyalRewardsPage.gold),
+          RcLuxuryEmblem(icon: reward.icon, size: 48),
           const SizedBox(height: 7),
           Text(reward.name,
               textAlign: TextAlign.center,

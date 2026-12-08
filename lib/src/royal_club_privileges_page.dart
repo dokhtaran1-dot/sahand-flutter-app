@@ -101,8 +101,7 @@ class _RoyalClubPrivilegesPageState extends State<RoyalClubPrivilegesPage> {
               decoration: RcStyle.panel(radius: 26),
               child: Column(
                 children: [
-                  const Icon(Icons.workspace_premium_rounded,
-                      color: gold, size: 48),
+                  const RcLuxuryEmblem(icon: Icons.workspace_premium_rounded, size: 70),
                   const SizedBox(height: 8),
                   Text(
                     loading ? '...' : level,
@@ -289,7 +288,7 @@ class _Privilege extends StatelessWidget {
       child: Row(
         textDirection: TextDirection.rtl,
         children: [
-          Icon(icon, color: const Color(0xFFE8C36A), size: 32),
+          RcLuxuryEmblem(icon: icon, size: 46),
           const SizedBox(width: 13),
           Expanded(
             child: Column(
