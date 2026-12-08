@@ -2130,13 +2130,13 @@ async function loadOrgChart(){
   const collaborators={"مدیریت":"مالک، مدیرعامل، مدیر اجرایی، مسئولان تخصصی و حسابرسی مستقل؛ طبق سمت","حسابرسی":"مالک، حسابداری و مدیر اجرایی؛ دریافت سند و گزارش مستقل","آشپزخانه":"شف‌لیدر، کانتر، سالن و انبار؛ سفارش، کیفیت، زمان و کسری","سالن":"کانتر، بار، شف‌لیدر و مدیر اجرایی؛ سفارش، سرو و شکایت","VIP":"کانتر، بار، شف‌لیدر و مدیر اجرایی؛ سرو اتاق و رزرو","بار":"کانتر، سالن و انبار؛ زمان تحویل، موجودی و ضایعات","انبار":"شف‌لیدر، بار، کانتر، حسابداری و مدیر اجرایی؛ تحویل، موجودی و اسناد","کانتر":"سالن، بار، آشپزخانه، حسابداری و مدیر اجرایی؛ سفارش و مغایرت","قلیان":"سالن، کانتر و مدیر اجرایی؛ سفارش مجاز و ایمنی"};
   function renderNode(x){
     const kids=children.get(x.id)||[],p=sorted.find(y=>y.id===parent.get(x.id));
-    const direct=p?p.name:roots.includes(x)?ownerLabel:"نیازمند تعیین یا تأیید مدیریت";
+    const direct=p?p.name:roots.includes(x)?"مالک":"نیازمند تعیین یا تأیید مدیریت";
     const duty=(x.duties||[]).length?'<ol>'+x.duties.map(t=>'<li>'+safe(t)+'</li>').join("")+'</ol>':'<p class="muted mini">شرح وظایف فردی هنوز تأیید نشده است.</p>';
     const checks=(x.checks||[]).length?'<div class="muted mini">کنترل روزانه: '+x.checks.map(safe).join("، ")+'</div>':"";
     const action=roleManagement()?'<button class="outline action" type="button" data-org-send="'+safe(x.id)+'">پیام مستقیم</button> <button class="outline action" type="button" data-org-case="'+safe(x.id)+'">ثبت تخلف / بررسی</button>':"";
     return '<li><details class="rv-org-card"><summary>'+safe(x.name)+'<small>'+safe(x.title)+' · '+safe(x.department)+' · '+kids.length+' زیرمجموعه مستقیم</small></summary><div class="rv-rel"><b>مسئول مستقیم:</b> '+safe(direct)+'<br><b>زیرمجموعه مستقیم:</b> '+safe(kids.map(y=>y.name).join("، ")||"ندارد")+'<br><b>ارتباط کاری:</b> '+safe(collaborators[x.department]||"نیازمند تأیید مدیریت")+'</div><b>شرح وظایف</b>'+duty+checks+action+'</details>'+(kids.length?'<ul class="rv-tree">'+kids.map(renderNode).join("")+'</ul>':"")+'</li>';
   }
-  box.innerHTML='<div class="rv-tree-root">حامد قنبری درویش | مالک رویال ویلیج</div><ul class="rv-tree">'+roots.map(renderNode).join("")+'</ul>'+(unassigned.length?'<h3>نیازمند تأیید سمت یا مسئول مستقیم</h3><ul class="rv-tree">'+unassigned.map(renderNode).join("")+'</ul>':"")+(items.length?"":'<p class="muted">پرونده فعال پیدا نشد.</p>');
+  box.innerHTML='<div class="rv-tree-root">مالک</div><ul class="rv-tree">'+roots.map(renderNode).join("")+'</ul>'+(unassigned.length?'<h3>نیازمند تأیید سمت یا مسئول مستقیم</h3><ul class="rv-tree">'+unassigned.map(renderNode).join("")+'</ul>':"")+(items.length?"":'<p class="muted">پرونده فعال پیدا نشد.</p>');
   box.querySelectorAll("[data-org-send]").forEach(b=>b.onclick=()=>{
     directRecipientId=b.dataset.orgSend;nav("messages");
   });
