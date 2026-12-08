@@ -423,13 +423,9 @@ class _RcMonthlyBoardState extends State<_RcMonthlyBoard> {
     while (mounted) {
       try {
         final db = Supabase.instance.client;
-        if (db.auth.currentUser == null) {
-          yield {'status':'sign_in'};
-        } else {
-          final data = await db.rpc('rc_monthly_status');
-          if (data is! Map) throw const FormatException('Invalid status');
-          yield Map<String,dynamic>.from(data);
-        }
+        final data = await db.rpc('rc_public_monthly_top10');
+        if (data is! Map) throw const FormatException('Invalid status');
+        yield Map<String,dynamic>.from(data);
       } catch (_) {
         yield {'status':'offline'};
       }
@@ -450,8 +446,7 @@ class _RcMonthlyBoardState extends State<_RcMonthlyBoard> {
           final rows=active && data['top10'] is List ? data['top10'] as List : const [];
           final status=switch(data['status']){
             'draft'=>'مسابقه هنوز آغاز نشده',
-            'active'=>'نتایج تأییدشده',
-            'sign_in'=>'برای مشاهده وارد شوید',
+            'active'=>rows.isEmpty?'هنوز امتیازی ثبت نشده':'نتایج تأییدشده',
             'offline'=>'ارتباط برقرار نیست',
             _=>'در حال دریافت اطلاعات',
           };
@@ -459,18 +454,22 @@ class _RcMonthlyBoardState extends State<_RcMonthlyBoard> {
             const Text('MONTHLY TOP 10',style:TextStyle(color:RcStyle.gold,fontSize:23,fontWeight:FontWeight.w800)),
             const Text('20,000 TICKETS',style:TextStyle(color:RcStyle.gold,fontSize:24)),
             const Divider(color:RcStyle.gold),
-            if(rows.isEmpty) Expanded(child: Center(child:Text(status,textDirection:TextDirection.rtl,textAlign:TextAlign.center,
-              style:const TextStyle(color:Colors.white70,fontSize:24)))),
-            if(rows.isNotEmpty) Expanded(child: Column(children:[
-              for(final row in rows.take(10).whereType<Map>())
+            Expanded(child: Column(children:[
+              for(int i=0;i<10;i++)
                 Expanded(child:Row(children:[
-                  Text('#${row['rank']}',style:const TextStyle(color:RcStyle.gold,fontSize:21)),
-                  const SizedBox(width:10),
-                  Expanded(child:Text('${row['display_name']}',maxLines:1,overflow:TextOverflow.ellipsis,
+                  SizedBox(width:44,child:Text('#${i+1}',style:const TextStyle(color:RcStyle.gold,fontSize:21))),
+                  const Icon(Icons.account_circle_outlined,color:RcStyle.gold,size:21),
+                  const SizedBox(width:8),
+                  Expanded(child:Text(i<rows.length && rows[i] is Map
+                    ? '${rows[i]['display_name']}' : '—',maxLines:1,overflow:TextOverflow.ellipsis,
                     style:const TextStyle(color:Colors.white,fontSize:20))),
-                  Text('${row['points']}',style:const TextStyle(color:RcStyle.gold,fontSize:20)),
+                  Text(i<rows.length && rows[i] is Map ? '${rows[i]['points']}' : '—',
+                    style:const TextStyle(color:RcStyle.gold,fontSize:20)),
                 ])),
             ])),
+            Text(status,textDirection:TextDirection.rtl,textAlign:TextAlign.center,
+              maxLines:1,overflow:TextOverflow.ellipsis,
+              style:const TextStyle(color:Colors.white70,fontSize:17)),
             const Text('ROYAL MONTHLY CHAMPION',style:TextStyle(color:RcStyle.gold,fontSize:15)),
           ]);
         }),
