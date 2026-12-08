@@ -43,6 +43,7 @@ class _HeritageCover extends StatelessWidget {
     textDirection: TextDirection.ltr,
     child: RcArtworkViewport(
       key: const Key('heritage:full-viewport'), artWidth: 941, artHeight: 1672,
+      fitScreen: true, backdropAsset: 'assets/image/heritage_gala_approved.png',
       child: Stack(children: [
         const Positioned.fill(child: Image(
           image: AssetImage('assets/image/heritage_gala_approved.png'),

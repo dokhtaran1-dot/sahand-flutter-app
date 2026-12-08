@@ -198,6 +198,7 @@ class RoyalClubGamePage extends StatelessWidget {
             ),
           ),
           RcArtworkViewport(
+            key: const Key('rc:full-viewport'),
             artWidth: _artWidth,
             artHeight: _artHeight,
             fitScreen: true,

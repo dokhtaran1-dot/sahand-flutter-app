@@ -40,7 +40,7 @@ class _HomePageState extends State<HomePage> {
     context: context, backgroundColor: const Color(0xFF071711),
     builder: (sheet) => SafeArea(child: SingleChildScrollView(child: Column(
       mainAxisSize: MainAxisSize.min, children: [
-        const Padding(padding: EdgeInsets.all(16), child: Text('ROYAL ONE', style: TextStyle(color: Color(0xFFE7C77D), letterSpacing: 3))),
+        const Padding(padding: EdgeInsets.all(16), child: Text('ROYAL ONE · 1.0.31', style: TextStyle(color: Color(0xFFE7C77D), letterSpacing: 3))),
         const RoyalLoyaltyLink(),
         for (var i = 0; i < pages.length; i++) ListTile(
           title: Text(names[language]![i]), trailing: const Icon(Icons.chevron_right, color: Color(0xFFE7C77D)),

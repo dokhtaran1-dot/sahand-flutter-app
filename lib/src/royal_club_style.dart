@@ -152,7 +152,7 @@ class RcMenuPage extends StatelessWidget {
 
 
 /// Keep approved artwork and its interactive overlays on a single scale.
-/// Wide/foldable displays scroll vertically rather than cropping or stretching.
+/// Fit the whole design in the safe viewport by default; only explicitly opted-in pages scroll.
 class RcArtworkViewport extends StatelessWidget {
   final double artWidth;
   final double artHeight;
@@ -161,7 +161,7 @@ class RcArtworkViewport extends StatelessWidget {
   final bool fitScreen;
   final String? backdropAsset;
   const RcArtworkViewport({
-    super.key, required this.artWidth, required this.artHeight, required this.child, this.footer, this.fitScreen = false, this.backdropAsset,
+    super.key, required this.artWidth, required this.artHeight, required this.child, this.footer, this.fitScreen = true, this.backdropAsset,
   });
 
   @override
@@ -174,7 +174,7 @@ class RcArtworkViewport extends StatelessWidget {
               child: Image.asset(backdropAsset!, fit: BoxFit.cover, filterQuality: FilterQuality.high,
                 excludeFromSemantics: true)),
           Center(child: FittedBox(fit: BoxFit.contain,
-            child: SizedBox(width: artWidth, height: artHeight, child: child))),
+            child: SizedBox(key: const ValueKey('royal:fit-art'), width: artWidth, height: artHeight, child: child))),
         ]));
       }
       final width = viewport.maxWidth;

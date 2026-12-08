@@ -174,6 +174,7 @@ class _RoyalClubProfilePageState extends State<RoyalClubProfilePage> {
     return Scaffold(
       backgroundColor: const Color(0xFF020C07),
       body: RcArtworkViewport(artWidth: _width, artHeight: _height - _statusCrop,
+          fitScreen: true, backdropAsset: _art,
           child: ClipRect(child: Stack(children: [
             Positioned(left: 0, top: -_statusCrop, width: _width, height: _height,
               child: Image.asset(_art, fit: BoxFit.fill, filterQuality: FilterQuality.high,

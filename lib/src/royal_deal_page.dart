@@ -1107,6 +1107,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     return RcArtworkViewport(
         artWidth: artW,
         artHeight: artH,
+        fitScreen: true, backdropAsset: 'assets/image/royal_deal_game_locked.png',
         child: Stack(
           fit: StackFit.expand,
           children: [

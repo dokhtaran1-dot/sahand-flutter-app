@@ -212,6 +212,7 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
               RcArtworkViewport(
                     artWidth: _artWidth,
                     artHeight: _artHeight,
+                    fitScreen: true,
                     child: Stack(
                       fit: StackFit.expand,
                       children: [

@@ -124,7 +124,7 @@ void main() {
     expect(find.byType(HeritagePage), findsOneWidget);
     await loadImages(tester, tester.element(find.byType(HeritagePage)), ['assets/image/heritage_gala_approved.png']);
     expect(tester.getRect(find.byKey(const Key('heritage:full-viewport'))).height, closeTo(844, .01));
-    expect(find.descendant(of: find.byType(HeritagePage), matching: find.byType(Scrollable)), findsOneWidget);
+    expect(find.descendant(of: find.byType(HeritagePage), matching: find.byType(Scrollable)), findsNothing);
     final president = find.byKey(const ValueKey('heritage:target:President'));
     expect(president, findsOneWidget);
     await tester.ensureVisible(president);

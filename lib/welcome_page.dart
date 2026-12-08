@@ -67,6 +67,7 @@ class _WelcomePageState extends State<WelcomePage> {
     return Scaffold(
       backgroundColor: Colors.black,
       body: RcArtworkViewport(
+        key: const Key('welcome:full-viewport'),
         artWidth: _designWidth, artHeight: _designHeight,
         fitScreen: true, backdropAsset: 'assets/image/Welcome.png',
         child: Builder(builder: (context) {
