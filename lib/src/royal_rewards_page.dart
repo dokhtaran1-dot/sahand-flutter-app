@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'royal_club_style.dart';
+import 'royal_prize_tv.dart';
 
 /// Royal Club reward catalogue.
 ///
@@ -341,9 +342,7 @@ class _RewardPhotoCard extends StatelessWidget {
       const SizedBox(height:4),
       const Text('تصویر در دسترس نیست',style:TextStyle(color:Colors.white70,fontSize:10)),
     ]));
-    if(url!=null)return Image.network(url,fit:BoxFit.contain,filterQuality:FilterQuality.high,
-      errorBuilder:(_,__,___)=>fallback,
-      loadingBuilder:(_,child,progress)=>progress==null?child:const Center(child:CircularProgressIndicator(color:RcStyle.gold,strokeWidth:1.5)));
+    if(url!=null)return RoyalPrizePhoto(name:reward.name,url:url,fallback:fallback);
     if(asset!=null)return Image.asset(asset,fit:BoxFit.cover,filterQuality:FilterQuality.high,
       errorBuilder:(_,__,___)=>fallback);
     return fallback;

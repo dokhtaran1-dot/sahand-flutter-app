@@ -136,6 +136,9 @@ jobs:
           name: ROYAL1-8K-UPSCALED-ARTWORK
           path: build/royal_artwork_8k/
 
+      - name: Prepare offline Royal Club product photographs
+        run: python tooling/prepare_rc_prize_photos.py
+
       - name: Get packages
         run: flutter pub get
 

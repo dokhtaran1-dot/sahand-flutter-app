@@ -2,6 +2,24 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+String rcPrizePhotoAsset(String name) =>
+  'assets/image/rc_prize_${name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'),'_')}.webp';
+
+/// Prefer the bundled product photo. If the build could not retrieve it, fall
+/// back to the original source without changing product identity.
+class RoyalPrizePhoto extends StatelessWidget {
+  final String name,url;
+  final Widget fallback;
+  const RoyalPrizePhoto({super.key,required this.name,required this.url,required this.fallback});
+  @override
+  Widget build(BuildContext context)=>Image.asset(rcPrizePhotoAsset(name),
+    fit:BoxFit.contain,filterQuality:FilterQuality.high,
+    errorBuilder:(_,__,___)=>Image.network(url,fit:BoxFit.contain,filterQuality:FilterQuality.high,
+      gaplessPlayback:true,errorBuilder:(_,__,___)=>fallback,
+      loadingBuilder:(_,child,progress)=>progress==null?child:const Center(
+        child:CircularProgressIndicator(color:Color(0xFFE8C36A),strokeWidth:1.5))));
+}
+
 class RoyalPrizeTv extends StatefulWidget {
   final VoidCallback? onOpenRewards;
 
@@ -242,29 +260,8 @@ class _PrizeCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(4),
                 alignment: Alignment.center,
-                child: Image.network(
-                  prize.imageUrl!,
-                  fit: BoxFit.contain,
-                  alignment: Alignment.center,
-                  filterQuality: FilterQuality.high,
-                  gaplessPlayback: true,
-                  loadingBuilder: (context, child, loading) {
-                    if (loading == null) return child;
-                    return const Center(
-                      child: CircularProgressIndicator(
-                        color: _gold,
-                        strokeWidth: 2,
-                      ),
-                    );
-                  },
-                  errorBuilder: (_, __, ___) => const Center(
-                    child: Icon(
-                      Icons.card_giftcard_rounded,
-                      color: _gold,
-                      size: 74,
-                    ),
-                  ),
-                ),
+                child: RoyalPrizePhoto(name:prize.name,url:prize.imageUrl!,
+                  fallback:const Center(child:Icon(Icons.card_giftcard_rounded,color:_gold,size:74))),
               ),
             ),
             const SizedBox(height: 4),
