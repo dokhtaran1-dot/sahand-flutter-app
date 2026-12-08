@@ -152,7 +152,7 @@ window.supabase={createClient:(base,key)=>{
 <body>
 <header class="head" id="rvMainHeader"><div id="rvTeamHeader" class="hide" style="max-width:970px;margin:0 auto;text-align:center"><img id="rvTeamPhoto" alt="ROYAL VILLAGE TEAM" style="display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--gold)"><div style="font:600 12px Georgia,serif;letter-spacing:3px;color:var(--gold);padding-top:8px">ROYAL VILLAGE · OUR TEAM</div></div><div id="rvHeaderBrand" class="brand"><div class="mark">RV</div><div><div class="eng">RV CONTROL</div><div class="tiny">ROYAL VILLAGE RESTAURANT · SAHAND CONSORTIUM</div></div></div><div id="rvHeaderSubtitle" class="subtitle">سامانه خصوصی مدیریت و نظارت رویال ویلیج رستوران</div><div id="rvTeamOwner" class="hide" style="text-align:center;margin-top:8px"><button type="button" class="outline" id="rvTeamChoose" style="font-size:12px;padding:7px 12px">انتخاب عکس گروهی تیم RV</button><input id="rvTeamInput" type="file" accept="image/png,image/jpeg,image/webp" class="hide"><div id="rvTeamStatus" class="muted" role="status"></div></div></header>
 <main class="wrap">
-<div id="loading" class="card muted">در حال اتصال امن به سامانه…</div>
+<div id="loading" class="card muted">در حال اتصال امن به سامانه…</div><section id="guestVotePage" class="hide"><div class="card" style="max-width:520px;margin:20px auto"><h2 style="color:var(--gold);text-align:center">ROYAL VILLAGE · AVIS</h2><p style="text-align:center">مهمان گرامی، از همراهی شما سپاسگزاریم.</p><div id="rvGuestVoteBody" style="margin-top:16px"></div><p class="muted mini">رأی شما محرمانه است. شماره تلفن یا نام مهمان درخواست نمی‌شود. نتیجه فقط به صورت مجموع در اختیار مالک قرار می‌گیرد.</p></div></section>
 <section id="auth" class="hide"><div class="card" style="max-width:450px;margin:25px auto"><h2>ورود اختصاصی</h2><p class="muted">برای مشاهده اطلاعات، حساب تأییدشده لازم است.</p><div class="field"><label>شماره موبایل یا ایمیل حساب</label><input id="email" type="text" inputmode="email" placeholder="09141159263 یا name@example.com" autocomplete="username" dir="ltr"></div><div class="field"><label>رمز عبور</label><input id="pass" type="password" autocomplete="current-password" placeholder="حداقل ۸ کاراکتر" dir="ltr"></div><div class="field"><label>کد فعال‌سازی مالک — فقط بار اول</label><input id="ownerCode" type="text" autocomplete="one-time-code" placeholder="برای کارکنان خالی بماند" dir="ltr"></div><button id="loginBtn" class="block">ورود به حساب</button><button id="signupBtn" class="outline block">ساخت حساب / فعال‌سازی اولیه</button><div id="authMsg" class="info hide"></div><p class="muted mini">مالک در اولین راه‌اندازی کد فعال‌سازی یک‌بارمصرف را وارد می‌کند. کارکنان پس از ساخت حساب باید توسط مدیریت مجاز شوند.</p></div></section>
 <section id="pending" class="hide"><div class="card"><h2>حساب شما هنوز مجوز ندارد</h2><p>ورود موفق بود؛ اما این ایمیل هنوز به فهرست مجاز RV CONTROL متصل نشده است.</p><div class="info">برای فعال شدن پنل مالک یا حساب کارکنان، مدیر سامانه باید نقش را در پایگاه داده تأیید کند.</div><button id="pendingLogout" class="outline block">خروج</button></div></section>
 <section id="app" class="hide">
@@ -163,6 +163,7 @@ window.supabase={createClient:(base,key)=>{
 <button data-tab="tracking" id="nav-tracking" class="hide">رهگیری کارکنان</button>
 <button data-tab="kiosk" id="nav-kiosk" class="hide">QR شیفت</button>
 <button data-tab="org" id="nav-org">چارت و وظایف</button>
+<button data-tab="votes" id="nav-votes">رأی‌گیری RV</button>
 <button data-tab="messages" id="nav-messages">مرکز پیام‌ها</button>
 <button data-tab="discipline" id="nav-discipline" class="hide">اخطار و رسیدگی</button>
 <button data-tab="payroll" id="nav-payroll">حقوق</button>
@@ -269,6 +270,7 @@ window.supabase={createClient:(base,key)=>{
  </div>
 </section>
 
+<section id="view-votes" class="hide"><div class="card"><h2>رأی‌گیری داخلی RV</h2><p class="muted mini">انتخاب همکار برتر؛ هر پرونده فعال یک رأی در هر دوره. رأی به خود مجاز نیست. مالک فقط آمار مجموع را می‌بیند.</p><div id="rvInternalVote"></div><button id="rvVoteRefresh" class="outline action" type="button">به‌روزرسانی</button></div><div id="rvVoteManagement" class="hide"><div class="card hide" id="rvVoteOwner"><h2>مدیریت دوره و نتایج</h2><div id="rvVoteRound"></div><div id="rvVoteResults"></div><form id="rvVoteStart"><label>عنوان دوره</label><input id="rvVoteLabel" maxlength="100" placeholder="انتخاب همکار برتر"><label>مدت دوره (روز)</label><input id="rvVoteDays" type="number" min="1" max="40" value="30"><label>نامزدهای مورد تأیید مالک</label><div id="rvVoteCandidates"></div><button type="submit" class="block">شروع دوره</button></form></div><div class="card"><h2>QR میز و رأی مهمان</h2><p class="muted mini">QR هر میز ثابت است. برای هر فاکتور، کد یک‌بارمصرف مستقل بسازید؛ مهمان پس از اسکن و ورود کد، بدون حساب کاربری رأی می‌دهد.</p><form id="rvVoteAddTable"><label>شماره یا نام میز</label><input id="rvVoteTableLabel" maxlength="40" required><label>سالن</label><input id="rvVoteTableArea" maxlength="60" required placeholder="نام سالن"><button type="submit" class="outline block">ثبت میز و ساخت QR</button></form><div id="rvVoteTables"></div><div id="rvVoteQr" class="qr-holder hide" style="background:white;padding:12px"></div><div id="rvVoteQrLink" style="overflow-wrap:anywhere"></div><form id="rvVoteIssue"><label>میز فاکتور</label><select id="rvVoteTableSelect"></select><label>شناسه یکتای فاکتور (بدون نام یا تلفن مهمان)</label><input id="rvVoteReceipt" maxlength="80" required><button type="submit" class="block">صدور کد رأی مهمان</button><div id="rvVoteCode" style="text-align:center;overflow-wrap:anywhere"></div></form></div></div></section>
 <section id="view-org" class="hide">
  <div class="card">
   <h2>چارت درختی و شرح وظایف RV</h2>
@@ -418,7 +420,7 @@ async function copyText(value){
 function wireCopyButtons(root=document){
  root.querySelectorAll("[data-copy-sheba]").forEach(b=>b.onclick=()=>copyText(b.getAttribute("data-copy-sheba")));
 }
-function show(id){["loading","auth","pending","app"].forEach(x=>el(x).classList.toggle("hide",x!==id));if(id!=="app")clearTeamHeader();}
+function show(id){["loading","auth","pending","app","guestVotePage"].forEach(x=>el(x).classList.toggle("hide",x!==id));if(id!=="app")clearTeamHeader();}
 function msg(value,bad=false){const box=el("flash");box.textContent=value;box.classList.remove("hide");box.classList.toggle("err",bad);}
 function authMessage(value,bad=false){el("authMsg").textContent=value;el("authMsg").classList.remove("hide");el("authMsg").classList.toggle("err",bad);}
 function pretty(t){try{return new Date(t).toLocaleString("fa-IR",{timeZone:"Asia/Tehran",dateStyle:"short",timeStyle:"short"});}catch(e){return t||"";}}
@@ -428,6 +430,7 @@ async function rpc(name,args={}){const r=await db.rpc(name,args);if(r.error)thro
 async function begin(){
  if(!window.supabase){el("loading").textContent="اتصال کتابخانه امنیتی برقرار نشد. اینترنت یا فیلتر CDN را بررسی کنید.";return;}
  db=window.supabase.createClient(PROJECT,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ if(location.hash.startsWith("#guest=")){show("guestVotePage");el("rvMainHeader").classList.add("hide");await loadGuestVote();return;}
  el("loginBtn").onclick=()=>auth(false);el("signupBtn").onclick=()=>auth(true);
  el("logout").onclick=logout;el("pendingLogout").onclick=logout;
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>nav(b.dataset.tab));
@@ -466,7 +469,7 @@ async function begin(){
  el("bankPaymentMonth").onchange=()=>{const m=el("bankPaymentMonth").value.trim();if(!validPaymentMonth(m)){msg("ماه باید به شکل 1405/08 باشد.",true);return;}el("payrollMonth").value=m;loadBanking();};
  el("refreshContracts").onclick=loadContracts;el("saveContract").onclick=saveContract;
  el("refreshAccess").onclick=loadAccess;
- setupCommunication();setupTeamHeader();
+ setupCommunication();setupTeamHeader();setupVotes();
  el("enableMessageNotices").onclick=()=>{if(nativeNotice("permission"))msg("درخواست مجوز اعلان گوشی ارسال شد؛ از تنظیمات اعلان RV CONTROL صدا را فعال کنید.");else msg("اعلان صوتی گوشی در نسخه جدید APK در دسترس است.",true);};
  setInterval(pollNotices,12000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollNotices();});
  el("resRefresh").onclick=loadReservations;el("resSearch").oninput=renderReservations;el("resFilter").onchange=renderReservations;el("resNew").onclick=()=>openReservation(null);el("resCancel").onclick=()=>{el("resEditor").classList.add("hide");resEditing=null;};el("resForm").onsubmit=saveReservation;el("resTotal").oninput=el("resPaid").oninput=reservationBalance;el("resDate").oninput=()=>{const d=resGregorian(el("resDate").value);el("resDatePreview").textContent=d?"تاریخ میلادی: "+d:"تاریخ کامل شمسی وارد شود.";};
@@ -522,6 +525,7 @@ async function prepare(){
   el("nav-dashboard").classList.toggle("hide",!["owner","executive","manager","auditor"].includes(role));
   el("nav-people").classList.toggle("hide",role==="kiosk");
  el("nav-org").classList.toggle("hide",role==="kiosk");
+ el("nav-votes").classList.toggle("hide",role==="kiosk");
  el("nav-messages").classList.toggle("hide",role==="kiosk");
  el("nav-discipline").classList.toggle("hide",!["owner","executive"].includes(role));
  el("msgPersonBox").classList.toggle("hide",!["owner","executive"].includes(role));
@@ -543,7 +547,7 @@ async function prepare(){
    else nav(["manager","auditor"].includes(role)?"dashboard":"people");
  }catch(e){show("pending");}
 }
-async function logout(){clearTeamHeader();resetNotice();clearCommunication();resPermission=null;resRows=[];resEditing=null;el("nav-reservation").classList.add("hide");el("resList").textContent="";el("resSummary").textContent="";el("resHistory").textContent="";el("resHistory").classList.add("hide");el("resEditor").classList.add("hide");el("resForm").reset();await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
+async function logout(){clearVotePanel();clearTeamHeader();resetNotice();clearCommunication();resPermission=null;resRows=[];resEditing=null;el("nav-reservation").classList.add("hide");el("resList").textContent="";el("resSummary").textContent="";el("resHistory").textContent="";el("resHistory").classList.add("hide");el("resEditor").classList.add("hide");el("resForm").reset();await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
 function nav(next){
   if(["requests","shifts","confidential"].includes(next)){msg("این بخش از منوی RV CONTROL حذف شده است.",true);return;}
  if(next==="kiosk"&&!["owner","executive","manager","kiosk"].includes(role)){msg("دسترسی QR مجاز نیست.",true);return;}
@@ -554,13 +558,14 @@ function nav(next){
  if(next==="finance"&&!["owner","executive","accountant","auditor"].includes(role)){msg("دسترسی به اطلاعات مالی برای این حساب مجاز نیست.",true);return;}
  tab=next;el("flash").classList.add("hide");
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===next));
- ["dashboard","attendance","tracking","kiosk","requests","people","org","messages","discipline","payroll","shifts","finance","confidential","bank","contracts","access","reservation"].forEach(t=>el("view-"+t).classList.toggle("hide",t!==next));
+ ["dashboard","attendance","tracking","kiosk","requests","people","org","messages","discipline","payroll","shifts","finance","confidential","bank","contracts","access","reservation","votes"].forEach(t=>el("view-"+t).classList.toggle("hide",t!==next));
  if(next==="dashboard")loadDashboard(true);
  if(next==="tracking")loadTracking();
   if(next==="attendance"&&["owner","executive","manager"].includes(role)){el("presenceReview").classList.remove("hide");loadPresenceBoard();loadDailyTimeAccounting();}else if(next==="attendance"){el("presenceReview").classList.add("hide");if(["accountant","auditor"].includes(role))loadDailyTimeAccounting();}
  if(next==="requests")loadRequests();
  if(next==="people")loadStaff();
  if(next==="org")loadOrgChart();
+ if(next==="votes")loadVotes();
  if(next==="messages"){el("nav-messages").textContent="مرکز پیام‌ها";nativeNotice("clear");loadCommunication();loadDirectThread();}
  if(next==="discipline")loadDisciplineReports();
  if(next==="finance")loadPettyCash();
@@ -2099,6 +2104,62 @@ function setupCommunication(){
  setInterval(pollGroupNotices,12000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollGroupNotices();});
 }
 let directRecipientId=null;
+
+let rvVoteRoundId=null,rvVoteTables=[],rvVoteRequest=0;
+function clearVotePanel(){rvVoteRequest++;rvVoteRoundId=null;rvVoteTables=[];for(const id of ["rvInternalVote","rvVoteRound","rvVoteResults","rvVoteCandidates","rvVoteTables","rvVoteQr","rvVoteQrLink","rvVoteCode","rvVoteTableSelect"]){el(id).textContent="";}el("rvVoteQr").classList.add("hide");el("rvVoteManagement").classList.add("hide");el("rvVoteOwner").classList.add("hide");el("rvVoteReceipt").value="";}
+function voteOptions(rows){return (rows||[]).map(x=>'<option value="'+safe(x.id)+'">'+safe(x.name)+' · '+safe(x.title)+'</option>').join("");}
+async function loadGuestVote(){
+ const token=location.hash.slice(7);const box=el("rvGuestVoteBody");
+ if(!/^[a-f0-9-]{36}$/i.test(token)){box.textContent="QR نامعتبر است.";return;}
+ box.textContent="در حال دریافت رأی‌گیری...";
+ try{const d=await rpc("rvctl_vote_guest_v2",{p_token:token});
+ if(!d.active){box.textContent=d.message||"رأی‌گیری فعال نیست.";return;}
+ box.innerHTML='<h3>'+safe(d.label)+'</h3><p class="muted">میز '+safe(d.table)+' · '+safe(d.area)+'</p><form id="rvGuestVoteForm"><label>انتخاب همکار برتر</label><select id="rvGuestChoice" required><option value="">انتخاب کنید</option>'+voteOptions(d.candidates)+'</select><label>کد یک‌بارمصرف دریافتی از کانتر</label><input id="rvGuestCode" required maxlength="16" dir="ltr" autocomplete="off" placeholder="16 characters"><button class="block" type="submit" id="rvGuestSubmit">ثبت رأی</button><p id="rvGuestStatus" role="status"></p></form>';
+ el("rvGuestVoteForm").onsubmit=async e=>{e.preventDefault();const choice=el("rvGuestChoice").value,code=el("rvGuestCode").value.trim().toUpperCase();if(!choice||!/^[0-9A-F]{16}$/.test(code)){el("rvGuestStatus").textContent="نامزد و کد ۱۶ کاراکتری معتبر لازم است.";return;}el("rvGuestSubmit").disabled=true;
+ try{const r=await rpc("rvctl_vote_guest_v2",{p_token:token,p_code:code,p_candidate:choice});if(r.accepted)box.innerHTML='<p class="ok">سپاسگزاریم. رأی شما با موفقیت ثبت شد.</p>';else el("rvGuestStatus").textContent=r.message||"رأی‌گیری بسته شده است.";}catch(err){el("rvGuestStatus").textContent="ثبت نشد؛ کد را بررسی کنید. کد ممکن است مصرف‌شده، منقضی یا مربوط به میز دیگری باشد.";}finally{if(el("rvGuestSubmit"))el("rvGuestSubmit").disabled=false;}};
+ }catch(e){box.textContent="دریافت رأی‌گیری ممکن نشد. اینترنت را بررسی کنید.";}
+}
+async function loadVotes(){
+ if(!role||role==="kiosk")return;
+ const req=++rvVoteRequest,uid=session?.user?.id;const valid=()=>req===rvVoteRequest&&session?.user?.id===uid;
+ const box=el("rvInternalVote");box.textContent="در حال دریافت...";
+ try{const d=await rpc("rvctl_vote_internal_v2",{});if(!valid())return;
+ if(!d.active||d.voted)box.textContent=d.voted?"رأی شما در این دوره قبلاً ثبت شده است.":d.message||"رأی‌گیری فعال نیست.";
+ else{box.innerHTML='<p>'+safe(d.label)+'</p><form id="rvInternalVoteForm"><select required id="rvInternalChoice"><option value="">همکار برتر را انتخاب کنید</option>'+voteOptions(d.candidates)+'</select><button type="submit" class="block">ثبت رأی داخلی</button></form>';el("rvInternalVoteForm").onsubmit=async e=>{e.preventDefault();const c=el("rvInternalChoice").value;if(!c||!confirm("رأی شما نهایی است. ثبت شود؟"))return;const b=e.currentTarget.querySelector("button");b.disabled=true;try{const r=await rpc("rvctl_vote_internal_v2",{p_candidate:c});msg(r.accepted?"رأی داخلی ثبت شد.":r.message||"دوره فعال نیست.");await loadVotes();}catch(e){msg("ثبت رأی ناموفق است؛ ممکن است قبلاً رأی داده باشید.",true);b.disabled=false;}};}
+ }catch(e){if(valid())box.textContent="دریافت رأی داخلی ممکن نشد.";}
+ if(!valid())return;
+ const manager=["owner","executive","manager","cashier"].includes(role);el("rvVoteManagement").classList.toggle("hide",!manager);el("rvVoteOwner").classList.toggle("hide",role!=="owner");el("rvVoteAddTable").classList.toggle("hide",role==="cashier");if(!manager)return;
+ try{const d=await rpc("rvctl_vote_manage_v2",{p_action:"list"});if(!valid())return;rvVoteTables=d.tables||[];rvVoteRoundId=d.round?.open?d.round.id:null;
+ el("rvVoteTables").innerHTML=rvVoteTables.map(t=>'<div class="row"><span>'+safe(t.area)+' · '+safe(t.label)+'</span><button class="outline action" type="button" data-vote-table="'+safe(t.id)+'">QR میز</button></div>').join("")||'<p class="muted mini">هنوز میزی ثبت نشده است.</p>';
+ el("rvVoteTables").querySelectorAll("[data-vote-table]").forEach(b=>b.onclick=()=>showVoteQR(b.dataset.voteTable));
+ el("rvVoteTableSelect").innerHTML='<option value="">انتخاب میز</option>'+rvVoteTables.map(t=>'<option value="'+safe(t.id)+'">'+safe(t.area)+' · '+safe(t.label)+'</option>').join("");
+ el("rvVoteIssue").classList.toggle("hide",!rvVoteRoundId||!rvVoteTables.length);
+ if(role==="owner"){
+ el("rvVoteRound").innerHTML=d.round?'<p>'+safe(d.round.label)+' · '+(d.round.open?"فعال":"پایان‌یافته")+' · پایان: '+safe(prettyFull(d.round.ends_at))+'</p>'+(d.round.open?'<button id="rvVoteClose" class="outline action">پایان دوره</button>':""):'<p class="muted">هنوز دوره‌ای شروع نشده است.</p>';
+ el("rvVoteStart").classList.toggle("hide",!!rvVoteRoundId);
+ el("rvVoteCandidates").innerHTML=(d.staff||[]).map(x=>'<label class="row"><span>'+safe(x.name)+' · '+safe(x.title)+'</span><input style="width:auto" type="checkbox" value="'+safe(x.id)+'"></label>').join("");
+ el("rvVoteResults").innerHTML='<h3>نتایج مستقل داخلی و مهمان</h3>'+(d.results||[]).map(x=>'<div class="row"><b>'+safe(x.name)+'</b><span>داخلی: '+Number(x.internal).toLocaleString("fa-IR")+' | مهمان: '+Number(x.guest).toLocaleString("fa-IR")+'</span></div>').join("");
+ if(el("rvVoteClose"))el("rvVoteClose").onclick=async()=>{if(!confirm("دوره بسته شود؟"))return;try{await rpc("rvctl_vote_manage_v2",{p_action:"close",p_round:rvVoteRoundId});await loadVotes();}catch(e){msg("بستن دوره ناموفق: "+(e.message||e),true);}};
+ }
+ }catch(e){if(valid())el("rvVoteTables").textContent="دریافت مدیریت رأی‌گیری ناموفق بود.";}
+}
+function showVoteQR(id){
+ const t=rvVoteTables.find(x=>x.id===id);if(!t)return;
+ const url="https://dokhtaran1-dot.github.io/sahand-flutter-app/#guest="+t.token;
+ const b=el("rvVoteQr");b.textContent="";b.classList.remove("hide");
+ if(window.QRCode)new window.QRCode(b,{text:url,width:240,height:240,colorDark:"#102b21",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel.M});
+ else b.textContent="نمایش QR در این دستگاه در دسترس نیست؛ لینک را کپی کنید.";
+ const link=el("rvVoteQrLink");link.innerHTML='<p>'+safe(t.area)+' · '+safe(t.label)+'</p><button class="outline action" type="button" data-copy-sheba="'+safe(url)+'">کپی لینک QR میز</button><button type="button" class="outline action" id="rvVoteQrSave">ذخیره QR</button>';wireCopyButtons(link);
+ el("rvVoteQrSave").onclick=()=>{const canvas=b.querySelector("canvas");if(!canvas){msg("تصویر QR آماده نیست.",true);return;}const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="RV-TABLE-QR.png";a.click();};
+ el("rvVoteTableSelect").value=id;
+}
+function setupVotes(){
+ el("rvVoteRefresh").onclick=loadVotes;
+ el("rvVoteStart").onsubmit=async e=>{e.preventDefault();if(role!=="owner")return;const ids=[...el("rvVoteCandidates").querySelectorAll("input:checked")].map(x=>x.value),label=el("rvVoteLabel").value.trim(),days=Number(el("rvVoteDays").value);if(ids.length<2||label.length<3||!Number.isInteger(days)||days<1||days>40){msg("عنوان، مدت ۱ تا ۴۰ روز و حداقل دو نامزد لازم است.",true);return;}if(!confirm("اسامی نامزدهای انتخاب‌شده به مهمانان دارای QR میز نمایش داده می‌شود. دوره شروع شود؟"))return;const b=e.currentTarget.querySelector("button");b.disabled=true;try{await rpc("rvctl_vote_manage_v2",{p_action:"start",p_label:label,p_end:new Date(Date.now()+days*86400000).toISOString(),p_candidates:ids});await loadVotes();msg("دوره فعال شد.");}catch(e){msg("شروع دوره ناموفق: "+(e.message||e),true);}finally{b.disabled=false;}};
+ el("rvVoteAddTable").onsubmit=async e=>{e.preventDefault();if(!["owner","executive","manager"].includes(role))return;const label=el("rvVoteTableLabel").value.trim(),area=el("rvVoteTableArea").value.trim();if(!label||!area)return;if(rvVoteTables.some(x=>x.label===label&&x.area===area)){msg("این میز قبلاً ثبت شده است.",true);return;}const b=e.currentTarget.querySelector("button");b.disabled=true;try{const r=await rpc("rvctl_table_add",{p_label:label,p_area:area});el("rvVoteTableLabel").value="";await loadVotes();showVoteQR(r.id);msg("میز ثبت شد.");}catch(e){msg("ثبت میز ناموفق: "+(e.message||e),true);}finally{b.disabled=false;}};
+ el("rvVoteIssue").onsubmit=async e=>{e.preventDefault();const table=el("rvVoteTableSelect").value,receipt=el("rvVoteReceipt").value.trim();if(!rvVoteRoundId||!table||receipt.length<2)return;const b=e.currentTarget.querySelector("button");b.disabled=true;el("rvVoteCode").textContent="";try{const r=await rpc("rvctl_vote_manage_v2",{p_action:"issue",p_round:rvVoteRoundId,p_table:table,p_receipt:receipt});el("rvVoteCode").innerHTML='<p>کد یک‌بارمصرف (فقط همین بار نمایش داده می‌شود)</p><b dir="ltr">'+safe(r.code)+'</b><button type="button" class="outline action" data-copy-sheba="'+safe(r.code)+'">کپی کد</button>';wireCopyButtons(el("rvVoteCode"));el("rvVoteReceipt").value="";}catch(e){msg("صدور کد ناموفق؛ فاکتور ممکن است قبلاً کد دریافت کرده باشد.",true);}finally{b.disabled=false;}};
+}
+
 let orgChartItems=[];
 function roleManagement(){return ["owner","executive"].includes(role);}
 function staffOptionHtml(x){return '<option value="'+safe(x.id)+'">'+safe(x.name)+' · '+safe(x.title)+'</option>';}
