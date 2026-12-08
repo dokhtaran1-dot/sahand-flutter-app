@@ -68,6 +68,7 @@ class _WelcomePageState extends State<WelcomePage> {
       backgroundColor: Colors.black,
       body: RcArtworkViewport(
         artWidth: _designWidth, artHeight: _designHeight,
+        fitScreen: true, backdropAsset: 'assets/image/Welcome.png',
         child: Builder(builder: (context) {
             const scale = 1.0;
             final canvasWidth = _designWidth;
@@ -77,7 +78,7 @@ class _WelcomePageState extends State<WelcomePage> {
                   children: [
                     Image.asset(
                       'assets/image/Welcome.png',
-                      fit: BoxFit.cover,
+                      fit: BoxFit.fill,
                       alignment: Alignment.center,
                       filterQuality: FilterQuality.high,
                       gaplessPlayback: true,

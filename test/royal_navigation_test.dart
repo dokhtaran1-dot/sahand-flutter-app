@@ -107,6 +107,7 @@ void main() {
     await loadImages(tester, tester.element(find.byType(HomePage)), ['assets/image/R1_home_palace_live.png', 'assets/image/R1_sc_atlas.png']);
     expect(tester.takeException(), isNull);
     expect(tester.getRect(find.byKey(const Key('home:full-viewport'))).height, closeTo(844, .01));
+    expect(find.byKey(const Key('home:riyal-store')), findsOneWidget);
     // Visual anchor: the separate SC texture must exist for vertical-axis spin.
     expect(find.byKey(const Key('orb:SC')), findsOneWidget);
     for (final portal in ['RM', 'RC', 'RV', 'SC', 'RE', 'RS', 'RH']) {

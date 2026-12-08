@@ -69,6 +69,7 @@ class _HomePageState extends State<HomePage> {
     backgroundColor: const Color(0xFF030B08),
     body: RcArtworkViewport(
       key: const Key('home:full-viewport'), artWidth: width, artHeight: height,
+      fitScreen: true, backdropAsset: art,
       child: ClipRect(child: Stack(children: [
         const Positioned.fill(child: Image(image: AssetImage(art),
           fit: BoxFit.fill, filterQuality: FilterQuality.high, excludeFromSemantics: true)),
@@ -89,7 +90,10 @@ class _HomePageState extends State<HomePage> {
           child: IconButton(tooltip: 'Menu', onPressed: menu,
             icon: const Icon(Icons.menu, color: Color(0xFFFFDC91), size: 43))),
         zone(28, 1415, 185, 124, 'Home', () {}),
-        zone(214, 1415, 188, 124, 'Explore', () => open(6)),
+        Positioned(left: 216, top: 1419, width: 184, height: 110,
+          child: RoyalStoreNavButton(key: const Key('home:riyal-store'),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const RoyalLoyaltyPage())))),
         zone(403, 1415, 188, 124, 'Royal Club', () => open(1)),
         zone(593, 1415, 188, 124, 'Reservations', () => open(2)),
         zone(782, 1415, 185, 124, 'Profile', () => Navigator.of(context).push(

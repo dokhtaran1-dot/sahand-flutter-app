@@ -8,7 +8,6 @@ import 'royal_rewards_page.dart';
 import 'royal_club_membership_page.dart';
 import 'royal_club_privileges_page.dart';
 import 'royal_club_photo_album_page.dart';
-import 'royal_club_explore_page.dart';
 import 'royal_club_profile_page.dart';
 import 'royal_prize_tv.dart';
 import 'royal_loyalty_page.dart';
@@ -53,12 +52,6 @@ class RoyalClubGamePage extends StatelessWidget {
   void _openPhotoAlbum(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const RoyalClubPhotoAlbumPage()),
-    );
-  }
-
-  void _openExplore(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const RoyalClubExplorePage()),
     );
   }
 
@@ -207,17 +200,7 @@ class RoyalClubGamePage extends StatelessWidget {
           RcArtworkViewport(
             artWidth: _artWidth,
             artHeight: _artHeight,
-            footer: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
-              child: Material(color: Colors.transparent, child: Ink(
-                decoration: RcStyle.panel(radius: 18),
-                child: InkWell(onTap: () => _openStore(context), borderRadius: BorderRadius.circular(18),
-                  child: const ListTile(leading: Icon(Icons.confirmation_number_outlined, color: RcStyle.gold),
-                    title: Text('تعرفه و فروشگاه تیکت', textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                    subtitle: Text('ROYAL GAME STORE', style: TextStyle(color: RcStyle.gold)),
-                    trailing: Icon(Icons.chevron_right, color: RcStyle.gold))),
-              )),
-            ),
+            fitScreen: true,
             child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -269,9 +252,9 @@ class RoyalClubGamePage extends StatelessWidget {
                     // Right Top 10 TV
                     Positioned(
                       left: 480,
-                      top: 650,
-                      width: 441,
-                      height: 485,
+                      top: 662,
+                      width: 432,
+                      height: 458,
                       child: _RcMonthlyBoard(onTap: () => _openRewards(context)),
                     ),
 
@@ -322,13 +305,14 @@ class RoyalClubGamePage extends StatelessWidget {
                       ),
                     ),
 
-                    // Bottom Explore
+                    // The store replaces Explore at the existing center position.
                     Positioned(
-                      left: 300,
-                      top: 1440,
-                      width: 340,
-                      height: 190,
-                      child: _TapZone(onTap: () => _openExplore(context)),
+                      left: 350,
+                      top: 1472,
+                      width: 240,
+                      height: 125,
+                      child: RoyalStoreNavButton(key: const Key('rc:riyal-store'),
+                        burgundy: true, onTap: () => _openStore(context)),
                     ),
 
                     // Bottom Profile
@@ -453,13 +437,11 @@ class _RcMonthlyBoardState extends State<_RcMonthlyBoard> {
   }
   @override
   Widget build(BuildContext context) => Material(
-    color: const Color(0xFF061A12),
-    borderRadius: BorderRadius.circular(24),
+    color: const Color(0xFF150708),
+    borderRadius: BorderRadius.circular(26),
     child: InkWell(onTap: widget.onTap, borderRadius: BorderRadius.circular(24),
       child: Container(
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: RcStyle.gold,width:3),
-          gradient: RcStyle.cardGradient),
+        decoration: RoyalPrizeTv.panelDecoration(),
         padding: const EdgeInsets.all(14),
         child: StreamBuilder<Map<String,dynamic>>(stream:_status,builder:(context,snapshot){
           final data=snapshot.data??<String,dynamic>{};

@@ -5,6 +5,23 @@ import 'package:flutter/material.dart';
 class RoyalPrizeTv extends StatefulWidget {
   final VoidCallback? onOpenRewards;
 
+  static BoxDecoration panelDecoration() => BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: const Color(0xFFE8C36A), width: 2.5),
+          gradient: const RadialGradient(
+            center: Alignment(0, -.25),
+            radius: 1.15,
+            colors: [
+              Color(0xFF33150D),
+              Color(0xFF150708),
+              Color(0xFF050505),
+            ],
+          ),
+          boxShadow: const [
+            BoxShadow(color: Color(0x668C5C18), blurRadius: 24),
+          ],
+        );
+
   const RoyalPrizeTv({super.key, this.onOpenRewards});
 
   @override
@@ -104,22 +121,7 @@ class _RoyalPrizeTvState extends State<RoyalPrizeTv> {
     return ClipRRect(
       borderRadius: BorderRadius.circular(26),
       child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: _gold, width: 2.5),
-          gradient: const RadialGradient(
-            center: Alignment(0, -.25),
-            radius: 1.15,
-            colors: [
-              Color(0xFF33150D),
-              Color(0xFF150708),
-              Color(0xFF050505),
-            ],
-          ),
-          boxShadow: const [
-            BoxShadow(color: Color(0x668C5C18), blurRadius: 24),
-          ],
-        ),
+        decoration: RoyalPrizeTv.panelDecoration(),
         child: Stack(
           children: [
             Positioned.fill(

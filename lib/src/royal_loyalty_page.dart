@@ -22,12 +22,12 @@ class RoyalLoyaltyPage extends StatelessWidget {
   Widget build(BuildContext context) => RcScaffold(
     appBar: AppBar(title: const Text('ROYAL ONE • CLUB')),
     body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('ROYAL GAME STORE', textAlign: TextAlign.center, style: TextStyle(color: RcStyle.gold, fontSize: 24, fontFamily: 'serif')),
+      const Text('RIYAL STORE', textAlign: TextAlign.center, style: TextStyle(color: RcStyle.gold, fontSize: 24, fontFamily: 'serif')),
       const Text('تعرفه و فروشگاه تیکت', textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white, fontSize: 20)),
       const SizedBox(height: 8),
       const Text('پیش‌نمایش طرح تخفیف ثابت ۱۰٪ اعضا؛ هنوز فعال نشده است.', textAlign: TextAlign.center, textDirection: TextDirection.rtl),
       const SizedBox(height: 12),
-      const Text('ROYAL GAME STORE', textAlign: TextAlign.center, style: TextStyle(color: RcStyle.gold, fontSize: 20)),
+      const Text('RIYAL STORE', textAlign: TextAlign.center, style: TextStyle(color: RcStyle.gold, fontSize: 20)),
       const Text('پیش‌نمایش پک‌های سرگرمی — خرید غیرفعال', textAlign: TextAlign.center, textDirection: TextDirection.rtl),
       const SizedBox(height: 8),
       for (final pack in packs)

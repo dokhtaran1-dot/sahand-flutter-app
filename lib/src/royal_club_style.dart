@@ -158,13 +158,25 @@ class RcArtworkViewport extends StatelessWidget {
   final double artHeight;
   final Widget child;
   final Widget? footer;
+  final bool fitScreen;
+  final String? backdropAsset;
   const RcArtworkViewport({
-    super.key, required this.artWidth, required this.artHeight, required this.child, this.footer,
+    super.key, required this.artWidth, required this.artHeight, required this.child, this.footer, this.fitScreen = false, this.backdropAsset,
   });
 
   @override
   Widget build(BuildContext context) => SafeArea(
     child: LayoutBuilder(builder: (context, viewport) {
+      if (fitScreen) {
+        return SizedBox.expand(child: Stack(fit: StackFit.expand, children: [
+          if (backdropAsset != null)
+            ColorFiltered(colorFilter: const ColorFilter.mode(Color(0xB3000000), BlendMode.darken),
+              child: Image.asset(backdropAsset!, fit: BoxFit.cover, filterQuality: FilterQuality.high,
+                excludeFromSemantics: true)),
+          Center(child: FittedBox(fit: BoxFit.contain,
+            child: SizedBox(width: artWidth, height: artHeight, child: child))),
+        ]));
+      }
       final width = viewport.maxWidth;
       final height = width * artHeight / artWidth;
       return SingleChildScrollView(
@@ -189,5 +201,31 @@ class RcArtworkViewport extends StatelessWidget {
         ),
       );
     }),
+  );
+}
+
+// A live button replaces the printed Explore tile without editing the approved artwork.
+class RoyalStoreNavButton extends StatelessWidget {
+  final VoidCallback onTap;
+  final bool burgundy;
+  const RoyalStoreNavButton({super.key, required this.onTap, this.burgundy = false});
+  @override
+  Widget build(BuildContext context) => Semantics(button: true, label: 'RIYAL STORE',
+    child: Material(color: Colors.transparent, child: Ink(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(colors: burgundy
+          ? const [Color(0xFF510B13), Color(0xFF160609), Color(0xFF35080D)]
+          : const [Color(0xFF123D29), Color(0xFF03150D), Color(0xFF092C20)]),
+        border: Border.all(color: RcStyle.gold, width: 1.8)),
+      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(20),
+        child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(Icons.card_giftcard_rounded, color: RcStyle.gold, size: 43),
+          SizedBox(height: 4),
+          Text('RIYAL STORE', maxLines: 1,
+            style: TextStyle(color: RcStyle.gold, fontFamily: 'serif', fontSize: 24,
+              fontWeight: FontWeight.w600)),
+        ])),
+    )),
   );
 }
