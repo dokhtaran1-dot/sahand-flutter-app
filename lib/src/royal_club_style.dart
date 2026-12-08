@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// Shared visual identity for the Royal Club internal pages.
@@ -11,14 +12,17 @@ class RcStyle {
     stops: [0, .30, .78, 1],
   );
   static BoxDecoration panel({double radius = 23}) => BoxDecoration(
-    gradient: cardGradient,
+    gradient: const LinearGradient(begin: Alignment.topLeft,end: Alignment.bottomRight,
+      colors:[Color(0xFF174D36),Color(0xFF092C20),Color(0xFF020B08),Color(0xFF14402C)],
+      stops:[0,.30,.71,1]),
     borderRadius: BorderRadius.circular(radius),
-    border: Border.all(color: const Color(0xFFD8B16A), width: 1.4),
+    border: Border.all(color: const Color(0xFFE4BF77),width:1.5),
     boxShadow: const [
-      BoxShadow(color: Color(0x99000000), blurRadius: 22, offset: Offset(0, 9)),
-      BoxShadow(color: Color(0x30E8C36A), blurRadius: 9),
+      BoxShadow(color:Color(0xBB000000),blurRadius:18,offset:Offset(0,7)),
+      BoxShadow(color:Color(0x35D9AE62),blurRadius:7),
     ],
   );
+
 }
 
 class RcScaffold extends StatelessWidget {
@@ -55,6 +59,7 @@ class RcScaffold extends StatelessWidget {
       appBar: appBar,
       body: Stack(fit: StackFit.expand, children: [
         const IgnorePointer(child: _RcBackground()),
+        const IgnorePointer(child: CustomPaint(painter: RcMarblePainter())),
         body,
       ]),
     ),
@@ -237,15 +242,78 @@ class RcLuxuryEmblem extends StatelessWidget {
   const RcLuxuryEmblem({super.key, required this.icon, this.size = 50, this.accent = RcStyle.gold});
   @override
   Widget build(BuildContext context) => Container(
-    width: size, height: size,
-    decoration: BoxDecoration(shape: BoxShape.circle,
-      gradient: const RadialGradient(center: Alignment(-.35,-.45),
-        colors: [Color(0xFF325745), Color(0xFF0A1B13), Color(0xFF020B07)]),
-      border: Border.all(color: accent, width: 1.5),
-      boxShadow: [BoxShadow(color: accent.withOpacity(.2), blurRadius: 9)]),
-    child: Center(child: Container(width: size-8,height: size-8,
-      decoration: BoxDecoration(shape: BoxShape.circle,
-        border: Border.all(color: accent.withOpacity(.35))),
-      child: Icon(icon,size: size*.49,color: accent))),
+    width:size,height:size,
+    decoration: BoxDecoration(shape:BoxShape.circle,
+      gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
+        colors:[const Color(0xFF594320),accent,const Color(0xFFFFF4D6),const Color(0xFF725322),accent],
+        stops:const [0,.25,.40,.65,1]),
+      boxShadow:[BoxShadow(color:accent.withOpacity(.27),blurRadius:12),
+        const BoxShadow(color:Color(0xCC000000),blurRadius:8,offset:Offset(0,4))]),
+    padding:EdgeInsets.all(size*.045),
+    child:Container(decoration:BoxDecoration(shape:BoxShape.circle,
+      gradient:const RadialGradient(center:Alignment(-.4,-.5),
+        colors:[Color(0xFF315843),Color(0xFF092016),Color(0xFF010704)]),
+      border:Border.all(color:const Color(0xFF594320),width:1.2)),
+      padding:EdgeInsets.all(size*.065),
+      child:Container(decoration:BoxDecoration(shape:BoxShape.circle,
+        border:Border.all(color:accent.withOpacity(.8),width:.8)),
+        child:ShaderMask(blendMode:BlendMode.srcIn,shaderCallback:(r)=>LinearGradient(
+          begin:Alignment.topCenter,end:Alignment.bottomCenter,
+          colors:[const Color(0xFFFFF8E8),accent,const Color(0xFF8A612B),accent]).createShader(r),
+          child:Icon(icon,color:Colors.white,size:size*.48)))),
   );
+}
+
+/// Decorative vector details stay sharp at any screen density.
+class RcMarblePainter extends CustomPainter {
+  const RcMarblePainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final random = math.Random(731);
+    for (var i=0;i<17;i++) {
+      final y = random.nextDouble()*size.height;
+      final path=Path()..moveTo(0,y);
+      for (var k=1;k<=8;k++) {
+        final x=size.width*k/8;
+        final yy=y+x*.47+math.sin(k*1.7+i)*size.height*.035;
+        path.lineTo(x,yy);
+      }
+      canvas.drawPath(path,Paint()..color=const Color(0x0CDCB36A)..style=PaintingStyle.stroke..strokeWidth=3);
+      canvas.drawPath(path,Paint()..color=const Color(0x23D7B775)..style=PaintingStyle.stroke..strokeWidth=.45);
+    }
+  }
+  @override
+  bool shouldRepaint(covariant RcMarblePainter oldDelegate)=>false;
+}
+
+class RcJewelledFrame extends CustomPainter {
+  final Color metal;
+  const RcJewelledFrame({this.metal=RcStyle.gold});
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect=Offset.zero&size;
+    final metallic=LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
+      colors:[const Color(0xFF594320),metal,const Color(0xFFFFF4D6),
+        const Color(0xFF715021),metal,const Color(0xFFFFE9B2)],
+      stops:const [0,.16,.28,.52,.76,1]).createShader(rect);
+    final stroke=Paint()..shader=metallic..style=PaintingStyle.stroke;
+    if(size.width<24||size.height<24)return;
+    for(final inset in [1.5,5.0]) {
+      stroke.strokeWidth=inset==1.5?2.3:.65;
+      canvas.drawRRect(RRect.fromRectAndRadius(rect.deflate(inset),const Radius.circular(17)),stroke);
+    }
+    stroke.strokeWidth=1.1;
+    for(final x in [9.0,size.width-9]) {
+      for(final y in [9.0,size.height-9]) {
+        final dx=x<size.width/2?1.0:-1.0;
+        final dy=y<size.height/2?1.0:-1.0;
+        final path=Path()..moveTo(x,y+dy*15)..quadraticBezierTo(x+dx*2,y+dy*2,x+dx*15,y);
+        canvas.drawPath(path,stroke);
+        canvas.drawPath(Path()..moveTo(x+dx*5,y)..lineTo(x+dx*9,y+dy*4)
+          ..lineTo(x+dx*5,y+dy*8)..lineTo(x+dx,y+dy*4)..close(),Paint()..shader=metallic);
+      }
+    }
+  }
+  @override
+  bool shouldRepaint(covariant RcJewelledFrame oldDelegate)=>oldDelegate.metal!=metal;
 }

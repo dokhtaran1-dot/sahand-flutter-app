@@ -101,23 +101,25 @@ class _RoyalLoyaltyPageState extends State<RoyalLoyaltyPage> {
 class _StoreHeader extends StatelessWidget {
   const _StoreHeader();
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-    decoration: RcStyle.panel(radius: 20),
-    child: const Row(children: [
-      RcLuxuryEmblem(icon: Icons.card_giftcard_rounded, size: 64),
-      SizedBox(width: 14),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('THE ROYAL COLLECTION', style: TextStyle(
-          color: RcStyle.gold, fontFamily: 'serif', fontSize: 16, letterSpacing: 1.4)),
-        SizedBox(height: 5),
-        Text('فروشگاه اختصاصی رویال', textDirection: TextDirection.rtl,
-          style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-        SizedBox(height: 4),
-        Text('۱۰٪ تخفیف پیشنهادی اعضا', textDirection: TextDirection.rtl,
-          style: TextStyle(color: RcStyle.gold, fontSize: 12)),
-      ])),
-    ]),
+  Widget build(BuildContext context) => CustomPaint(
+    foregroundPainter:const RcJewelledFrame(),
+    child:Container(
+      padding:const EdgeInsets.fromLTRB(17,12,17,12),
+      decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),
+        gradient:const RadialGradient(center:Alignment(-.8,-1),radius:1.7,
+          colors:[Color(0xFF225E40),Color(0xFF071F15),Color(0xFF010906)])),
+      child:const Row(children:[
+        RcLuxuryEmblem(icon:Icons.card_giftcard_rounded,size:72),
+        SizedBox(width:13),
+        Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text('ROYAL STORE',style:TextStyle(color:RcStyle.gold,fontFamily:'serif',fontSize:23,letterSpacing:2)),
+          Text('THE PRIVATE COLLECTION',style:TextStyle(color:Color(0xFFF0E0BD),fontSize:10,letterSpacing:1.4)),
+          SizedBox(height:5),
+          Text('فروشگاه اختصاصی رویال',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white,fontSize:14)),
+          Text('۱۰٪ تخفیف پیشنهادی اعضا',textDirection:TextDirection.rtl,style:TextStyle(color:RcStyle.gold,fontSize:11)),
+        ])),
+      ]),
+    ),
   );
 }
 
@@ -152,38 +154,52 @@ class _PackCard extends StatelessWidget {
     final pack = RoyalLoyaltyPage.packs[index];
     final accent = accents[index];
     final icon = [Icons.confirmation_number_outlined,Icons.workspace_premium_outlined,Icons.diamond_outlined][index];
-    final identity = Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      RcLuxuryEmblem(icon: icon, size: wide ? 74 : 50, accent: accent),
-      const SizedBox(height: 5),
-      FittedBox(fit: BoxFit.scaleDown, child: Text(pack.$1, style: TextStyle(
-        color: accent,fontFamily: 'serif',fontSize: 17,fontWeight: FontWeight.w700,letterSpacing: 1.2))),
+    final identity = Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+      RcLuxuryEmblem(icon:icon,size:wide?90:58,accent:accent),
+      const SizedBox(height:5),
+      FittedBox(fit:BoxFit.scaleDown,child:Text(pack.$1,style:TextStyle(
+        color:accent,fontFamily:'serif',fontSize:16,fontWeight:FontWeight.w700,letterSpacing:1.4))),
+      Text('ROYAL EDITION',style:TextStyle(color:accent.withOpacity(.85),fontSize:7,letterSpacing:1.1)),
     ]);
-    final prices = Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-      Text('${RoyalLoyaltyPage.money(pack.$3)} تیکت سرگرمی',textDirection: TextDirection.rtl,
-        style: TextStyle(color: accent,fontSize: 19,fontWeight: FontWeight.w800)),
-      const SizedBox(height: 3),
-      Text('قیمت عادی: ${RoyalLoyaltyPage.money(pack.$2)} تومان',textDirection: TextDirection.rtl,
-        style: const TextStyle(color: Colors.white70,fontSize: 12)),
-      const SizedBox(height: 3),
-      Text('قیمت اعضا: ${RoyalLoyaltyPage.money(RoyalLoyaltyPage.memberPrice(pack.$2))} تومان',
-        textDirection: TextDirection.rtl,style: TextStyle(color: accent,fontSize: 15,fontWeight: FontWeight.w800)),
+    final prices=Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.end,children:[
+      Row(mainAxisAlignment:MainAxisAlignment.end,children:[
+        Text('تیکت سرگرمی',style:TextStyle(color:accent,fontSize:10,letterSpacing:.8)),
+        const SizedBox(width:7),
+        Text(RoyalLoyaltyPage.money(pack.$3),style:TextStyle(color:accent,fontFamily:'serif',fontSize:28,fontWeight:FontWeight.w800,height:1)),
+      ]),
+      const SizedBox(height:4),
+      Text('قیمت عادی: ${RoyalLoyaltyPage.money(pack.$2)} تومان',textDirection:TextDirection.rtl,
+        style:const TextStyle(color:Colors.white70,fontSize:11)),
+      const SizedBox(height:4),
+      Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:5),
+        decoration:BoxDecoration(borderRadius:BorderRadius.circular(7),
+          gradient:LinearGradient(colors:[accent.withOpacity(.18),const Color(0x88000000)]),
+          border:Border.all(color:accent.withOpacity(.5),width:.7)),
+        child:Text('اعضا: ${RoyalLoyaltyPage.money(RoyalLoyaltyPage.memberPrice(pack.$2))} تومان',
+          textDirection:TextDirection.rtl,style:TextStyle(color:accent,fontSize:14,fontWeight:FontWeight.w800))),
     ]);
-    return Container(key: ValueKey('store:pack:${pack.$1}'),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(begin: Alignment.topLeft,end: Alignment.bottomRight,colors: palettes[index]),
-        border: Border.all(color: accent,width: 1.5),
-        boxShadow: [BoxShadow(color: accent.withOpacity(.16),blurRadius: 12),
-          const BoxShadow(color: Color(0x99000000),blurRadius: 12,offset: Offset(0,5))]),
-      padding: const EdgeInsets.all(10),
-      child: wide ? Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly,children: [
-        identity,Divider(color: accent.withOpacity(.45)),prices,
-      ]) : Row(children: [
-        SizedBox(width: 95,child: identity),
-        Container(width: 1, height: 72,color: accent.withOpacity(.35)),
-        const SizedBox(width: 9),
-        Expanded(child: prices),
-      ]));
+    return CustomPaint(foregroundPainter:RcJewelledFrame(metal:accent),
+      child:Container(key:ValueKey('store:pack:${pack.$1}'),
+        decoration:BoxDecoration(
+          borderRadius:BorderRadius.circular(20),
+          gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:palettes[index]),
+          boxShadow:[BoxShadow(color:accent.withOpacity(.23),blurRadius:11),
+            const BoxShadow(color:Color(0xCC000000),blurRadius:13,offset:Offset(0,5))]),
+        child:ClipRRect(borderRadius:BorderRadius.circular(20),child:Stack(fit:StackFit.expand,children:[
+          const CustomPaint(painter:RcMarblePainter()),
+          Padding(padding:const EdgeInsets.all(12),
+            child:wide?Column(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
+              identity,Divider(color:accent.withOpacity(.55)),prices,
+            ]):Row(children:[
+              SizedBox(width:96,child:identity),
+              Container(width:1,height:70,decoration:BoxDecoration(gradient:LinearGradient(
+                begin:Alignment.topCenter,end:Alignment.bottomCenter,
+                colors:[Colors.transparent,accent,Colors.transparent]))),
+              const SizedBox(width:10),Expanded(child:prices),
+            ])),
+        ])),
+      ),
+    );
   }
 }
 
