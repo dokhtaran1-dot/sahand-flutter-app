@@ -43,6 +43,8 @@ class _RoyalPrizeTvState extends State<RoyalPrizeTv> {
       'BURGUNDY',
       'https://www.fkaysmartphone.co.ke/web/image/625029-c40cb6ec/apple-iphone-18-pro-max-11.jpg',
     ),
+    _Prize('Galaxy Z Fold8 Ultra','VIOLET SHADOW','https://cdn.shopify.com/s/files/1/0024/9803/5810/files/Fold8_Ultra_54d709ea-e61a-4d28-9814-ff49da2ede79.png?v=1784173266&width=1280'),
+    _Prize('Galaxy S26 Ultra','BLACK','https://cdn.shopify.com/s/files/1/0641/9388/8321/files/50097863_1045908.png?v=1772440243'),
     _Prize(
       'Galaxy Z Fold8',
       'GRAPHITE',
@@ -368,7 +370,7 @@ class _DiscountCard extends StatelessWidget {
               border: Border.all(color: _gold),
             ),
             child: const Text(
-              'جایزه اختصاصی اعضای رویال کلاب',
+              'پیشنهاد ویژه؛ هنوز فعال نیست',
               textDirection: TextDirection.rtl,
               style: TextStyle(color: Colors.white, fontSize: 11),
             ),

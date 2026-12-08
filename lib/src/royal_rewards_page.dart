@@ -21,6 +21,12 @@ class RoyalRewardsPage extends StatelessWidget {
     _Reward('Galaxy S26 Ultra', '۶۵٬۰۰۰', Icons.smartphone_rounded, 'SAMSUNG', 'جایزه ویژه'),
     _Reward('Galaxy Z Flip7', '۴۵٬۰۰۰', Icons.flip_to_front_rounded, 'SAMSUNG', 'جایزه ویژه'),
     _Reward('PlayStation 5', '۳۰٬۰۰۰', Icons.sports_esports_rounded, 'SONY', 'جایزه ویژه'),
+    _Reward('Galaxy Z Fold8', '', Icons.tablet_android_rounded, 'SAMSUNG', 'تعرفه تعیین نشده'),
+    _Reward('Galaxy Z Flip8', '', Icons.flip_to_front_rounded, 'SAMSUNG', 'تعرفه تعیین نشده'),
+    _Reward('iPhone 17', '', Icons.phone_iphone_rounded, 'APPLE', 'تعرفه تعیین نشده'),
+    _Reward('iPhone 17 Pro Max', '', Icons.phone_iphone_rounded, 'APPLE', 'تعرفه تعیین نشده'),
+    _Reward('PS5 HD Camera', '', Icons.camera_alt_outlined, 'SONY', 'تعرفه تعیین نشده'),
+    _Reward('DJI Avata 2', '', Icons.flight_outlined, 'DJI', 'تعرفه تعیین نشده'),
   ];
 
   static const List<_Reward> more = [
@@ -30,7 +36,7 @@ class RoyalRewardsPage extends StatelessWidget {
         'ROYAL VILLAGE', 'پذیرایی'),
     _Reward('سورپرایز میز', '۳۵۰', Icons.celebration_outlined,
         'ROYAL VILLAGE', 'تجربه'),
-    _Reward('تردستی دونفره', '۵۰۰', Icons.auto_awesome_rounded,
+    _Reward('ذهن‌خوانی دونفره', '۵۰۰', Icons.auto_awesome_rounded,
         'ROYAL VILLAGE', 'تجربه'),
     _Reward('ارتقای VIP', '۷۵۰', Icons.star_border_rounded,
         'ROYAL CLUB', 'VIP'),
@@ -43,144 +49,34 @@ class RoyalRewardsPage extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    return RcScaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: dark,
-        foregroundColor: gold,
-        centerTitle: true,
-        title: const Text('ROYAL REWARDS',
-            style: TextStyle(letterSpacing: 2, fontWeight: FontWeight.w700)),
-      ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0x66103A2B), Color(0x33041B12), Colors.transparent],
-          ),
-        ),
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-            children: [
-              Container(
-                padding: const EdgeInsets.fromLTRB(18, 25, 18, 22),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                      colors: [Color(0xFF245343), Color(0xFF061F16)]),
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: gold, width: 1),
-                ),
-                child: const Column(
-                  children: [
-                    Icon(Icons.workspace_premium_rounded, color: gold, size: 58),
-                    SizedBox(height: 10),
-                    Text('ROYAL CLUB',
-                        style: TextStyle(color: gold, letterSpacing: 4,
-                            fontSize: 16)),
-                    SizedBox(height: 6),
-                    Text('جوایز رویال',
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(color: Colors.white,
-                            fontSize: 25, fontWeight: FontWeight.w800)),
-                    SizedBox(height: 12),
-                    Text('۱۲ ماه، ۱۲ قهرمان',
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(color: Colors.white70, fontSize: 15)),
-                    SizedBox(height: 10),
-                    Text('هر ماه فقط نفر اول: ۲۰٬۰۰۰ تیکت، پس از فعال‌سازی مسابقه.',
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(color: gold, fontSize: 13)),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 28),
-              const _MonthlyGiftPanel(),
-              const SizedBox(height: 24),
-              const _SectionTitle(
-                english: 'GRAND REWARDS',
-                persian: 'جوایز قابل انتخاب با تیکت',
-                icon: Icons.diamond_outlined,
-              ),
-              const SizedBox(height: 8),
-              const Text('آستانه‌های پیشنهادی کاتالوگ؛ دریافت واقعی پس از تأیید موجودی و فعال‌سازی سامانه.',
-                textDirection: TextDirection.rtl, textAlign: TextAlign.right,
-                style: TextStyle(color: Colors.white60, fontSize: 12)),
-              const SizedBox(height: 12),
-              for (final reward in grand)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Container(
-                    decoration: RcStyle.panel(radius: 18),
-                    child: ListTile(
-                      leading: RcLuxuryEmblem(icon: reward.icon, size: 48),
-                      title: Text(reward.name, style: const TextStyle(color: Colors.white)),
-                      subtitle: Text('${reward.tickets} RC TICKETS',
-                        style: const TextStyle(color: RcStyle.gold)),
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 16),
-              const _SectionTitle(
-                english: 'MORE REWARDS',
-                persian: 'جوایز و تجربه‌های رویال',
-                icon: Icons.card_giftcard_outlined,
-              ),
-              const SizedBox(height: 12),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: more.length,
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 260,
-                  mainAxisSpacing: 11,
-                  crossAxisSpacing: 11,
-                  mainAxisExtent: 145,
-                ),
-                itemBuilder: (context, index) =>
-                    _SmallPrizeCard(reward: more[index]),
-              ),
-              const SizedBox(height: 26),
-              Container(
-                padding: const EdgeInsets.all(17),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF092B1F),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: gold.withOpacity(.45)),
-                ),
-                child: const Column(
-                  children: [
-                    Text('SILVER  •  GOLD  •  BLACK  •  DIAMOND',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: gold,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.2, fontSize: 12)),
-                    SizedBox(height: 9),
-                    Text('سطح عضویت بر پایه مجموع تیکت‌های کسب‌شده است و با خرج کردن کاهش نمی‌یابد.',
-                        textDirection: TextDirection.rtl,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white70,
-                            fontSize: 13, height: 1.6)),
-                    SizedBox(height: 12),
-                    Text(
-                      'این صفحه پیش‌نمایش کاتالوگ است. دریافت جایزه پس از فعال‌سازی کیف تیکت امن، اعلام شرایط و تأیید موجودی انجام می‌شود. تیکت ارزش نقدی ندارد.',
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white54,
-                          fontSize: 12, height: 1.6),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => DefaultTabController(
+    length:3,
+    child:RcScaffold(
+      appBar:AppBar(title:const Text('ROYAL REWARDS')),
+      body:SafeArea(child:Column(children:[
+        Padding(padding:const EdgeInsets.fromLTRB(12,6,12,8),
+          child:CustomPaint(foregroundPainter:const RcJewelledFrame(),
+            child:Container(decoration:RcStyle.panel(radius:19),padding:const EdgeInsets.all(12),
+              child:const Row(children:[
+                RcLuxuryEmblem(icon:Icons.diamond_outlined,size:48),
+                SizedBox(width:12),
+                Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                  Text('THE ROYAL TREASURY',style:TextStyle(color:RcStyle.gold,fontFamily:'serif',fontSize:18,letterSpacing:1)),
+                  Text('گنجینه اختصاصی رویال',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white,fontSize:13)),
+                ])),
+              ])))),
+        const TabBar(labelColor:RcStyle.gold,unselectedLabelColor:Colors.white70,
+          indicatorColor:RcStyle.gold,dividerColor:Color(0x55E8C36A),tabs:[
+            Tab(text:'جوایز بزرگ'),Tab(text:'تجربه‌ها'),Tab(text:'قهرمان ماه'),
+          ]),
+        const Expanded(child:TabBarView(children:[
+          _RewardGallery(items:grand,products:true),
+          _RewardGallery(items:more,products:false),
+          SingleChildScrollView(padding:EdgeInsets.all(12),child:_MonthlyGiftPanel()),
+        ])),
+      ])),
+    ),
+  );
 }
 
 class _Reward {
@@ -191,45 +87,6 @@ class _Reward {
   final String badge;
   const _Reward(this.name, this.tickets, this.icon,
       this.brand, this.badge);
-}
-
-class _SectionTitle extends StatelessWidget {
-  final String english;
-  final String persian;
-  final IconData icon;
-  const _SectionTitle({
-    required this.english,
-    required this.persian,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      textDirection: TextDirection.rtl,
-      children: [
-        Icon(icon, color: RoyalRewardsPage.gold, size: 29),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(english,
-                  textAlign: TextAlign.right,
-                  style: const TextStyle(color: RoyalRewardsPage.gold,
-                      fontWeight: FontWeight.w800, letterSpacing: 1.8,
-                      fontSize: 15)),
-              Text(persian,
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.right,
-                  style: const TextStyle(color: Colors.white70,
-                      fontSize: 13)),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _MonthlyGiftPanel extends StatelessWidget {
@@ -243,7 +100,7 @@ class _MonthlyGiftPanel extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Icon(Icons.card_giftcard_rounded, color: RcStyle.gold, size: 52),
+        const RcLuxuryEmblem(icon:Icons.emoji_events_rounded,size:72),
         const SizedBox(height: 10),
         const Text('ROYAL MONTHLY CHAMPION', textAlign: TextAlign.center,
           style: TextStyle(color: RcStyle.gold, fontSize: 22, fontFamily: 'serif', letterSpacing: 1.4)),
@@ -258,18 +115,12 @@ class _MonthlyGiftPanel extends StatelessWidget {
           textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white70)),
         const SizedBox(height: 16),
         const Divider(color: RcStyle.gold),
-        const Text('شرایط پیشنهادی مسابقه ماهانه', textDirection: TextDirection.rtl,
-          textAlign: TextAlign.right, style: TextStyle(color: RcStyle.gold, fontSize: 16)),
-        const SizedBox(height: 8),
-        const Text(
-          'شرکت رایگان برای اعضا؛ برنده بر اساس عملکرد در مسابقه مهارتی مستقل و پس از بررسی نتایج تعیین می‌شود. خرید پک، تیکت پولی و امتیاز بازی‌های شانسی هیچ تأثیری بر نتیجه مسابقه ندارد. زمان آغاز و پایان، معیار رتبه‌بندی، حل تساوی و شرایط دریافت جایزه قبل از آغاز اعلام خواهد شد.',
-          textDirection: TextDirection.rtl, textAlign: TextAlign.right,
-          style: TextStyle(color: Colors.white70, height: 1.8)),
-        const SizedBox(height: 12),
-        const Text('فقط رتبه اول ۲۰٬۰۰۰ تیکت دریافت می‌کند؛ هدیه جداگانه ندارد. در تساوی، کسی که مجموع نهایی را زودتر ثبت کرده اول است؛ رتبه ماه جدید مستقل است و موجودی تیکت حفظ می‌شود.',
-          textDirection: TextDirection.rtl, textAlign: TextAlign.right,
-          style: TextStyle(color: Colors.white70, height: 1.7)),
-        const SizedBox(height: 18),
+        const ExpansionTile(
+          title:Text('شرایط مسابقه ماهانه',textDirection:TextDirection.rtl,style:TextStyle(color:RcStyle.gold)),
+          children:[Padding(padding:EdgeInsets.all(8),child:Text(
+            'مسابقه مهارتی مستقل برای اعضا رایگان است. خرید پک و امتیاز بازی شانسی اثری بر نتیجه ندارد. فقط نفر اول ۲۰٬۰۰۰ تیکت دریافت می‌کند. در تساوی، کسی که مجموع نهایی را زودتر ثبت کرده اول است. زمان و شرایط نهایی پیش از آغاز اعلام می‌شود. رتبه ماه جدید مستقل است و موجودی محفوظ می‌ماند.',
+            textDirection:TextDirection.rtl,textAlign:TextAlign.right,style:TextStyle(color:Colors.white70,height:1.6)))],
+        ),
         const _MonthlyOnlineStatus(),
       ],
     ),
@@ -297,7 +148,9 @@ class _MonthlyOnlineStatusState extends State<_MonthlyOnlineStatus> {
       try {
         final db = Supabase.instance.client;
         if (db.auth.currentUser == null) {
-          yield {'status': 'sign_in'};
+          final data=await db.rpc('rc_public_monthly_top10');
+          if(data is! Map)throw const FormatException('Invalid campaign response');
+          yield Map<String,dynamic>.from(data);
         } else {
           final data = await db.rpc('rc_monthly_status');
           if (data is! Map) throw const FormatException('Invalid campaign response');
@@ -340,7 +193,6 @@ class _MonthlyOnlineStatusState extends State<_MonthlyOnlineStatus> {
       final message = switch (status) {
         'active' => 'جدول آنلاین • نتایج تأییدشده',
         'draft' => 'برنامه آماده‌سازی شده؛ مسابقه هنوز آغاز نشده است.',
-        'sign_in' => 'برای مشاهده جدول آنلاین وارد حساب عضو شوید.',
         'offline' => 'ارتباط با جدول آنلاین برقرار نیست.',
         _ => 'در حال دریافت وضعیت مسابقه…',
       };
@@ -380,7 +232,7 @@ class _MonthlyOnlineStatusState extends State<_MonthlyOnlineStatus> {
             if (active && data['ends_at'] is String)
               Text('پایان (UTC): ${data['ends_at']}', textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white60, fontSize: 11)),
-            if (active && rows.isEmpty)
+            if (rows.isEmpty)
               const Padding(padding: EdgeInsets.all(10),
                 child: Text('هنوز نتیجه تأییدشده‌ای ثبت نشده است.',
                   textDirection: TextDirection.rtl, textAlign: TextAlign.center)),
@@ -409,34 +261,123 @@ class _MonthlyOnlineStatusState extends State<_MonthlyOnlineStatus> {
   );
 }
 
-class _SmallPrizeCard extends StatelessWidget {
-  final _Reward reward;
-  const _SmallPrizeCard({required this.reward});
 
+class _RewardGallery extends StatefulWidget {
+  final List<_Reward> items;
+  final bool products;
+  const _RewardGallery({required this.items,required this.products});
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(11),
-      decoration: RcStyle.panel(radius: 21),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          RcLuxuryEmblem(icon: reward.icon, size: 48),
-          const SizedBox(height: 7),
-          Text(reward.name,
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white,
-                  fontSize: 13, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          Text(reward.tickets + ' TICKETS',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: RoyalRewardsPage.gold,
-                  fontSize: 13, fontWeight: FontWeight.w700)),
-        ],
-      ),
-    );
+  State<_RewardGallery> createState()=>_RewardGalleryState();
+}
+class _RewardGalleryState extends State<_RewardGallery> {
+  int page=0;
+  @override
+  Widget build(BuildContext context)=>LayoutBuilder(builder:(context,box){
+    final wide=box.maxWidth>650;
+    final cols=wide?3:2;
+    final count=cols*2;
+    final pages=(widget.items.length/count).ceil();
+    final current=page.clamp(0,pages-1).toInt();
+    return Padding(padding:const EdgeInsets.fromLTRB(12,9,12,4),child:Column(children:[
+      Text(widget.products?'محصولات منتخب · کاتالوگ پیشنهادی':'تجربه‌های اختصاصی · تصاویر نمایشی',
+        textDirection:TextDirection.rtl,textAlign:TextAlign.center,
+        style:const TextStyle(color:RcStyle.gold,fontSize:11)),
+      const SizedBox(height:8),
+      Expanded(child:Column(children:[
+        for(int row=0;row<2;row++)
+          Expanded(child:Padding(padding:const EdgeInsets.only(bottom:8),child:Row(children:[
+            for(int col=0;col<cols;col++)...[
+              if(col>0)const SizedBox(width:8),
+              Expanded(child:current*count+row*cols+col<widget.items.length
+                ?_RewardPhotoCard(reward:widget.items[current*count+row*cols+col])
+                :const SizedBox.shrink()),
+            ],
+          ]))),
+      ])),
+      Row(mainAxisAlignment:MainAxisAlignment.center,children:[
+        IconButton(onPressed:current>0?()=>setState(()=>page=current-1):null,
+          tooltip:'صفحه قبل',icon:const Icon(Icons.chevron_left),color:RcStyle.gold),
+        Text('${current+1} / $pages',style:const TextStyle(color:RcStyle.gold,fontWeight:FontWeight.bold)),
+        IconButton(onPressed:current+1<pages?()=>setState(()=>page=current+1):null,
+          tooltip:'صفحه بعد',icon:const Icon(Icons.chevron_right),color:RcStyle.gold),
+      ]),
+      const Text('دریافت جایزه هنوز فعال نیست؛ موجودی و شرایط باید تأیید شوند.',
+        textDirection:TextDirection.rtl,textAlign:TextAlign.center,style:TextStyle(color:Colors.white60,fontSize:10)),
+    ]));
+  });
+}
+
+class _RewardPhotoCard extends StatelessWidget {
+  final _Reward reward;
+  const _RewardPhotoCard({required this.reward});
+  static const remote=<String,String>{
+    'iPhone 18 Pro Max':'https://www.fkaysmartphone.co.ke/web/image/625029-c40cb6ec/apple-iphone-18-pro-max-11.jpg',
+    'Galaxy Z Fold8 Ultra':'https://cdn.shopify.com/s/files/1/0024/9803/5810/files/Fold8_Ultra_54d709ea-e61a-4d28-9814-ff49da2ede79.png?v=1784173266&width=1280',
+    'Galaxy S26 Ultra':'https://cdn.shopify.com/s/files/1/0641/9388/8321/files/50097863_1045908.png?v=1772440243',
+    'Galaxy Z Fold8':'https://shop.samsung.com/ie/images/products/30619/39368/2000x2000/H8Mid512.webp',
+    'Galaxy Z Flip8':'https://t.vietgiaitri.com/2026/7/8/nhung-nang-cap-dang-chu-y-cua-samsung-galaxy-z-flip8-gia-tu-3199-trieu-tai-viet-nam-800x576-857-7739679.webp',
+    'Galaxy Z Flip7':'https://ktstore.net/img/thumb/flip7_blue.png',
+    'PlayStation 5':'https://gmedia.playstation.com/is/image/SIEPDC/ps5-slim-edition-left-image-block-01-en-24jun24?%24native%24=',
+    'PS5 HD Camera':'https://gmedia.playstation.com/is/image/SIEPDC/hd-camera-video-block-ps5-01-en-14jul20?%24native%24=',
+    'DJI Avata 2':'https://se-cdn.djiits.com/tpc/uploads/spu_bundle/cover/7b0aaa43cc6ad0897614e18434d8e10d%40small.png',
+    'iPhone 17':'https://youget.pt/245640-large_default/apple-iphone-17-63-256gb-verde-salvia.jpg',
+    'iPhone 17 Pro Max':'https://shopaz.vteximg.com.br/arquivos/ids/741984/-assets-vtex.catalog-images-products-8732184073ltclmZUaM5VUqorH67Dtfh3mAHxTsdbtZwqqJs___34d9314a05fc715eee14d5382788f364.jpg',
+  };
+  static const assets=<String,String>{
+    'آبمیوه مخصوص سالن':'assets/image/imperial_fruit.webp',
+    'دسر یا کیک کوچک':'assets/image/deal_dessert.png',
+    'سورپرایز میز':'assets/image/rv_real_jardin.jpg',
+    'ذهن‌خوانی دونفره':'assets/image/deal_live_music.png',
+    'ارتقای VIP':'assets/image/rv_real_imperial.jpg',
+    'Royal Gift Box':'assets/image/RC_Games_Luxury.png',
+    'تجربه اختصاصی Royal Club':'assets/image/deal_vip_night.png',
+    'دعوت اختصاصی':'assets/image/rv_real_grand.png',
+  };
+  Widget _image(){
+    final url=remote[reward.name];
+    final asset=assets[reward.name];
+    final fallback=Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
+      RcLuxuryEmblem(icon:reward.icon,size:48),
+      const SizedBox(height:4),
+      const Text('تصویر در دسترس نیست',style:TextStyle(color:Colors.white70,fontSize:10)),
+    ]));
+    if(url!=null)return Image.network(url,fit:BoxFit.contain,filterQuality:FilterQuality.high,
+      errorBuilder:(_,__,___)=>fallback,
+      loadingBuilder:(_,child,progress)=>progress==null?child:const Center(child:CircularProgressIndicator(color:RcStyle.gold,strokeWidth:1.5)));
+    if(asset!=null)return Image.asset(asset,fit:BoxFit.cover,filterQuality:FilterQuality.high,
+      errorBuilder:(_,__,___)=>fallback);
+    return fallback;
   }
+  String get tariff=>reward.tickets.isEmpty?'تعرفه تعیین نشده':'${reward.tickets} RC TICKETS';
+  void _details(BuildContext context)=>showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
+    backgroundColor:RcStyle.dark,
+    title:Text(reward.name,style:const TextStyle(color:RcStyle.gold)),
+    content:Column(mainAxisSize:MainAxisSize.min,children:[
+      SizedBox(height:160,width:260,child:_image()),
+      const SizedBox(height:12),Text(tariff,style:const TextStyle(color:RcStyle.gold,fontWeight:FontWeight.bold)),
+      const SizedBox(height:8),
+      Text(reward.name=='ذهن‌خوانی دونفره'
+        ?'اجرای نمایشی ذهن‌خوانی (منتالیسم) برای دو نفر، پس از هماهنگی با مدیریت؛ تصویر نمایشی است.'
+        :'این گزینه در کاتالوگ پیشنهادی است. دریافت جایزه پس از تأیید شرایط و موجودی ممکن خواهد بود.',
+        textDirection:TextDirection.rtl,textAlign:TextAlign.center),
+    ]),
+    actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('بستن'))]));
+  @override
+  Widget build(BuildContext context)=>CustomPaint(foregroundPainter:const RcJewelledFrame(),
+    child:Material(color:Colors.transparent,borderRadius:BorderRadius.circular(20),child:Ink(
+      decoration:RcStyle.panel(radius:20),child:InkWell(onTap:()=>_details(context),borderRadius:BorderRadius.circular(20),
+        child:Padding(padding:const EdgeInsets.all(9),child:Column(children:[
+          Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(12),child:Container(
+            width:double.infinity,
+            decoration:const BoxDecoration(gradient:RadialGradient(colors:[Color(0xFF24543D),Color(0xFF06130D)])),
+            child:_image()))),
+          const SizedBox(height:6),
+          Text(reward.brand,textAlign:TextAlign.center,maxLines:1,
+            style:const TextStyle(color:RcStyle.gold,fontSize:9,letterSpacing:1)),
+          Text(reward.name,textAlign:TextAlign.center,maxLines:2,overflow:TextOverflow.ellipsis,
+            style:const TextStyle(color:Colors.white,fontSize:13,fontWeight:FontWeight.w700)),
+          const SizedBox(height:3),
+          Text(tariff,textAlign:TextAlign.center,maxLines:1,overflow:TextOverflow.ellipsis,
+            style:const TextStyle(color:RcStyle.gold,fontSize:12,fontWeight:FontWeight.w800)),
+        ]))))));
 }
