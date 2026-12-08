@@ -271,8 +271,10 @@ window.supabase={createClient:(base,key)=>{
 
 <section id="view-org" class="hide">
  <div class="card">
-  <h2>چارت سازمانی و شرح وظایف RV</h2>
-  <p class="muted">نظارت مالک ← نماینده مالک و مدیرعامل: امیر چرختاب ← مدیر اجرایی: ترانه قنبری ← شف‌لیدر (Chef Leader): آیسان حشمتی و مسئولان تخصصی. شرح وظایف مطابق سمت ثبت‌شده است؛ موارد نامشخص نیاز به تأیید مدیریت دارند.</p>
+  <h2>چارت درختی و شرح وظایف RV</h2>
+  <p class="muted">برای مشاهده وظایف، مسئول مستقیم، زیرمجموعه و ارتباط کاری هر نفر، روی نام او بزنید. شاخه حسابرسی مستقل مستقیماً به مالک گزارش می‌دهد.</p>
+<div class="rv-policy"><b>مسیر دستور و گزارش:</b> مالک ← مدیرعامل ← مدیر اجرایی ← مسئول تخصصی ← کارکنان. دستور باید قانونی، ایمن، روشن و در محدوده وظایف باشد. هماهنگی بین واحدها به معنای اختیار صدور دستور یا جریمه خارج از سلسله‌مراتب نیست. مشکلات فوری ایمنی و تخلفات جدی مستقیماً به مدیریت گزارش می‌شوند.</div>
+<style>.rv-tree{list-style:none;padding-inline-start:14px;margin:6px 0;border-inline-start:1px solid var(--gold)}.rv-tree>li{position:relative;margin:8px 0}.rv-tree>li:before{content:"";position:absolute;inset-inline-start:-14px;top:24px;width:13px;border-top:1px solid var(--gold)}.rv-tree details{margin:0}.rv-tree small{display:block;white-space:normal}.rv-tree .rv-org-card{overflow-wrap:anywhere}.rv-tree-root{border:1px solid var(--gold);padding:12px;border-radius:12px;color:var(--gold);font-weight:bold}.rv-rel{padding:9px;margin:8px 0;border:1px solid #426354;border-radius:8px;font-size:13px;line-height:1.9}</style>
   <div class="rv-policy"><b>مبنای ارزیابی:</b> حضور و شیفت، کیفیت خدمت، بهداشت و ایمنی، تحویل کار، پاسخ‌گویی به مشتری و گزارش مشکلات. عدم ثبت اسکن حضور، به‌تنهایی اثبات غیبت نیست.</div>
   <button id="refreshOrg" class="outline action" type="button">به‌روزرسانی چارت</button>
   <div id="orgList" style="margin-top:12px"></div>
@@ -296,13 +298,16 @@ window.supabase={createClient:(base,key)=>{
 </section>
 <section id="view-discipline" class="hide">
  <div class="card">
-  <h2>ثبت تخلف، اخطار و رسیدگی</h2>
+  <h2>تخلفات، اخطار و پیشنهاد جریمه</h2>
+<div class="rv-policy"><b>جدول پیشنهادی انضباطی (نیازمند تصویب و ابلاغ):</b><br>عدم اجرای دستور قانونی و مرتبط با وظایف: ثبت دستور، زمان و علت عدم اجرا؛ تذکر و بررسی، در تکرار اخطار کتبی، سپس ارجاع انضباطی.<br>تأخیر، ترک محل بدون هماهنگی، تحویل ناقص کار، بی‌احترامی، تخلف بهداشتی و ایمنی، مغایرت اسناد: ثبت مستند، فرصت پاسخ، رسیدگی متناسب با شدت و سابقه.<br>موارد خطر فوری: توقف کار خطرناک و اطلاع به مدیر اجرایی؛ تصمیم انضباطی پس از بررسی. اعتراض موجه، امتناع از دستور غیرقانونی یا ناایمن، تخلف محسوب نمی‌شود.</div>
   <div class="rv-policy"><b>فرایند:</b> ثبت مورد و سند ← اطلاع خصوصی و فرصت پاسخ ← رسیدگی مالک ← تأیید یا رد گزارش. این سامانه هیچ جریمه مالی، کسر حقوق یا فسخ قرارداد را خودکار اعمال نمی‌کند. اقدامات انضباطی باید مطابق آیین‌نامه مصوب و قانون کار انجام شود.</div>
   <div class="field"><label>کارمند</label><select id="discPerson"></select></div>
-  <div class="field"><label>مرحله رسیدگی</label><select id="discStage"><option value="coaching">تذکر و بررسی اولیه</option><option value="written_warning">اخطار کتبی در انتظار بررسی</option><option value="escalation">ارجاع انضباطی به مدیریت</option></select></div>
+  <div class="field"><label>نوع تخلف</label><select id="discCategory"><option value="">انتخاب کنید</option><option>عدم اجرای دستور قانونی و مرتبط با وظایف</option><option>تکرار عدم اجرای دستور ابلاغ‌شده</option><option>تأخیر یا غیبت بدون هماهنگی</option><option>ترک محل کار بدون هماهنگی</option><option>تحویل ناقص وظایف</option><option>بی‌احترامی به مشتری یا همکار</option><option>نقض مقررات بهداشت یا ایمنی</option><option>عدم ثبت یا گزارش مغایرت</option><option>نقض سلسله‌مراتب گزارش‌دهی</option><option>سایر موارد مستند</option></select></div>
+<div class="field"><label>مرحله رسیدگی</label><select id="discStage"><option value="coaching">تذکر و بررسی اولیه</option><option value="written_warning">اخطار کتبی در انتظار بررسی</option><option value="escalation">ارجاع انضباطی به مدیریت</option></select></div>
   <div class="field"><label>شرح مشخص رفتار یا تخلف</label><textarea id="discReason" maxlength="1500" rows="3" placeholder="چه اتفاقی، در کدام تاریخ و چه شیفتی رخ داد؟"></textarea></div>
   <div class="field"><label>مستندات و شاهد (متن؛ بدون آپلود فایل)</label><textarea id="discEvidence" maxlength="1500" rows="2" placeholder="شماره گزارش، شرح سند یا نام شاهد"></textarea></div>
-  <button id="discSave" type="button" class="block">ثبت گزارش و ارسال پیام مستقیم به فرد</button>
+  <div id="discFineBox" class="hide"><div class="field"><label>مبلغ پیشنهادی برای بررسی حقوقی (تومان؛ اختیاری)</label><input id="discFine" type="number" min="0" max="1000000000" step="1" inputmode="numeric" placeholder="بدون مبلغ پیش‌فرض"></div><div class="field"><label>مستند قانونی یا آیین‌نامه مصوب برای مبلغ پیشنهادی</label><textarea id="discFineBasis" maxlength="400" rows="2" placeholder="در صورت پیشنهاد مبلغ، مستند الزامی است"></textarea></div><p class="muted mini">فقط مالک می‌تواند مبلغ پیشنهادی را در متن پرونده ثبت کند. این مبلغ جریمه قطعی نیست و به حقوق یا حسابداری منتقل نمی‌شود.</p></div>
+<button id="discSave" type="button" class="block">ثبت گزارش و ارسال پیام مستقیم به فرد</button>
  </div>
  <div class="card"><h2>پرونده‌های انضباطی</h2><button id="discRefresh" class="outline action" type="button">به‌روزرسانی</button><div id="discList" style="margin-top:12px"></div></div>
 </section>
@@ -2115,14 +2120,23 @@ async function loadOrgChart(){
  const box=el("orgList");box.textContent="در حال دریافت چارت...";
  try{
   const items=await getOrgItems();
-  box.innerHTML=items.map(x=>{
-    const duty=(x.duties||[]).length?
-     '<ol>'+x.duties.map(t=>'<li>'+safe(t)+'</li>').join("")+'</ol>':
-     '<p class="muted mini">شرح وظیفه فردی هنوز تأیید نشده است؛ فقط شرح مسئولیت عمومی سمت قابل اعمال است.</p>';
+  const sorted=[...items].sort((a,b)=>{const order=x=>x.title.includes("مدیرعامل")?0:x.title.includes("مدیر اجرایی")?1:x.title.includes("Chef Leader")?2:x.department==="حسابرسی"?3:4;return order(a)-order(b)||a.name.localeCompare(b.name,"fa");});
+  const byName=new Map();for(const x of sorted){if(!byName.has(x.name))byName.set(x.name,[]);byName.get(x.name).push(x);}
+  const parent=new Map(),children=new Map(),roots=[],unassigned=[];
+  const ownerLabel="مالک رویال ویلیج";
+  for(const x of sorted){const r=x.reports_to||"";const match=byName.get(r);if(r===ownerLabel||r==="مالک"){roots.push(x);continue;}if(x.title==="تعیین نشده"||!match||match.length!==1||match[0].id===x.id){unassigned.push(x);continue;}parent.set(x.id,match[0].id);}
+  for(const x of sorted){const seen=new Set([x.id]);let p=parent.get(x.id);while(p){if(seen.has(p)){parent.delete(x.id);unassigned.push(x);break;}seen.add(p);p=parent.get(p);}}
+  for(const x of sorted){const p=parent.get(x.id);if(p){if(!children.has(p))children.set(p,[]);children.get(p).push(x);}else if(!roots.includes(x)&&!unassigned.includes(x))unassigned.push(x);}
+  const collaborators={"مدیریت":"مالک، مدیرعامل، مدیر اجرایی، مسئولان تخصصی و حسابرسی مستقل؛ طبق سمت","حسابرسی":"مالک، حسابداری و مدیر اجرایی؛ دریافت سند و گزارش مستقل","آشپزخانه":"شف‌لیدر، کانتر، سالن و انبار؛ سفارش، کیفیت، زمان و کسری","سالن":"کانتر، بار، شف‌لیدر و مدیر اجرایی؛ سفارش، سرو و شکایت","VIP":"کانتر، بار، شف‌لیدر و مدیر اجرایی؛ سرو اتاق و رزرو","بار":"کانتر، سالن و انبار؛ زمان تحویل، موجودی و ضایعات","انبار":"شف‌لیدر، بار، کانتر، حسابداری و مدیر اجرایی؛ تحویل، موجودی و اسناد","کانتر":"سالن، بار، آشپزخانه، حسابداری و مدیر اجرایی؛ سفارش و مغایرت","قلیان":"سالن، کانتر و مدیر اجرایی؛ سفارش مجاز و ایمنی"};
+  function renderNode(x){
+    const kids=children.get(x.id)||[],p=sorted.find(y=>y.id===parent.get(x.id));
+    const direct=p?p.name:roots.includes(x)?ownerLabel:"نیازمند تعیین یا تأیید مدیریت";
+    const duty=(x.duties||[]).length?'<ol>'+x.duties.map(t=>'<li>'+safe(t)+'</li>').join("")+'</ol>':'<p class="muted mini">شرح وظایف فردی هنوز تأیید نشده است.</p>';
     const checks=(x.checks||[]).length?'<div class="muted mini">کنترل روزانه: '+x.checks.map(safe).join("، ")+'</div>':"";
     const action=roleManagement()?'<button class="outline action" type="button" data-org-send="'+safe(x.id)+'">پیام مستقیم</button> <button class="outline action" type="button" data-org-case="'+safe(x.id)+'">ثبت تخلف / بررسی</button>':"";
-    return '<details class="rv-org-card"><summary>'+safe(x.name)+'<small>'+safe(x.title)+' · '+safe(x.department)+' · گزارش به: '+safe(x.reports_to)+'</small></summary>'+duty+checks+action+'</details>';
-  }).join("")||'<p class="muted">پرونده فعال پیدا نشد.</p>';
+    return '<li><details class="rv-org-card"><summary>'+safe(x.name)+'<small>'+safe(x.title)+' · '+safe(x.department)+' · '+kids.length+' زیرمجموعه مستقیم</small></summary><div class="rv-rel"><b>مسئول مستقیم:</b> '+safe(direct)+'<br><b>زیرمجموعه مستقیم:</b> '+safe(kids.map(y=>y.name).join("، ")||"ندارد")+'<br><b>ارتباط کاری:</b> '+safe(collaborators[x.department]||"نیازمند تأیید مدیریت")+'</div><b>شرح وظایف</b>'+duty+checks+action+'</details>'+(kids.length?'<ul class="rv-tree">'+kids.map(renderNode).join("")+'</ul>':"")+'</li>';
+  }
+  box.innerHTML='<div class="rv-tree-root">حامد قنبری درویش | مالک رویال ویلیج</div><ul class="rv-tree">'+roots.map(renderNode).join("")+'</ul>'+(unassigned.length?'<h3>نیازمند تأیید سمت یا مسئول مستقیم</h3><ul class="rv-tree">'+unassigned.map(renderNode).join("")+'</ul>':"")+(items.length?"":'<p class="muted">پرونده فعال پیدا نشد.</p>');
   box.querySelectorAll("[data-org-send]").forEach(b=>b.onclick=()=>{
     directRecipientId=b.dataset.orgSend;nav("messages");
   });
@@ -2171,6 +2185,7 @@ async function sendDirectMessage(){
 }
 async function loadDisciplineReports(){
  if(!roleManagement())return;
+ el("discFineBox").classList.toggle("hide",role!=="owner");
  const box=el("discList");box.textContent="در حال دریافت سوابق اخطار...";
  try{
    if(!orgChartItems.length)await getOrgItems();
@@ -2203,14 +2218,21 @@ async function createDisciplineReport(){
  if(!roleManagement())return;
  const id=el("discPerson").value;
  const stage=el("discStage").value;
- const reason=el("discReason").value.trim();
- const evidence=el("discEvidence").value.trim();
- if(!id||reason.length<8){msg("فرد و شرح دقیق تخلف (حداقل ۸ حرف) لازم است.",true);return;}
+ const detail=el("discReason").value.trim();
+ const category=el("discCategory").value;
+ const reason=category+" | "+detail;
+ let evidence=el("discEvidence").value.trim();
+ if(!id||!category||detail.length<8||reason.length>1500){msg("فرد، نوع تخلف و شرح دقیق (حداقل ۸ حرف، حداکثر ۱۵۰۰ حرف با عنوان) لازم است.",true);return;}
+ const fine=role==="owner"?el("discFine").value.trim():"";
+ const basis=el("discFineBasis").value.trim();
+ if(fine!==""&&(!/^\d+$/.test(fine)||Number(fine)<1||Number(fine)>1000000000||basis.length<8)){msg("برای پیشنهاد مبلغ، مبلغ صحیح و مستند قانونی کافی لازم است.",true);return;}
+ if(fine!=="")evidence+=(evidence?"\n":"")+"مبلغ پیشنهادی، صرفاً جهت بررسی حقوقی و بدون کسر حقوق: "+fine+" تومان. مستند: "+basis;
+ if(evidence.length>1500){msg("مجموع مستندات باید کمتر از ۱۵۰۰ حرف باشد.",true);return;}
  if(!confirm("گزارش در حالت «در انتظار بررسی» ثبت و متن تذکر به فرد ارسال شود؟ هیچ جریمه نقدی خودکار اعمال نمی‌شود."))return;
  const button=el("discSave");button.disabled=true;
  try{
    await rpc("rvctl_discipline_case_create",{p_staff_id:id,p_stage:stage,p_reason:reason,p_evidence_note:evidence});
-   el("discReason").value="";el("discEvidence").value="";
+   el("discReason").value="";el("discEvidence").value="";el("discCategory").value="";el("discFine").value="";el("discFineBasis").value="";
    await loadDisciplineReports();
    msg("گزارش برای بررسی ثبت شد و پیام مستقیم به پرونده کارمند اضافه شد.");
  }catch(e){msg("ثبت گزارش انجام نشد: "+(e.message||e),true);}
