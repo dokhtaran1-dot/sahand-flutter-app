@@ -478,6 +478,6 @@ class _RewardGoalPageState extends State<_RewardGoalPage>{
             const SizedBox(height:8),
             const Text('هدف کاتالوگ پیشنهادی است. رسیدن به عدد هدف به معنی امکان دریافت قطعی جایزه نیست؛ دریافت جایزه هنوز فعال نشده است.',
               textDirection:TextDirection.rtl,textAlign:TextAlign.center,style:TextStyle(color:Colors.white60,fontSize:12,height:1.6)),
-          ]))))));
+          ])))))));
   }
 }
