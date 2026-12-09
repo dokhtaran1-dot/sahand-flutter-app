@@ -230,7 +230,8 @@ class _RoyalCrownGamePageState extends State<RoyalCrownGamePage>
   Future<void> _finish() async {
     _moveTimer?.cancel();
     _rushPulse.stop();
-    final tickets = (2 + math.min(5, _score ~/ 500)).toInt();
+    // Local entertainment rewards only: 100 per successful hit, capped at 2,000.
+    final tickets = _score <= 0 ? 0 : math.min(2000, math.max(100, _score)).toInt();
     _ticketsEarned = tickets;
 
     await RoyalScoreStore.recordScore(

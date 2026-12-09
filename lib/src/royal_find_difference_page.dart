@@ -239,7 +239,9 @@ class _RoyalFindDifferencePageState
       _playing = false;
     });
     final points = _score;
-    final tickets = completed ? 3 + (_fastRounds == _levels.length ? 3 : 0) : 0;
+    // Local entertainment rewards: complete all three levels for 750;
+    // finish all three quickly for 1,500. Incomplete games earn zero.
+    final tickets = completed ? 750 + (_fastRounds == _levels.length ? 750 : 0) : 0;
     bool saved = true;
     try {
       await RoyalScoreStore.recordScore(
