@@ -273,7 +273,7 @@ window.supabase={createClient:(base,key)=>{
 <section id="view-votes" class="hide"><div class="card"><h2>رأی‌گیری داخلی RV</h2><p class="muted mini">انتخاب همکار برتر؛ هر پرونده فعال یک رأی در هر دوره. رأی به خود مجاز نیست. مالک فقط آمار مجموع را می‌بیند.</p><div id="rvInternalVote"></div><button id="rvVoteRefresh" class="outline action" type="button">به‌روزرسانی</button></div><div id="rvVoteManagement" class="hide"><div class="card hide" id="rvVoteOwner"><h2>مدیریت دوره و نتایج</h2><div id="rvVoteRound"></div><div id="rvVoteResults"></div><form id="rvVoteStart"><label>عنوان دوره</label><input id="rvVoteLabel" maxlength="100" placeholder="انتخاب همکار برتر"><label>مدت دوره (روز)</label><input id="rvVoteDays" type="number" min="1" max="40" value="30"><label>نامزدهای مورد تأیید مالک</label><div id="rvVoteCandidates"></div><button type="submit" class="block">شروع دوره</button></form></div><div class="card"><h2>QR میز و رأی مهمان</h2><p class="muted mini">QR هر میز ثابت است. برای هر فاکتور، کد یک‌بارمصرف مستقل بسازید؛ مهمان پس از اسکن و ورود کد، بدون حساب کاربری رأی می‌دهد.</p><form id="rvVoteAddTable"><label>شماره یا نام میز</label><input id="rvVoteTableLabel" maxlength="40" required><label>سالن</label><input id="rvVoteTableArea" maxlength="60" required placeholder="نام سالن"><button type="submit" class="outline block">ثبت میز و ساخت QR</button></form><div id="rvVoteTables"></div><div id="rvVoteQr" class="qr-holder hide" style="background:white;padding:12px"></div><div id="rvVoteQrLink" style="overflow-wrap:anywhere"></div><form id="rvVoteIssue"><label>میز فاکتور</label><select id="rvVoteTableSelect"></select><label>شناسه یکتای فاکتور (بدون نام یا تلفن مهمان)</label><input id="rvVoteReceipt" maxlength="80" required><button type="submit" class="block">صدور کد رأی مهمان</button><div id="rvVoteCode" style="text-align:center;overflow-wrap:anywhere"></div></form></div></div></section>
 <section id="view-org" class="hide">
  <div class="card">
-  <h2>چارت درختی و شرح وظایف RV</h2>
+  <h2>چارت درختی و شرح وظایف RV</h2><div class="rv-policy"><b>مصوبه مالک | مشورت الزامی با مهندس جهانگیر دلجو</b><p>تمام تصمیم‌های مهم رستوران، بدون استثنا، از جمله استخدام، قطع همکاری، تغییر سمت و حقوق، قراردادها، هزینه‌های عمده و تغییر سیاست اجرایی باید پیش از ابلاغ یا اجرا با مهندس جهانگیر دلجو، مدیرعامل رویال مال، مطرح و بررسی شوند. نظر ایشان مستند به مالک ارائه می‌شود و تصمیم نهایی در اختیار مالک است. این ارتباط مشورتی، استقلال حسابرسی یا تفکیک ساختار RV و RM را تغییر نمی‌دهد.</p></div>
   <p class="muted">برای مشاهده وظایف، مسئول مستقیم، زیرمجموعه و ارتباط کاری هر نفر، روی نام او بزنید. شاخه حسابرسی مستقل مستقیماً به مالک گزارش می‌دهد.</p>
 <div class="rv-policy"><b>مسیر دستور و گزارش:</b> مالک ← مدیرعامل ← مدیر اجرایی ← مسئول تخصصی ← کارکنان. دستور باید قانونی، ایمن، روشن و در محدوده وظایف باشد. هماهنگی بین واحدها به معنای اختیار صدور دستور یا جریمه خارج از سلسله‌مراتب نیست. مشکلات فوری ایمنی و تخلفات جدی مستقیماً به مدیریت گزارش می‌شوند.</div>
 <style>.rv-tree{list-style:none;padding-inline-start:14px;margin:6px 0;border-inline-start:1px solid var(--gold)}.rv-tree>li{position:relative;margin:8px 0}.rv-tree>li:before{content:"";position:absolute;inset-inline-start:-14px;top:24px;width:13px;border-top:1px solid var(--gold)}.rv-tree details{margin:0}.rv-tree small{display:block;white-space:normal}.rv-tree .rv-org-card{overflow-wrap:anywhere}.rv-tree-root{border:1px solid var(--gold);padding:12px;border-radius:12px;color:var(--gold);font-weight:bold}.rv-rel{padding:9px;margin:8px 0;border:1px solid #426354;border-radius:8px;font-size:13px;line-height:1.9}</style>
@@ -1070,6 +1070,7 @@ function appendPersonActions(panel,unit,person){
  menu.querySelector("[data-edit-person]").onclick=()=>openPersonEditor(unit,person);
  menu.querySelector("[data-archive-person]").onclick=async()=>{
   const disable=Boolean(person.active);
+  if(unit==="RV"&&!confirm("آیا درباره این تغییر وضعیت همکاری با مهندس جهانگیر دلجو مشورت شده و تصمیم مالک اخذ شده است؟ فقط در صورت انجام هر دو، ادامه بدهید."))return;
   if(!confirm(disable?
    "«"+(person.name||person.full_name)+"» از فهرست فعال‌های "+unit+" حذف شود؟\nشماره شبا، سوابق حقوق و پرداخت حفظ می‌شوند.":
    "«"+(person.name||person.full_name)+"» دوباره فعال شود؟"))return;
@@ -1118,6 +1119,7 @@ function openPersonEditor(unit,person){
   if(dt&&!/^14\d{2}\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])$/.test(dt)){
    msg("تاریخ ورود باید کامل و به شکل 1405/08/20 باشد.",true);return;
   }
+  if(unit==="RV"&&(!existing||p!==position||d!==dept)&&!confirm("آیا درباره استخدام یا تغییر سمت/بخش با مهندس جهانگیر دلجو مشورت شده و تصمیم مالک اخذ شده است؟"))return;
   const save=panel.querySelector("[data-save-person]");save.disabled=true;
   try{
    const result=await rpc("rvctl_owner_people_manage",{
@@ -2197,7 +2199,7 @@ async function loadOrgChart(){
     const action=roleManagement()?'<button class="outline action" type="button" data-org-send="'+safe(x.id)+'">پیام مستقیم</button> <button class="outline action" type="button" data-org-case="'+safe(x.id)+'">ثبت تخلف / بررسی</button>':"";
     return '<li><details class="rv-org-card"><summary>'+safe(x.name)+'<small>'+safe(x.title)+' · '+safe(x.department)+' · '+kids.length+' زیرمجموعه مستقیم</small></summary><div class="rv-rel"><b>مسئول مستقیم:</b> '+safe(direct)+'<br><b>زیرمجموعه مستقیم:</b> '+safe(kids.map(y=>y.name).join("، ")||"ندارد")+'<br><b>ارتباط کاری:</b> '+safe(collaborators[x.department]||"نیازمند تأیید مدیریت")+'</div><b>شرح وظایف</b>'+duty+checks+action+'</details>'+(kids.length?'<ul class="rv-tree">'+kids.map(renderNode).join("")+'</ul>':"")+'</li>';
   }
-  box.innerHTML='<div class="rv-tree-root">مالک</div><ul class="rv-tree">'+roots.map(renderNode).join("")+'</ul>'+(unassigned.length?'<h3>نیازمند تأیید سمت یا مسئول مستقیم</h3><ul class="rv-tree">'+unassigned.map(renderNode).join("")+'</ul>':"")+(items.length?"":'<p class="muted">پرونده فعال پیدا نشد.</p>');
+  box.innerHTML='<div class="rv-tree-root">مالک</div><div class="rv-rel"><b>ارتباط مشورتی الزامی:</b> مهندس جهانگیر دلجو · مدیرعامل رویال مال<br>استخدام، قطع همکاری و کلیه تصمیم‌های مهم RV؛ قبل از تصمیم نهایی مالک.</div><ul class="rv-tree">'+roots.map(renderNode).join("")+'</ul>'+(unassigned.length?'<h3>نیازمند تأیید سمت یا مسئول مستقیم</h3><ul class="rv-tree">'+unassigned.map(renderNode).join("")+'</ul>':"")+(items.length?"":'<p class="muted">پرونده فعال پیدا نشد.</p>');
   box.querySelectorAll("[data-org-send]").forEach(b=>b.onclick=()=>{
     directRecipientId=b.dataset.orgSend;nav("messages");
   });
