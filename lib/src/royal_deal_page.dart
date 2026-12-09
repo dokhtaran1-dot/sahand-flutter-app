@@ -28,8 +28,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   final List<int> _rewards = [
     10, 25, 50, 75, 100,
     150, 200, 250, 300, 400,
-    500, 650, 800, 1000, 1250,
-    1500, 2000, 3000, 5000, 10000,
+    500, 650, 800, 1000, 1500,
+    2000, 3000, 5000, 10000, 50000,
   ];
 
   late List<int> _caseValues;
@@ -97,7 +97,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       return;
     }
 
-    if (i == _myCase || bankerOffer != null) return;
+    if (i == _myCase || bankerOffer != null || openedThisRound >= _toOpen) return;
 
     final value = _caseValues[i];
     setState(() {
@@ -201,7 +201,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   }
 
   String? _rewardImage(int value) {
-    if (value == 10000) return 'assets/image/deal_jackpot.png';
+    if (value == 50000) return 'assets/image/deal_jackpot.png';
     return null;
   }
 
@@ -594,7 +594,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
 
   Widget _openedStageCase(int i) {
     final value = _caseValues[i];
-    final jackpot = value == 10000;
+    final jackpot = value == 50000;
 
     return Stack(
       alignment: Alignment.center,
@@ -1011,10 +1011,10 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          value == 10000
+                          value == 50000
                               ? Icons.workspace_premium_rounded
                               : Icons.confirmation_number_rounded,
-                          color: value == 10000 ? _goldBright : _gold,
+                          color: value == 50000 ? _goldBright : _gold,
                           size: 25,
                         ),
                         const SizedBox(height: 2),
@@ -1023,7 +1023,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                           child: Text(
                             '$value',
                             style: TextStyle(
-                              color: value == 10000
+                              color: value == 50000
                                   ? _goldBright
                                   : Colors.white,
                               fontSize: 22,
@@ -1150,6 +1150,18 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
               ),
             ),
 
+            Positioned(left: 145, right: 145, top: 792, height: 94,
+              child: IgnorePointer(child: Container(
+                decoration: RcStyle.panel(radius: 22),
+                alignment: Alignment.center,
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  const Text('ROYAL JACKPOT · 50,000', style: TextStyle(color: _goldBright, fontSize: 30, fontWeight: FontWeight.w900)),
+                  Text(_myCase == null ? '۲۰ چمدان · یک چمدان انتخاب کنید' : 'مرحله $round · $_remainingToOpen چمدان دیگر',
+                    textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white, fontSize: 23)),
+                  const Text('تیکت سرگرمی · بدون جایزه واقعی',textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white70,fontSize: 17)),
+                ]),
+              )),
+            ),
             for (var i = 0; i < boxes.length; i++)
               _lockedCaseHotspot(i, boxes[i]),
 

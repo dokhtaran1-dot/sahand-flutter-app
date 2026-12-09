@@ -352,6 +352,16 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
                           ),
                         ),
 
+                        Positioned(left: 110, right: 110, top: 1280, height: 100,
+                          child: IgnorePointer(child: Container(
+                            decoration: RcStyle.panel(radius: 24),
+                            alignment: Alignment.center,
+                            child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                              Text('ROYAL JACKPOT · 50,000',style: TextStyle(color: _gold,fontSize: 36,fontWeight: FontWeight.w900)),
+                              Text('۲۰ چمدان · شروع رایگان · تیکت سرگرمی',textDirection: TextDirection.rtl,
+                                style: TextStyle(color: Colors.white,fontSize: 25)),
+                            ]),
+                          ))),
                         // Exact hit area for the rendered START GAME button.
                         Positioned(
                           left: 165,
