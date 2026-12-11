@@ -96,7 +96,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       return;
     }
 
-    if (i == _myCase || bankerOffer != null) return;
+    if (i == _myCase || bankerOffer != null || _remainingToOpen == 0) return;
 
     final value = _caseValues[i];
     setState(() {
@@ -131,7 +131,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   }
 
   void _callBanker() {
-    if (!mounted || ended) return;
+    if (!mounted || ended || bankerOffer != null || _remainingToOpen != 0) return;
 
     final remaining = <int>[];
     for (var i = 0; i < 20; i++) {
@@ -164,9 +164,10 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   }
 
   void _deal() {
+    if (ended || bankerOffer == null) return;
     _bankerTimer?.cancel();
-    final win = bankerOffer ?? 0;
-    setState(() => ended = true);
+    final win = bankerOffer!;
+    setState(() { ended = true; bankerOffer = null; });
     _fx('deal_win', volume: 1);
     _result(
       'DEAL',
@@ -176,6 +177,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   }
 
   void _noDeal() {
+    if (ended || bankerOffer == null) return;
     _bankerTimer?.cancel();
     _fx('no_deal', volume: .95);
 
