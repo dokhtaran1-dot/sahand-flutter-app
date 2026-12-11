@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'royal_loyalty_page.dart';
 import 'package:video_player/video_player.dart';
 
 class RoyalMallPage extends StatefulWidget {
@@ -122,6 +123,7 @@ class _RoyalMallPageState extends State<RoyalMallPage> {
                         ready: _videoReady,
                         gold: _gold,
                       ),
+                      const RoyalLoyaltyLink(),
                       const SizedBox(height: 20),
                       const Text(
                         'بیش از یک مرکز خرید',
@@ -146,8 +148,8 @@ class _RoyalMallPageState extends State<RoyalMallPage> {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: features.length,
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: MediaQuery.sizeOf(context).width >= 650 ? 3 : 2,
                           mainAxisSpacing: 12,
                           crossAxisSpacing: 12,
                           childAspectRatio: 1.65,

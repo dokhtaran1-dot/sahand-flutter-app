@@ -1,16 +1,17 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'royal_club_style.dart';
 
 import 'royal_games_page.dart';
-import 'royal_leaderboard_page.dart';
 import 'royal_rewards_page.dart';
 import 'royal_club_membership_page.dart';
 import 'royal_club_privileges_page.dart';
 import 'royal_club_photo_album_page.dart';
-import 'royal_club_explore_page.dart';
 import 'royal_club_profile_page.dart';
 import 'royal_prize_tv.dart';
+import 'royal_loyalty_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class RoyalClubGamePage extends StatelessWidget {
   const RoyalClubGamePage({super.key});
@@ -20,15 +21,13 @@ class RoyalClubGamePage extends StatelessWidget {
   static const String _art = 'assets/image/RC_Approved.jpg';
   static const Color _gold = Color(0xFFE8C36A);
 
+  void _openStore(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RoyalLoyaltyPage()));
+  }
+
   void _openGames(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const RoyalGamesPage()),
-    );
-  }
-
-  void _openLeaderboard(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const RoyalLeaderboardPage()),
     );
   }
 
@@ -56,12 +55,6 @@ class RoyalClubGamePage extends StatelessWidget {
     );
   }
 
-  void _openExplore(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const RoyalClubExplorePage()),
-    );
-  }
-
   void _openProfile(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const RoyalClubProfilePage()),
@@ -71,13 +64,13 @@ class RoyalClubGamePage extends StatelessWidget {
   void _openMenu(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF0A0705),
+      backgroundColor: const Color(0xFF03150D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         side: BorderSide(color: _gold),
       ),
       builder: (sheetContext) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -99,6 +92,11 @@ class RoyalClubGamePage extends StatelessWidget {
                   Navigator.pop(sheetContext);
                   _openMembership(context);
                 },
+              ),
+              _MenuAction(
+                icon: Icons.confirmation_number_outlined,
+                title: 'تعرفه و فروشگاه تیکت',
+                onTap: () { Navigator.pop(sheetContext); _openStore(context); },
               ),
               _MenuAction(
                 icon: Icons.sports_esports_rounded,
@@ -134,7 +132,7 @@ class RoyalClubGamePage extends StatelessWidget {
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }
@@ -142,7 +140,7 @@ class RoyalClubGamePage extends StatelessWidget {
   void _showInfo(BuildContext context, String title, String body) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF0A0705),
+      backgroundColor: const Color(0xFF03150D),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         side: BorderSide(color: _gold),
@@ -199,13 +197,12 @@ class RoyalClubGamePage extends StatelessWidget {
               child: Image.asset(_art, fit: BoxFit.cover),
             ),
           ),
-          Center(
-            child: FittedBox(
-              fit: BoxFit.contain,
-              child: SizedBox(
-                width: _artWidth,
-                height: _artHeight,
-                child: Stack(
+          RcArtworkViewport(
+            key: const Key('rc:full-viewport'),
+            artWidth: _artWidth,
+            artHeight: _artHeight,
+            fitScreen: true,
+            child: Stack(
                   fit: StackFit.expand,
                   children: [
                     Image.asset(
@@ -256,10 +253,10 @@ class RoyalClubGamePage extends StatelessWidget {
                     // Right Top 10 TV
                     Positioned(
                       left: 480,
-                      top: 650,
-                      width: 441,
-                      height: 485,
-                      child: _TapZone(onTap: () => _openLeaderboard(context)),
+                      top: 662,
+                      width: 432,
+                      height: 458,
+                      child: _RcMonthlyBoard(onTap: () => _openRewards(context)),
                     ),
 
                     // Membership
@@ -309,13 +306,14 @@ class RoyalClubGamePage extends StatelessWidget {
                       ),
                     ),
 
-                    // Bottom Explore
+                    // The store replaces Explore at the existing center position.
                     Positioned(
-                      left: 300,
-                      top: 1440,
-                      width: 340,
-                      height: 190,
-                      child: _TapZone(onTap: () => _openExplore(context)),
+                      left: 350,
+                      top: 1472,
+                      width: 240,
+                      height: 125,
+                      child: RoyalStoreNavButton(key: const Key('rc:riyal-store'),
+                        burgundy: true, onTap: () => _openStore(context)),
                     ),
 
                     // Bottom Profile
@@ -327,8 +325,6 @@ class RoyalClubGamePage extends StatelessWidget {
                       child: _TapZone(onTap: () => _openProfile(context)),
                     ),
                   ],
-                ),
-              ),
             ),
           ),
         ],
@@ -371,7 +367,7 @@ class _MenuAction extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
       child: Material(
-        color: const Color(0xFF18100D),
+        color: const Color(0xFF092B1F),
         borderRadius: BorderRadius.circular(17),
         child: InkWell(
           onTap: onTap,
@@ -408,4 +404,76 @@ class _MenuAction extends StatelessWidget {
       ),
     );
   }
+}
+
+class _RcMonthlyBoard extends StatefulWidget {
+  const _RcMonthlyBoard({required this.onTap});
+  final VoidCallback onTap;
+  @override
+  State<_RcMonthlyBoard> createState() => _RcMonthlyBoardState();
+}
+class _RcMonthlyBoardState extends State<_RcMonthlyBoard> {
+  late final Stream<Map<String,dynamic>> _status;
+  @override
+  void initState() {
+    super.initState();
+    _status = _poll();
+  }
+  Stream<Map<String,dynamic>> _poll() async* {
+    while (mounted) {
+      try {
+        final db = Supabase.instance.client;
+        final data = await db.rpc('rc_public_monthly_top10');
+        if (data is! Map) throw const FormatException('Invalid status');
+        yield Map<String,dynamic>.from(data);
+      } catch (_) {
+        yield {'status':'offline'};
+      }
+      await Future<void>.delayed(const Duration(seconds:10));
+    }
+  }
+  @override
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xFF150708),
+    borderRadius: BorderRadius.circular(26),
+    child: InkWell(onTap: widget.onTap, borderRadius: BorderRadius.circular(24),
+      child: Container(
+        decoration: RoyalPrizeTv.panelDecoration(),
+        padding: const EdgeInsets.all(14),
+        child: StreamBuilder<Map<String,dynamic>>(stream:_status,builder:(context,snapshot){
+          final data=snapshot.data??<String,dynamic>{};
+          final active=data['status']=='active';
+          final rows=active && data['top10'] is List ? data['top10'] as List : const [];
+          final status=switch(data['status']){
+            'draft'=>'مسابقه هنوز آغاز نشده',
+            'active'=>rows.isEmpty?'هنوز امتیازی ثبت نشده':'نتایج تأییدشده',
+            'offline'=>'ارتباط برقرار نیست',
+            _=>'در حال دریافت اطلاعات',
+          };
+          return Column(children:[
+            const Text('MONTHLY TOP 10',style:TextStyle(color:RcStyle.gold,fontSize:23,fontWeight:FontWeight.w800)),
+            const Text('20,000 TICKETS',style:TextStyle(color:RcStyle.gold,fontSize:24)),
+            const Divider(color:RcStyle.gold),
+            Expanded(child: Column(children:[
+              for(int i=0;i<10;i++)
+                Expanded(child:Row(children:[
+                  SizedBox(width:44,child:Text('#${i+1}',style:const TextStyle(color:RcStyle.gold,fontSize:21))),
+                  const Icon(Icons.account_circle_outlined,color:RcStyle.gold,size:21),
+                  const SizedBox(width:8),
+                  Expanded(child:Text(i<rows.length && rows[i] is Map
+                    ? '${rows[i]['display_name']}' : '—',maxLines:1,overflow:TextOverflow.ellipsis,
+                    style:const TextStyle(color:Colors.white,fontSize:20))),
+                  Text(i<rows.length && rows[i] is Map ? '${rows[i]['points']}' : '—',
+                    style:const TextStyle(color:RcStyle.gold,fontSize:20)),
+                ])),
+            ])),
+            Text(status,textDirection:TextDirection.rtl,textAlign:TextAlign.center,
+              maxLines:1,overflow:TextOverflow.ellipsis,
+              style:const TextStyle(color:Colors.white70,fontSize:17)),
+            const Text('ROYAL MONTHLY CHAMPION',style:TextStyle(color:RcStyle.gold,fontSize:15)),
+          ]);
+        }),
+      ),
+    ),
+  );
 }

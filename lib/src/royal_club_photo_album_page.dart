@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'royal_club_style.dart';
 
 class RoyalClubPhotoAlbumPage extends StatelessWidget {
   const RoyalClubPhotoAlbumPage({super.key});
@@ -52,10 +53,10 @@ class RoyalClubPhotoAlbumPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return RcScaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF16090B),
+        backgroundColor: const Color(0xFF041B12),
         foregroundColor: gold,
         centerTitle: true,
         title: const Text(
@@ -85,7 +86,7 @@ class RoyalClubPhotoAlbumPage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: gold.withOpacity(.65)),
                     boxShadow: const [
-                      BoxShadow(color: Color(0x332C1808), blurRadius: 14),
+                      BoxShadow(color: Color(0x33469A6E), blurRadius: 14),
                     ],
                   ),
                   clipBehavior: Clip.antiAlias,

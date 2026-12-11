@@ -3,9 +3,13 @@ import 'dart:math';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'royal_club_style.dart';
 
 import 'royal_deal_audio.dart';
 import 'royal_score_store.dart';
+import 'royal_rewards_page.dart';
+import 'royal_leaderboard_page.dart';
 
 class RoyalDealPage extends StatefulWidget {
   const RoyalDealPage({super.key});
@@ -17,8 +21,8 @@ class RoyalDealPage extends StatefulWidget {
 class _RoyalDealPageState extends State<RoyalDealPage> {
   static const _gold = Color(0xFFE8C36A);
   static const _goldBright = Color(0xFFFFE49A);
-  static const _burgundy = Color(0xFF7C0D18);
-  static const _deepBurgundy = Color(0xFF2D0710);
+  static const _burgundy = Color(0xFF17583D);
+  static const _deepBurgundy = Color(0xFF08271B);
 
   final _rnd = Random();
   final _music = AudioPlayer();
@@ -27,8 +31,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   final List<int> _rewards = [
     10, 25, 50, 75, 100,
     150, 200, 250, 300, 400,
-    500, 650, 800, 1000, 1250,
-    1500, 2000, 3000, 5000, 10000,
+    500, 650, 800, 1000, 1500,
+    2000, 3000, 5000, 10000, 50000,
   ];
 
   late List<int> _caseValues;
@@ -41,8 +45,12 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   bool ended = false;
   bool soundOn = true;
 
-  Timer? _bankerTimer;
-  int _offerSeconds = 20;
+  Timer? _revealTimer;
+  int? _revealingCase;
+  bool _bankerCalling = false;
+  bool _resultStarted = false;
+  int? _entertainmentBalance;
+  bool get _reduceMotion => MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
   int get _toOpen =>
       round == 1 ? 5 : round == 2 ? 4 : round == 3 ? 3 : round == 4 ? 2 : 1;
@@ -54,6 +62,14 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     super.initState();
     _caseValues = [..._rewards]..shuffle(_rnd);
     _startMusic();
+    _loadBalance();
+  }
+
+  Future<void> _loadBalance() async {
+    try {
+      final balance=await RoyalScoreStore.ticketBalance();
+      if(mounted)setState(()=>_entertainmentBalance=balance);
+    } catch (_) {}
   }
 
   Future<void> _startMusic() async {
@@ -88,83 +104,63 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   }
 
   void _pick(int i) {
-    if (ended || _opened.contains(i)) return;
+    if (ended || _revealingCase != null || _bankerCalling || _opened.contains(i)) return;
 
     if (_myCase == null) {
       setState(() => _myCase = i);
+      HapticFeedback.selectionClick();
       _fx('case_select');
       return;
     }
 
-    if (i == _myCase || bankerOffer != null) return;
+    if (i == _myCase || bankerOffer != null || openedThisRound >= _toOpen) return;
 
-    final value = _caseValues[i];
-    setState(() {
-      _opened.add(i);
-      openedThisRound++;
+    setState(() => _revealingCase = i);
+    HapticFeedback.lightImpact();
+    _fx('case_select', volume: .55);
+    final reduced = _reduceMotion;
+    _revealTimer = Timer(Duration(milliseconds: reduced ? 0 : 650), () {
+      if (!mounted || ended) return;
+      final value = _caseValues[i];
+      setState(() {
+        _opened.add(i);
+        openedThisRound++;
+      });
+      _fx('case_open', volume: .75);
+      HapticFeedback.selectionClick();
+      _revealTimer = Timer(Duration(milliseconds: reduced ? 0 : 850), () {
+        if (!mounted || ended) return;
+        setState(() => _revealingCase = null);
+        if (openedThisRound >= _toOpen) _callBanker();
+      });
     });
-
-    _fx(value >= 3000 ? 'case_big' : 'case_open');
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          backgroundColor: const Color(0xFF160708),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: _gold),
-          ),
-          content: Text(
-            'جعبه ${i + 1}  •  $value تیکت R1',
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.rtl,
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-        ),
-      );
-
-    if (openedThisRound >= _toOpen) {
-      Future<void>.delayed(const Duration(milliseconds: 450), _callBanker);
-    }
   }
 
   void _callBanker() {
-    if (!mounted || ended) return;
-
-    final remaining = <int>[];
-    for (var i = 0; i < 20; i++) {
-      if (!_opened.contains(i)) remaining.add(_caseValues[i]);
-    }
-
+    if (!mounted || ended || _bankerCalling || bankerOffer != null) return;
+    final remaining = <int>[
+      for (var i = 0; i < _caseValues.length; i++)
+        if (!_opened.contains(i)) _caseValues[i],
+    ];
+    if (remaining.isEmpty) return;
     final avg = remaining.reduce((a, b) => a + b) / remaining.length;
     final factor = 0.58 + min(round * .07, .28);
     final offer = ((avg * factor) / 10).round() * 10;
-
-    _bankerTimer?.cancel();
-    setState(() {
-      bankerOffer = offer;
-      _offerSeconds = 20;
-    });
-
-    _fx('banker_ring', volume: 1);
-
-    _bankerTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted || bankerOffer == null || ended) {
-        timer.cancel();
-        return;
-      }
-      if (_offerSeconds <= 0) {
-        timer.cancel();
-        return;
-      }
-      setState(() => _offerSeconds--);
+    setState(() => _bankerCalling = true);
+    _fx('banker_ring', volume: .8);
+    HapticFeedback.mediumImpact();
+    _revealTimer = Timer(Duration(milliseconds: _reduceMotion ? 0 : 1050), () {
+      if (!mounted || ended) return;
+      setState(() {
+        _bankerCalling = false;
+        bankerOffer = offer;
+      });
     });
   }
 
   void _deal() {
-    _bankerTimer?.cancel();
+    if (ended || bankerOffer == null) return;
+    _revealTimer?.cancel();
     final win = bankerOffer ?? 0;
     setState(() => ended = true);
     _fx('deal_win', volume: 1);
@@ -176,7 +172,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   }
 
   void _noDeal() {
-    _bankerTimer?.cancel();
+    if (ended || bankerOffer == null) return;
+    _revealTimer?.cancel();
     _fx('no_deal', volume: .95);
 
     setState(() {
@@ -192,22 +189,25 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     if (unopenedOthers.isEmpty) {
       final win = _caseValues[_myCase!];
       setState(() => ended = true);
-      _fx(win >= 3000 ? 'jackpot' : 'final_reveal', volume: 1);
-      _result('FINAL CASE', 'جعبه شما: $win تیکت R1', win);
+      _fx(win == 50000 ? 'jackpot' : 'final_reveal', volume: .85);
+      _result(win == 50000 ? 'ROYAL JACKPOT' : 'FINAL CASE', 'جعبه شما: $win تیکت R1', win);
     }
   }
 
   String? _rewardImage(int value) {
-    if (value == 10000) return 'assets/image/deal_jackpot.png';
+    if (value == 50000) return 'assets/image/deal_jackpot.png';
     return null;
   }
 
   Future<void> _result(String title, String text, int points) async {
-    await RoyalScoreStore.recordScore(
-      RoyalScoreGame.deal,
-      points,
-      tickets: 2 + min(5, points ~/ 1000),
-    );
+    if (_resultStarted) return;
+    _resultStarted = true;
+    bool saved = true;
+    try {
+      await RoyalScoreStore.recordScore(RoyalScoreGame.deal, points, tickets: points);
+    } catch (_) { saved = false; }
+    await _music.stop().catchError((_) {});
+    await _loadBalance();
 
     if (!mounted) return;
 
@@ -216,7 +216,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       barrierDismissible: false,
       barrierColor: Colors.black.withOpacity(.92),
       builder: (_) => Dialog(
-        backgroundColor: const Color(0xFF0D0606),
+        backgroundColor: const Color(0xFF03130C),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(28),
           side: const BorderSide(color: _gold, width: 1.5),
@@ -226,11 +226,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.workspace_premium_rounded,
-                color: _gold,
-                size: 48,
-              ),
+              RcLuxuryEmblem(icon: points == 50000 ? Icons.emoji_events_rounded : Icons.workspace_premium_rounded, size: 78),
               const SizedBox(height: 8),
               Text(
                 title,
@@ -254,6 +250,18 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+              const SizedBox(height: 12),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0.0, end: points.toDouble()),
+                duration: Duration(milliseconds: _reduceMotion ? 0 : 900),
+                builder: (_, value, __) => FittedBox(child: Text(value.round().toString(),
+                  style: const TextStyle(color: _goldBright, fontSize: 44, fontWeight: FontWeight.w900))),
+              ),
+              Text(saved ? 'تیکت سرگرمی ثبت شد' : 'ثبت تیکت ناموفق بود',
+                textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.white70)),
+              const SizedBox(height: 4),
+              const Text('بدون ارزش نقدی یا امکان دریافت جایزه واقعی',textDirection: TextDirection.rtl,
+                textAlign: TextAlign.center,style: TextStyle(color: Colors.white60,fontSize: 11)),
               const SizedBox(height: 22),
               SizedBox(
                 width: double.infinity,
@@ -286,7 +294,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
 
   @override
   void dispose() {
-    _bankerTimer?.cancel();
+    _revealTimer?.cancel();
     _music.dispose();
     _sfx.dispose();
     super.dispose();
@@ -478,7 +486,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
               border: Border.all(color: edge, width: 1.5),
               gradient: const LinearGradient(
                 colors: [
-                  Color(0xFF080706),
+                  Color(0xFF020F09),
                   Color(0xFF5A3718),
                   Color(0xFF0C0805),
                 ],
@@ -502,7 +510,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                 end: Alignment.bottomRight,
                 colors: [
                   Color(0xFF4C2C11),
-                  Color(0xFF160B06),
+                  Color(0xFF09271B),
                   Color(0xFF050505),
                 ],
                 stops: [0, .42, 1],
@@ -589,7 +597,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
 
   Widget _openedStageCase(int i) {
     final value = _caseValues[i];
-    final jackpot = value == 10000;
+    final jackpot = value == 50000;
 
     return Stack(
       alignment: Alignment.center,
@@ -605,7 +613,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                 top: Radius.circular(8),
               ),
               border: Border.all(color: _gold.withOpacity(.7), width: 1.2),
-              color: const Color(0xFF130806),
+              color: const Color(0xFF061F15),
             ),
           ),
         ),
@@ -618,8 +626,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: jackpot
-                    ? const [Color(0xFF8E1726), Color(0xFF210508)]
-                    : const [Color(0xFF351017), Color(0xFF0B0505)],
+                    ? const [Color(0xFF216344), Color(0xFF062119)]
+                    : const [Color(0xFF12412E), Color(0xFF03160D)],
               ),
               border: Border.all(
                 color: jackpot ? _goldBright : _gold.withOpacity(.68),
@@ -762,7 +770,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   }
 
   Widget _bankerOverlay() {
-    final seconds = _offerSeconds.toString().padLeft(2, '0');
+    final remaining = _caseValues.length - _opened.length;
 
     return Positioned.fill(
       child: Container(
@@ -780,7 +788,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF310810), Color(0xFF0B0505), Colors.black],
+                colors: [Color(0xFF164B36), Color(0xFF03160D), Colors.black],
               ),
               boxShadow: const [
                 BoxShadow(color: Color(0x557C4E13), blurRadius: 34),
@@ -790,7 +798,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
-                  'THE BANKER IS CALLING...',
+                  'ROYAL BANKER',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: _goldBright,
@@ -845,14 +853,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                         ],
                       ),
                       alignment: Alignment.center,
-                      child: Text(
-                        '00:$seconds',
-                        style: const TextStyle(
-                          color: _goldBright,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
+                      child: const Icon(Icons.phone_in_talk_rounded,color:_goldBright,size:30),
                     ),
                     const SizedBox(width: 16),
                     Column(
@@ -889,6 +890,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                Text('$remaining چمدان باقی مانده • بدون محدودیت زمان تصمیم',textDirection:TextDirection.rtl,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70,fontSize:12)),
                 const SizedBox(height: 20),
                 Row(
                   children: [
@@ -972,7 +975,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
                 color: isOpen
-                    ? const Color(0xCC2A070C)
+                    ? const Color(0xCC092D20)
                     : Colors.transparent,
                 border: Border.all(
                   color: isMine
@@ -1006,10 +1009,10 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          value == 10000
+                          value == 50000
                               ? Icons.workspace_premium_rounded
                               : Icons.confirmation_number_rounded,
-                          color: value == 10000 ? _goldBright : _gold,
+                          color: value == 50000 ? _goldBright : _gold,
                           size: 25,
                         ),
                         const SizedBox(height: 2),
@@ -1018,7 +1021,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                           child: Text(
                             '$value',
                             style: TextStyle(
-                              color: value == 10000
+                              color: value == 50000
                                   ? _goldBright
                                   : Colors.white,
                               fontSize: 22,
@@ -1068,103 +1071,245 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     );
   }
 
-  Widget _lockedGameArtwork() {
-    const artW = 941.0;
-    const artH = 1672.0;
-    const art = 'assets/image/royal_deal_game_final.png';
-
-    final boxes = <Rect>[
-      const Rect.fromLTWH(18, 900, 170, 182),
-      const Rect.fromLTWH(195, 900, 170, 182),
-      const Rect.fromLTWH(380, 900, 170, 182),
-      const Rect.fromLTWH(555, 900, 170, 182),
-      const Rect.fromLTWH(738, 900, 170, 182),
-
-      const Rect.fromLTWH(18, 1075, 170, 160),
-      const Rect.fromLTWH(195, 1075, 170, 160),
-      const Rect.fromLTWH(380, 1075, 170, 160),
-      const Rect.fromLTWH(555, 1075, 170, 160),
-      const Rect.fromLTWH(738, 1075, 170, 160),
-
-      const Rect.fromLTWH(18, 1240, 170, 170),
-      const Rect.fromLTWH(195, 1240, 170, 170),
-      const Rect.fromLTWH(380, 1240, 170, 170),
-      const Rect.fromLTWH(555, 1240, 170, 170),
-      const Rect.fromLTWH(738, 1240, 170, 170),
-
-      const Rect.fromLTWH(18, 1415, 170, 170),
-      const Rect.fromLTWH(195, 1415, 170, 170),
-      const Rect.fromLTWH(380, 1415, 170, 170),
-      const Rect.fromLTWH(555, 1415, 170, 170),
-      const Rect.fromLTWH(738, 1415, 170, 170),
-    ];
-
-    return FittedBox(
-      fit: BoxFit.fill,
-      child: SizedBox(
-        width: artW,
-        height: artH,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              art,
-              width: artW,
-              height: artH,
-              fit: BoxFit.fill,
-              filterQuality: FilterQuality.high,
-              isAntiAlias: true,
-              gaplessPlayback: true,
-            ),
-
-            Positioned(
-              left: 22,
-              top: 28,
-              width: 105,
-              height: 104,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () => Navigator.of(context).pop(),
-                  customBorder: const CircleBorder(),
-                  splashColor: _gold.withOpacity(.08),
-                ),
+  Widget _cinematicOverlay() {
+    final index = _revealingCase;
+    final revealed = index != null && _opened.contains(index);
+    final value = revealed ? _caseValues[index!] : null;
+    final title = _bankerCalling ? 'INCOMING CALL' : 'CASE ${(index ?? 0) + 1}';
+    return Positioned.fill(child:Semantics(liveRegion:true,
+      label: _bankerCalling ? 'تماس بانکدار' : revealed ? 'چمدان باز شد: $value' : 'در حال باز کردن چمدان',
+      child:AbsorbPointer(child:ColoredBox(color:const Color(0xB9000804),
+        child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:320),
+          child:Padding(padding:const EdgeInsets.all(20),
+            child:TweenAnimationBuilder<double>(key:ValueKey('$index-$revealed-$_bankerCalling'),
+              tween:Tween(begin:0.0,end:1.0),
+              duration:Duration(milliseconds:_reduceMotion?0:300),
+              curve:Curves.easeOutCubic,
+              builder:(_,p,child)=>Opacity(opacity:p,child:Transform.scale(scale:.96+.04*p,child:child)),
+              child:CustomPaint(foregroundPainter:const RcJewelledFrame(),
+                child:Container(padding:const EdgeInsets.all(22),decoration:RcStyle.panel(radius:25),
+                  child:Column(mainAxisSize:MainAxisSize.min,children:[
+                    Text(title,style:const TextStyle(color:_gold,letterSpacing:2,fontWeight:FontWeight.w800)),
+                    const SizedBox(height:12),
+                    ClipRRect(borderRadius:BorderRadius.circular(14),
+                      child:SizedBox(height:148,width:220,child:_bankerCalling
+                        ?Image.asset('assets/image/deal_banker.png',fit:BoxFit.cover,alignment:const Alignment(0,-.25))
+                        :revealed?Image.asset('assets/image/deal_case.png',fit:BoxFit.cover,alignment:const Alignment(0,-.08))
+                        :_StudioBriefcase(index:index??0,opened:false,selected:false,value:null,onTap:null))),
+                    const SizedBox(height:12),
+                    FittedBox(child:Text(revealed?value.toString():_bankerCalling?'ROYAL BANKER':'OPENING',
+                      style:const TextStyle(color:_goldBright,fontSize:34,fontWeight:FontWeight.w900))),
+                    Text(_bankerCalling?'پیشنهاد بانکدار در حال نمایش است':revealed?'مبلغ چمدان بازشده (حذف شد)':'در حال باز شدن چمدان',
+                      textDirection:TextDirection.rtl,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)),
+                    if(revealed)const Text('تیکت سرگرمی',style:TextStyle(color:Colors.white60,fontSize:11)),
+                  ])),
               ),
             ),
-            Positioned(
-              right: 22,
-              top: 28,
-              width: 105,
-              height: 104,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: _toggleSound,
-                  customBorder: const CircleBorder(),
-                  splashColor: _gold.withOpacity(.08),
-                ),
-              ),
-            ),
+          ),
+        )),
+      )),
+    ));
+  }
 
-            for (var i = 0; i < boxes.length; i++)
-              _lockedCaseHotspot(i, boxes[i]),
+  // The actual board is now composed of live widgets, not a flat poster.
+  Widget _studioBoard() {
+    final jackpotAlive = !_opened.any((i) => _caseValues[i] == 50000);
+    final instruction = _myCase == null ? 'یک چمدان برای خود انتخاب کنید'
+      : 'مرحله $round · $_remainingToOpen چمدان دیگر باز کنید';
+    return SafeArea(child:LayoutBuilder(builder:(context, bounds){
+      final wide = bounds.maxWidth > bounds.maxHeight;
+      return Center(child:FittedBox(fit:BoxFit.contain,child:SizedBox(
+        width:wide?760:410,height:wide?570:720,
+        child:Stack(fit:StackFit.expand,children:[
+          const CustomPaint(painter:_StudioLightPainter()),
+          Padding(padding:const EdgeInsets.fromLTRB(13,8,13,9),
+            child:Column(children:[
+              Row(children:[
+                IconButton(onPressed:()=>Navigator.of(context).pop(),
+                  icon:const Icon(Icons.arrow_back_ios_new,color:_gold)),
+                const Expanded(child:Column(children:[
+                  Text('ROYAL DEAL',style:TextStyle(color:_goldBright,fontFamily:'serif',fontSize:30,fontWeight:FontWeight.w900,letterSpacing:2)),
+                  Text('CINEMATIC STUDIO',style:TextStyle(color:_gold,fontSize:10,letterSpacing:3)),
+                ])),
+                IconButton(onPressed:_toggleSound,icon:Icon(soundOn?Icons.volume_up:Icons.volume_off,color:_gold)),
+              ]),
+              const SizedBox(height:8),
+              Expanded(flex:wide?3:4,child:Row(children:[
+                Expanded(flex:5,child:CustomPaint(foregroundPainter:const RcJewelledFrame(),
+                  child:Container(decoration:RcStyle.panel(radius:17),
+                    padding:const EdgeInsets.all(10),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+                      const Icon(Icons.emoji_events_outlined,color:_gold,size:29),
+                      const Text('ROYAL JACKPOT',style:TextStyle(color:_gold,fontSize:13,letterSpacing:1.5,fontWeight:FontWeight.bold)),
+                      FittedBox(child:Text('50,000',style:TextStyle(color:jackpotAlive?_goldBright:Colors.white38,
+                        fontSize:47,fontFamily:'serif',fontWeight:FontWeight.w900,
+                        decoration:jackpotAlive?TextDecoration.none:TextDecoration.lineThrough))),
+                      Text(jackpotAlive?'در بازی باقی مانده':'از بازی حذف شده',textDirection:TextDirection.rtl,
+                        style:const TextStyle(color:Colors.white70,fontSize:12)),
+                    ])))),
+                const SizedBox(width:8),
+                Expanded(flex:3,child:ClipRRect(borderRadius:BorderRadius.circular(15),
+                  child:Stack(fit:StackFit.expand,children:[
+                    Image.asset('assets/image/deal_banker.png',fit:BoxFit.cover,alignment:const Alignment(0,-.22)),
+                    const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(
+                      begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.transparent,Color(0xE6000805)],stops:[.45,1]))),
+                    const Align(alignment:Alignment.bottomCenter,child:Padding(padding:EdgeInsets.all(7),
+                      child:Text('THE BANKER',style:TextStyle(color:_goldBright,fontWeight:FontWeight.bold,fontSize:11,letterSpacing:1)))),
+                  ]))),
+              ])),
+              const SizedBox(height:8),
+              Container(width:double.infinity,padding:const EdgeInsets.symmetric(vertical:8,horizontal:10),
+                decoration:RcStyle.panel(radius:14),
+                child:Column(children:[
+                  Text(instruction,textDirection:TextDirection.rtl,textAlign:TextAlign.center,
+                    style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:14)),
+                  const SizedBox(height:3),
+                  Text(_myCase==null?'20 CASES  ·  FREE PLAY':'MY CASE ${_myCase!+1}  ·  ${20-_opened.length} REMAINING',
+                    style:const TextStyle(color:_gold,fontSize:10,letterSpacing:1.2)),
+                ])),
+              const SizedBox(height:8),
+              Expanded(flex:wide?6:9,child:Column(children:[
+                for(int row=0;row<4;row++)
+                  Expanded(child:Padding(padding:const EdgeInsets.only(bottom:5),child:Row(children:[
+                    for(int col=0;col<5;col++)...[
+                      if(col>0)const SizedBox(width:5),
+                      Expanded(child:_StudioBriefcase(
+                        index:row*5+col,
+                        opened:_opened.contains(row*5+col),
+                        selected:_myCase==row*5+col,
+                        value:_opened.contains(row*5+col)?_caseValues[row*5+col]:null,
+                        onTap:()=>_pick(row*5+col),
+                      )),
+                    ],
+                  ]))),
+              ])),
+              const SizedBox(height:3),
+              Text('تیکت سرگرمی · بازی رایگان · بدون جایزه واقعی',textDirection:TextDirection.rtl,
+                textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70,fontSize:10)),
+            ])),
+        ]),
+      )));
+    }));
+  }
 
-            if (!soundOn)
-              const Positioned(
-                right: 52,
-                top: 58,
-                child: IgnorePointer(
-                  child: Icon(
-                    Icons.volume_off_rounded,
-                    color: Color(0xFFFFE49A),
-                    size: 33,
-                  ),
-                ),
-              ),
-          ],
+
+  String _formatTickets(int value)=>value.toString().replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),(_)=>',');
+
+  Future<void> _openStudioPage(Widget page) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>page));
+    if(mounted)await _loadBalance();
+  }
+  void _studioInfo()=>showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
+    backgroundColor:RcStyle.dark,
+    title:const Text('ROYAL DEAL',style:TextStyle(color:RcStyle.gold)),
+    content:const Text('ورود رایگان است. یک چمدان را انتخاب کنید و سپس چمدان‌های دیگر را باز کنید. پیشنهاد بانکدار را می‌توانید بدون محدودیت زمان قبول یا رد کنید. تیکت‌های این بازی صرفاً سرگرمی هستند و ارزش نقدی یا امکان دریافت جایزه واقعی ندارند.',
+      textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white,height:1.6)),
+    actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('بستن'))],
+  ));
+  void _roundHistory()=>showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
+    backgroundColor:RcStyle.dark,
+    title:const Text('سابقه این دور',textDirection:TextDirection.rtl,style:TextStyle(color:RcStyle.gold)),
+    content:SizedBox(width:280,child:_opened.isEmpty
+      ?const Text('هنوز چمدانی باز نشده است.',textDirection:TextDirection.rtl)
+      :ListView(shrinkWrap:true,children:[
+        for(final index in _opened)ListTile(
+          title:Text('چمدان ${index+1}',textDirection:TextDirection.rtl),
+          trailing:Text(_formatTickets(_caseValues[index]),style:const TextStyle(color:RcStyle.gold)),
         ),
-      ),
-    );
+      ])),
+    actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('بستن'))],
+  ));
+
+  Widget _artHit(Rect r,String label,VoidCallback onTap,{Widget? child})=>Positioned.fromRect(
+    rect:r,child:Semantics(button:true,label:label,
+      child:Material(color:Colors.transparent,
+        child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(20),
+          splashColor:_gold.withOpacity(.16),child:child??const SizedBox.expand()))));
+
+  Widget _approvedCase(int index,Rect r){
+    final selected=_myCase==index,opened=_opened.contains(index);
+    return Positioned.fromRect(rect:r,child:Semantics(
+      button:!selected&&!opened,label:opened?'Case ${index+1}, eliminated ${_caseValues[index]}':selected?'My case ${index+1}':'Case ${index+1}',
+      child:Material(color:Colors.transparent,child:InkWell(
+        onTap:selected||opened?null:()=>_pick(index),
+        borderRadius:BorderRadius.circular(13),
+        child:AnimatedContainer(duration:Duration(milliseconds:_reduceMotion?0:200),
+          decoration:BoxDecoration(
+            borderRadius:BorderRadius.circular(13),
+            border:Border.all(color:selected?_goldBright:opened?const Color(0x66D2B56D):Colors.transparent,width:selected?4:opened?1.5:0),
+            color:opened?const Color(0xE9091B13):Colors.transparent,
+            boxShadow:selected?const [BoxShadow(color:Color(0xAAFFD56C),blurRadius:19,spreadRadius:2)]:const [],
+          ),
+          child:opened?Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+            const Text('OUT',style:TextStyle(color:Colors.white70,fontSize:15,letterSpacing:2)),
+            FittedBox(child:Text(_formatTickets(_caseValues[index]),
+              style:const TextStyle(color:_goldBright,fontSize:29,fontWeight:FontWeight.w900))),
+          ]):selected?const Align(alignment:Alignment.bottomCenter,child:DecoratedBox(
+            decoration:BoxDecoration(color:Color(0xFF174E36),borderRadius:BorderRadius.all(Radius.circular(7))),
+            child:Padding(padding:EdgeInsets.symmetric(horizontal:8,vertical:2),child:Text('MY CASE',style:TextStyle(color:_goldBright,fontSize:14,fontWeight:FontWeight.w900))))):null,
+        ),
+      )),
+    ));
+  }
+
+  /// Pixel-aligned interactive layer on the exact artwork approved by the owner.
+  Widget _approvedStudio(){
+    const art='assets/image/royal_deal_cinematic_approved.png';
+    final jackpotAlive=!_opened.any((i)=>_caseValues[i]==50000);
+    final cases=<Rect>[
+      const Rect.fromLTWH(91,690,137,103), const Rect.fromLTWH(249,690,135,103), const Rect.fromLTWH(408,690,139,103), const Rect.fromLTWH(564,690,138,103), const Rect.fromLTWH(719,690,142,103),
+      const Rect.fromLTWH(66,782,149,109), const Rect.fromLTWH(237,782,145,109), const Rect.fromLTWH(402,782,145,109), const Rect.fromLTWH(572,782,148,109), const Rect.fromLTWH(742,782,145,109),
+      const Rect.fromLTWH(42,889,154,112), const Rect.fromLTWH(216,889,155,112), const Rect.fromLTWH(396,889,152,112), const Rect.fromLTWH(574,889,156,112), const Rect.fromLTWH(750,889,156,112),
+      const Rect.fromLTWH(24,1004,168,124), const Rect.fromLTWH(207,1004,168,124), const Rect.fromLTWH(392,1004,170,124), const Rect.fromLTWH(579,1004,169,124), const Rect.fromLTWH(763,1004,169,124),
+    ];
+    return RcArtworkViewport(artWidth:941,artHeight:1672,fitScreen:true,backdropAsset:art,
+      child:Stack(fit:StackFit.expand,children:[
+        Image.asset(art,fit:BoxFit.fill,filterQuality:FilterQuality.high,isAntiAlias:true),
+        _artHit(const Rect.fromLTWH(12,21,80,89),'Back',()=>Navigator.of(context).pop()),
+        _artHit(const Rect.fromLTWH(844,20,85,90),'Home',()=>Navigator.of(context).popUntil((route)=>route.isFirst)),
+        Positioned(left:35,top:270,width:260,height:83,child:Container(
+          alignment:Alignment.center,
+          decoration:BoxDecoration(color:const Color(0xFF102218),borderRadius:BorderRadius.circular(21),border:Border.all(color:const Color(0xFF9D8144))),
+          child:Row(children:[
+            const Padding(padding:EdgeInsets.all(9),child:Icon(Icons.confirmation_number_outlined,color:_goldBright,size:30)),
+            Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+              const Text('تیکت سرگرمی شما',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white70,fontSize:18)),
+              FittedBox(fit:BoxFit.scaleDown,child:Text(_entertainmentBalance==null?'—':_formatTickets(_entertainmentBalance!),
+                style:const TextStyle(color:_goldBright,fontSize:34,fontWeight:FontWeight.w900))),
+            ])),
+            IconButton(onPressed:_studioInfo,icon:const Icon(Icons.info_outline,color:_goldBright,size:29),tooltip:'راهنمای بازی رایگان'),
+          ]),
+        )),
+        Positioned(right:20,top:348,width:244,height:34,child:Container(
+          alignment:Alignment.center,
+          decoration:BoxDecoration(color:const Color(0xF40F1B13),borderRadius:BorderRadius.circular(13)),
+          child:Text(jackpotAlive?'جک‌پات سرگرمی':'جک‌پات حذف شد',textDirection:TextDirection.rtl,
+            style:TextStyle(color:jackpotAlive?_goldBright:Colors.white70,fontSize:19,fontWeight:FontWeight.bold)),
+        )),
+        for(int i=0;i<cases.length;i++)_approvedCase(i,cases[i]),
+        Positioned(left:153,right:150,top:1267,height:118,child:Container(
+          alignment:Alignment.center,padding:const EdgeInsets.symmetric(horizontal:10),
+          decoration:BoxDecoration(
+            gradient:const LinearGradient(colors:[Color(0xFF15251B),Color(0xFF070C08),Color(0xFF15251B)]),
+            borderRadius:BorderRadius.circular(29),border:Border.all(color:const Color(0xFF806538),width:1.2)),
+          child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+            Text(_myCase==null?'یک چمدان را انتخاب کنید':'مرحله $round · $_remainingToOpen چمدان دیگر',
+              textDirection:TextDirection.rtl,textAlign:TextAlign.center,
+              style:const TextStyle(color:Colors.white,fontSize:30,fontWeight:FontWeight.bold)),
+            const SizedBox(height:6),
+            Text(_myCase==null?'۲۰ چمدان · ورود رایگان':'چمدان شما ${_myCase!+1} · ${20-_opened.length} باقی مانده',
+              textDirection:TextDirection.rtl,style:const TextStyle(color:_goldBright,fontSize:22)),
+            const Text('فقط تیکت سرگرمی · بدون جایزه واقعی',textDirection:TextDirection.rtl,
+              style:TextStyle(color:Colors.white70,fontSize:17)),
+          ]),
+        )),
+        _artHit(const Rect.fromLTWH(53,1430,260,116),'جدول جوایز',()=>_openStudioPage(const RoyalRewardsPage())),
+        _artHit(const Rect.fromLTWH(344,1430,258,116),'برندگان برتر',()=>_openStudioPage(const RoyalLeaderboardPage())),
+        _artHit(const Rect.fromLTWH(639,1430,259,116),'سابقه این دور',_roundHistory,
+          child:const Align(alignment:Alignment.bottomCenter,child:Padding(padding:EdgeInsets.only(bottom:12),
+            child:DecoratedBox(decoration:BoxDecoration(color:Color(0xFF111B10),borderRadius:BorderRadius.all(Radius.circular(8))),
+              child:Padding(padding:EdgeInsets.symmetric(horizontal:16,vertical:4),child:Text('سابقه این دور',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white,fontSize:23))))))),
+      ]));
   }
 
   @override
@@ -1174,7 +1319,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          SafeArea(child: _lockedGameArtwork()),
+          _approvedStudio(),
+          if (_revealingCase != null || _bankerCalling) _cinematicOverlay(),
           if (bankerOffer != null) _bankerOverlay(),
         ],
       ),
@@ -1194,8 +1340,8 @@ class _RoyalDealStagePainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Color(0xFF120708),
-          Color(0xFF23080D),
+          Color(0xFF031A10),
+          Color(0xFF0C3828),
           Color(0xFF090606),
           Colors.black,
         ],
@@ -1206,9 +1352,9 @@ class _RoyalDealStagePainter extends CustomPainter {
     final curtain = Paint()
       ..shader = const LinearGradient(
         colors: [
-          Color(0xFF240307),
-          Color(0xFF85101E),
-          Color(0xFF310409),
+          Color(0xFF041F15),
+          Color(0xFF1F5E41),
+          Color(0xFF093121),
         ],
       ).createShader(Offset.zero & size);
 
@@ -1305,3 +1451,87 @@ class _RoyalDealStagePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+
+
+class _StudioBriefcase extends StatelessWidget {
+  final int index;
+  final bool opened, selected;
+  final int? value;
+  final VoidCallback? onTap;
+  const _StudioBriefcase({required this.index,required this.opened,required this.selected,required this.value,required this.onTap});
+  @override
+  Widget build(BuildContext context)=>Semantics(button:onTap!=null,
+    label:opened?'Case ${index+1}, eliminated $value':'Case ${index+1}${selected?', selected':''}',
+    child:GestureDetector(onTap:opened||selected?null:onTap,
+      child:LayoutBuilder(builder:(_,box)=>Center(child:AspectRatio(aspectRatio:1.25,child:CustomPaint(
+        painter:_MetalCasePainter(opened:opened,selected:selected),
+        child:Padding(padding:const EdgeInsets.fromLTRB(8,15,8,5),
+          child:Center(child:FittedBox(fit:BoxFit.scaleDown,child:Column(mainAxisSize:MainAxisSize.min,children:[
+            Text(opened?'$value':'${index+1}',style:TextStyle(color:opened?Colors.white70:const Color(0xFFFFE6A0),
+              fontFamily:'serif',fontSize:opened?19:29,fontWeight:FontWeight.w900,
+              shadows:const [Shadow(color:Colors.black,blurRadius:3,offset:Offset(1,2))])),
+            if(selected||opened)Text(selected?'MY CASE':'OUT',style:const TextStyle(color:Colors.white70,fontSize:8,letterSpacing:1)),
+          ]))))),
+      )))));
+}
+
+class _MetalCasePainter extends CustomPainter {
+  final bool opened,selected;
+  const _MetalCasePainter({required this.opened,required this.selected});
+  @override
+  void paint(Canvas canvas,Size size){
+    final w=size.width,h=size.height;
+    final body=RRect.fromRectAndRadius(Rect.fromLTWH(w*.035,h*.22,w*.93,h*.72),Radius.circular(w*.085));
+    final metal=selected?const [Color(0xFFFFE9A3),Color(0xFFAB6C21),Color(0xFFFFEEC0),Color(0xFF604013)]
+      :const [Color(0xFFE9D9B3),Color(0xFF776E60),Color(0xFFF2E5CA),Color(0xFF4A443A)];
+    final shadow=Paint()..color=const Color(0xC0000000)..maskFilter=const MaskFilter.blur(BlurStyle.normal,4);
+    canvas.drawOval(Rect.fromLTWH(w*.03,h*.83,w*.94,h*.16),shadow);
+    final handle=RRect.fromRectAndRadius(Rect.fromLTWH(w*.34,h*.075,w*.32,h*.25),Radius.circular(w*.06));
+    canvas.drawRRect(handle,Paint()..color=const Color(0xFF30271B)..style=PaintingStyle.stroke..strokeWidth=w*.055);
+    canvas.drawRRect(handle,Paint()..color=const Color(0xFFE1C38B)..style=PaintingStyle.stroke..strokeWidth=w*.022);
+    canvas.drawRRect(body,Paint()..shader=LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:metal).createShader(body.outerRect));
+    canvas.save();canvas.clipRRect(body);
+    final grain=Paint()..color=const Color(0x25564A35)..strokeWidth=.5;
+    for(double x=-h;x<w;x+=3){canvas.drawLine(Offset(x,h),Offset(x+h,0),grain);}
+    canvas.restore();
+    canvas.drawRRect(body,Paint()..color=const Color(0xFF523E25)..style=PaintingStyle.stroke..strokeWidth=1.6);
+    canvas.drawRRect(body.deflate(2),Paint()..color=const Color(0xFFFCE6AC)..style=PaintingStyle.stroke..strokeWidth=.8);
+    final plaque=RRect.fromRectAndRadius(Rect.fromLTWH(w*.21,h*.36,w*.58,h*.47),Radius.circular(w*.055));
+    canvas.drawRRect(plaque,Paint()..shader=const LinearGradient(colors:[Color(0xFF122C21),Color(0xFF040806)]).createShader(plaque.outerRect));
+    canvas.drawRRect(plaque,Paint()..color=(selected?const Color(0xFFFFD86D):const Color(0xFFB89B66))..style=PaintingStyle.stroke..strokeWidth=1);
+    for(final x in [w*.10,w*.82]){
+      final latch=RRect.fromRectAndRadius(Rect.fromLTWH(x,h*.25,w*.08,h*.15),const Radius.circular(2));
+      canvas.drawRRect(latch,Paint()..color=const Color(0xFFDAC28B));
+      canvas.drawRRect(latch,Paint()..color=const Color(0xFF5C4524)..style=PaintingStyle.stroke..strokeWidth=.7);
+    }
+    if(opened)canvas.drawRRect(body,Paint()..color=const Color(0xA9000906));
+    if(selected)canvas.drawRRect(body,Paint()..color=const Color(0xFFFFD56D)..style=PaintingStyle.stroke..strokeWidth=2.2);
+  }
+  @override
+  bool shouldRepaint(covariant _MetalCasePainter old)=>old.opened!=opened||old.selected!=selected;
+}
+
+class _StudioLightPainter extends CustomPainter {
+  const _StudioLightPainter();
+  @override
+  void paint(Canvas canvas,Size size){
+    final rect=Offset.zero&size;
+    canvas.drawRect(rect,Paint()..shader=const RadialGradient(center:Alignment(0,-.30),radius:1.05,
+      colors:[Color(0xFF1E5340),Color(0xFF071B13),Color(0xFF020604)]).createShader(rect));
+    final w=size.width,h=size.height;
+    for(final x in [w*.09,w*.91]){
+      final beam=Path()..moveTo(x,0)..lineTo(w*.50-65,h*.57)..lineTo(w*.50+65,h*.57)..close();
+      canvas.drawPath(beam,Paint()..shader=LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
+        colors:const [Color(0x55FFDE9B),Color(0x00FFDE9B)]).createShader(rect));
+    }
+    final floor=Rect.fromLTWH(0,h*.50,w,h*.50);
+    canvas.drawRect(floor,Paint()..shader=const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
+      colors:[Color(0xFF061B13),Color(0xFF010503)]).createShader(floor));
+    for(int i=0;i<5;i++){
+      final y=h*(.55+i*.085);
+      canvas.drawLine(Offset(12,y),Offset(w-12,y),Paint()..color=const Color(0x55896E37)..strokeWidth=1);
+    }
+  }
+  @override
+  bool shouldRepaint(covariant _StudioLightPainter old)=>false;
+}

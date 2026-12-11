@@ -2,8 +2,43 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+String rcPrizePhotoAsset(String name) =>
+  'assets/image/rc_prize_${name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'),'_')}.webp';
+
+/// Prefer the bundled product photo. If the build could not retrieve it, fall
+/// back to the original source without changing product identity.
+class RoyalPrizePhoto extends StatelessWidget {
+  final String name,url;
+  final Widget fallback;
+  const RoyalPrizePhoto({super.key,required this.name,required this.url,required this.fallback});
+  @override
+  Widget build(BuildContext context)=>Image.asset(rcPrizePhotoAsset(name),
+    fit:BoxFit.contain,filterQuality:FilterQuality.high,
+    errorBuilder:(_,__,___)=>Image.network(url,fit:BoxFit.contain,filterQuality:FilterQuality.high,
+      gaplessPlayback:true,errorBuilder:(_,__,___)=>fallback,
+      loadingBuilder:(_,child,progress)=>progress==null?child:const Center(
+        child:CircularProgressIndicator(color:Color(0xFFE8C36A),strokeWidth:1.5))));
+}
+
 class RoyalPrizeTv extends StatefulWidget {
   final VoidCallback? onOpenRewards;
+
+  static BoxDecoration panelDecoration() => BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: const Color(0xFFE8C36A), width: 2.5),
+          gradient: const RadialGradient(
+            center: Alignment(0, -.25),
+            radius: 1.15,
+            colors: [
+              Color(0xFF33150D),
+              Color(0xFF150708),
+              Color(0xFF050505),
+            ],
+          ),
+          boxShadow: const [
+            BoxShadow(color: Color(0x668C5C18), blurRadius: 24),
+          ],
+        );
 
   const RoyalPrizeTv({super.key, this.onOpenRewards});
 
@@ -26,6 +61,8 @@ class _RoyalPrizeTvState extends State<RoyalPrizeTv> {
       'BURGUNDY',
       'https://www.fkaysmartphone.co.ke/web/image/625029-c40cb6ec/apple-iphone-18-pro-max-11.jpg',
     ),
+    _Prize('Galaxy Z Fold8 Ultra','VIOLET SHADOW','https://cdn.shopify.com/s/files/1/0024/9803/5810/files/Fold8_Ultra_54d709ea-e61a-4d28-9814-ff49da2ede79.png?v=1784173266&width=1280'),
+    _Prize('Galaxy S26 Ultra','BLACK','https://cdn.shopify.com/s/files/1/0641/9388/8321/files/50097863_1045908.png?v=1772440243'),
     _Prize(
       'Galaxy Z Fold8',
       'GRAPHITE',
@@ -104,22 +141,7 @@ class _RoyalPrizeTvState extends State<RoyalPrizeTv> {
     return ClipRRect(
       borderRadius: BorderRadius.circular(26),
       child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: _gold, width: 2.5),
-          gradient: const RadialGradient(
-            center: Alignment(0, -.25),
-            radius: 1.15,
-            colors: [
-              Color(0xFF33150D),
-              Color(0xFF150708),
-              Color(0xFF050505),
-            ],
-          ),
-          boxShadow: const [
-            BoxShadow(color: Color(0x668C5C18), blurRadius: 24),
-          ],
-        ),
+        decoration: RoyalPrizeTv.panelDecoration(),
         child: Stack(
           children: [
             Positioned.fill(
@@ -238,29 +260,8 @@ class _PrizeCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(4),
                 alignment: Alignment.center,
-                child: Image.network(
-                  prize.imageUrl!,
-                  fit: BoxFit.contain,
-                  alignment: Alignment.center,
-                  filterQuality: FilterQuality.high,
-                  gaplessPlayback: true,
-                  loadingBuilder: (context, child, loading) {
-                    if (loading == null) return child;
-                    return const Center(
-                      child: CircularProgressIndicator(
-                        color: _gold,
-                        strokeWidth: 2,
-                      ),
-                    );
-                  },
-                  errorBuilder: (_, __, ___) => const Center(
-                    child: Icon(
-                      Icons.card_giftcard_rounded,
-                      color: _gold,
-                      size: 74,
-                    ),
-                  ),
-                ),
+                child: RoyalPrizePhoto(name:prize.name,url:prize.imageUrl!,
+                  fallback:const Center(child:Icon(Icons.card_giftcard_rounded,color:_gold,size:74))),
               ),
             ),
             const SizedBox(height: 4),
@@ -366,7 +367,7 @@ class _DiscountCard extends StatelessWidget {
               border: Border.all(color: _gold),
             ),
             child: const Text(
-              'جایزه اختصاصی اعضای رویال کلاب',
+              'پیشنهاد ویژه؛ هنوز فعال نیست',
               textDirection: TextDirection.rtl,
               style: TextStyle(color: Colors.white, fontSize: 11),
             ),

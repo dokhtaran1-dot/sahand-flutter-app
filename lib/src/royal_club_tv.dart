@@ -115,8 +115,8 @@ class _RoyalClubTvState extends State<RoyalClubTv>
           center: Alignment(0, -.3),
           radius: 1.2,
           colors: [
-            Color(0xFF3B2515),
-            Color(0xFF1B0E12),
+            Color(0xFF20543E),
+            Color(0xFF061C13),
             Color(0xFF040404),
           ],
         ),
@@ -258,9 +258,9 @@ class _RoyalClubTvState extends State<RoyalClubTv>
             gradient: const LinearGradient(
               colors: [
                 Color(0xFF9D7D44),
-                Color(0xFF241810),
+                Color(0xFF082C20),
                 Color(0xFFE8C36A),
-                Color(0xFF3A2818),
+                Color(0xFF164A34),
               ],
             ),
             boxShadow: const [

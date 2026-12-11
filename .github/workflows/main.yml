@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - main
+      - feature/rc-ticket-deal-foundation
 
 permissions:
   contents: read
@@ -15,14 +16,14 @@ permissions:
   id-token: write
 
 concurrency:
-  group: royal1-pages
+  group: royal1-bazaar-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     environment:
-      name: ${{ github.event_name == 'pull_request' && 'pr-checks' || 'github-pages' }}
+      name: ${{ github.ref == 'refs/heads/main' && 'github-pages' || 'pr-checks' }}
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
@@ -72,6 +73,9 @@ jobs:
           test -s assets/image/Home.png
           test -s assets/image/Welcome.png
           test -s assets/image/Rv_page2.png
+          test -s assets/image/rv_approved_emerald_backdrop.webp
+          test -s assets/image/R1_home_palace_live.png
+          test -s assets/image/R1_sc_atlas.png
           test -s assets/image/Rc_page2.png
           test -s assets/image/RC_Approved.jpg
           test -s assets/image/RC_Games_Luxury.png
@@ -121,8 +125,34 @@ jobs:
           test -s assets/image/booking_posters/prive.png
           test -s assets/image/booking_posters/lumiere.png
 
+      - name: Prepare 4K runtime home and 8K artwork exports
+        run: |
+          python -m pip install Pillow
+          python tooling/prepare_royal_artwork.py
+
+      - name: Upload 8K artwork exports (upscaled, originals preserved)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROYAL1-8K-UPSCALED-ARTWORK
+          path: build/royal_artwork_8k/
+
+      - name: Prepare offline Royal Club product photographs
+        run: python tooling/prepare_rc_prize_photos.py
+
       - name: Get packages
         run: flutter pub get
+
+      - name: Verify all seven Royal One portals and navigation
+        run: flutter test test/royal_navigation_test.dart test/royal_foldable_viewport_test.dart
+
+      - name: Capture actual Flutter SC animation frames
+        run: flutter test test/royal_sc_visual_review_test.dart
+
+      - name: Upload animation review
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROYAL1-SC-VISUAL-REVIEW
+          path: build/royal_visual_review/
 
       - name: Work around app_links 6.4.1 Android compile SDK bug
         run: |
@@ -135,29 +165,110 @@ jobs:
         run: |
           printf 'ROYAL_CLUB_DART_DEFINES=--dart-define=SUPABASE_URL=https://jwddfcsikkialxzbrhle.supabase.co --dart-define=SUPABASE_ANON_KEY=sb_publishable_VYZ6sC5mRndjvlcKijTSsQ_65nyHEve --dart-define=ROYAL_CLUB_BACKEND_READY=true\\n' >> "$GITHUB_ENV"
 
-      - name: Build APK
-        run: flutter build apk --debug --build-name 1.0.18 --build-number 20 $ROYAL_CLUB_DART_DEFINES
+      - name: Validate Bazaar release configuration
+        if: github.ref == 'refs/heads/release/royal-one-bazaar-1.0.30'
+        shell: bash
+        env:
+          BAZAAR_KEYSTORE_BASE64: ${{ secrets.BAZAAR_KEYSTORE_BASE64 }}
+          BAZAAR_STORE_PASSWORD: ${{ secrets.BAZAAR_STORE_PASSWORD }}
+          BAZAAR_KEY_ALIAS: ${{ secrets.BAZAAR_KEY_ALIAS }}
+          BAZAAR_KEY_PASSWORD: ${{ secrets.BAZAAR_KEY_PASSWORD }}
+          BAZAAR_CERT_SHA256: ${{ vars.BAZAAR_CERT_SHA256 }}
+          BAZAAR_PREVIOUS_VERSION_CODE: ${{ vars.BAZAAR_PREVIOUS_VERSION_CODE }}
+        run: |
+          set -euo pipefail
+          for name in BAZAAR_KEYSTORE_BASE64 BAZAAR_STORE_PASSWORD BAZAAR_KEY_ALIAS BAZAAR_KEY_PASSWORD BAZAAR_CERT_SHA256 BAZAAR_PREVIOUS_VERSION_CODE; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Missing required Bazaar release setting: $name"
+              exit 1
+            fi
+          done
+          if [[ ! "$BAZAAR_PREVIOUS_VERSION_CODE" =~ ^[0-9]+$ ]] || (( 10#$BAZAAR_PREVIOUS_VERSION_CODE >= 33 )); then
+            echo "::error::The published Bazaar version code must be lower than 33."
+            exit 1
+          fi
+          if [[ ! "${BAZAAR_CERT_SHA256//:/}" =~ ^[[:xdigit:]]{64}$ ]]; then
+            echo "::error::BAZAAR_CERT_SHA256 must contain the existing app signing certificate SHA-256."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$BAZAAR_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/royal-one-bazaar.jks"
+          test -s "$RUNNER_TEMP/royal-one-bazaar.jks"
 
-      - name: Upload APK
+      - name: Build signed Bazaar APK
+        if: github.ref == 'refs/heads/release/royal-one-bazaar-1.0.30'
+        env:
+          ROYAL_ONE_BAZAAR_RELEASE: "true"
+          ROYAL_ONE_PREVIEW: "false"
+          BAZAAR_KEYSTORE_PATH: ${{ runner.temp }}/royal-one-bazaar.jks
+          BAZAAR_STORE_PASSWORD: ${{ secrets.BAZAAR_STORE_PASSWORD }}
+          BAZAAR_KEY_ALIAS: ${{ secrets.BAZAAR_KEY_ALIAS }}
+          BAZAAR_KEY_PASSWORD: ${{ secrets.BAZAAR_KEY_PASSWORD }}
+          RV_IMPERIAL_WHATSAPP: ${{ secrets.RV_IMPERIAL_WHATSAPP }}
+        run: flutter build apk --release --target-platform android-arm,android-arm64 --build-name 1.0.31 --build-number 33 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
+
+      - name: Verify Bazaar APK identity and signature
+        if: github.ref == 'refs/heads/release/royal-one-bazaar-1.0.30'
+        shell: bash
+        env:
+          BAZAAR_CERT_SHA256: ${{ vars.BAZAAR_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$apksigner"
+          test -x "$aapt"
+          actual="$("$apksigner" verify --print-certs "$apk" | awk -F ': ' '/Signer #1 certificate SHA-256 digest:/ {print $2}')"
+          expected="$(printf '%s' "$BAZAAR_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          test "$(printf '%s' "$actual" | tr -d ':' | tr '[:upper:]' '[:lower:]')" = "$expected"
+          badging="$("$aapt" dump badging "$apk")"
+          printf '%s\n' "$badging" | grep -q "^package: name='com.example.sahand_consortium' versionCode='33' versionName='1.0.31'"
+          cp "$apk" build/app/outputs/flutter-apk/ROYAL-ONE-1.0.31-BAZAAR.apk
+
+      - name: Upload signed Bazaar APK
+        if: github.ref == 'refs/heads/release/royal-one-bazaar-1.0.30'
         uses: actions/upload-artifact@v4
         with:
-          name: ROYAL1-v1.0.18-UPDATED-APK
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: ROYAL-ONE-1.0.31-BAZAAR
+          path: build/app/outputs/flutter-apk/ROYAL-ONE-1.0.31-BAZAAR.apk
+          if-no-files-found: error
+
+      - name: Remove temporary Bazaar signing key
+        if: always() && github.ref == 'refs/heads/release/royal-one-bazaar-1.0.30'
+        run: rm -f "$RUNNER_TEMP/royal-one-bazaar.jks"
+
+      - name: Build APK
+        if: github.ref != 'refs/heads/release/royal-one-bazaar-1.0.30'
+        env:
+          ROYAL_ONE_PREVIEW: ${{ github.ref != 'refs/heads/main' }}
+          RV_IMPERIAL_WHATSAPP: ${{ secrets.RV_IMPERIAL_WHATSAPP }}
+        run: flutter build apk --release --target-platform android-arm64 --build-name 1.0.31 --build-number 33 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
+
+      - name: Upload APK
+        if: github.ref != 'refs/heads/release/royal-one-bazaar-1.0.30'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROYAL1-v1.0.31-ARM64-RELEASE-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
 
       - name: Build Web
+        if: github.ref == 'refs/heads/main'
         run: flutter build web --release --base-href /sahand-flutter-app/ $ROYAL_CLUB_DART_DEFINES
 
       - name: Setup Pages
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
 
       - name: Upload Web
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
 
       - name: Deploy Web
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         id: deployment
         uses: actions/deploy-pages@v4
+
+# Preview build trigger: restore and verify the seven Royal One portals.

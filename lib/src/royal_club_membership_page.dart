@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'royal_club_style.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -42,8 +43,9 @@ class _RoyalClubMembershipPageState extends State<RoyalClubMembershipPage> {
     final s = normalizedPhone;
     if (!s.startsWith('+')) return false;
     final digits = s.substring(1);
-    return RegExp(r'^[0-9]{7,15}$').hasMatch(digits);
+    return RegExp(r'^989[0-9]{9}$').hasMatch(digits);
   }
+
   @override
   void initState() {
     super.initState();
@@ -67,7 +69,7 @@ class _RoyalClubMembershipPageState extends State<RoyalClubMembershipPage> {
         !validPhone ||
         !consent) {
       setState(() {
-        error = 'نام، شماره موبایل معتبر و پذیرش قوانین را بررسی کنید.';
+        error = 'نام، شماره موبایل ایران (۰۹...) و پذیرش قوانین را بررسی کنید.';
       });
       return false;
     }
@@ -144,14 +146,23 @@ class _RoyalClubMembershipPageState extends State<RoyalClubMembershipPage> {
         token: otp.text.trim(),
         type: OtpType.sms,
       );
-      if (result.user == null) throw StateError('No verified user');
+      if (result.user == null || result.session == null) {
+        throw StateError('SMS verification did not create a session');
+      }
 
-      await db.from('royal_club_members').upsert({
+      try {
+        await db.from('royal_club_members').upsert({
         'user_id': result.user!.id,
         'full_name': name.text.trim(),
         'phone': normalizedPhone,
         'accepted_terms_at': DateTime.now().toUtc().toIso8601String(),
-      }, onConflict: 'user_id');
+        }, onConflict: 'user_id');
+      } catch (profileError) {
+        if (mounted) {
+          setState(() => error = 'شماره تأیید شد و ورود موفق بود، اما ثبت عضویت تکمیل نشد: $profileError');
+        }
+        return;
+      }
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
@@ -195,13 +206,13 @@ class _RoyalClubMembershipPageState extends State<RoyalClubMembershipPage> {
   @override
   Widget build(BuildContext context) {
     const fieldBorder =
-        OutlineInputBorder(borderSide: BorderSide(color: gold));
+        OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(18)), borderSide: BorderSide(color: gold));
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF10070A),
+    return RcScaffold(
+      backgroundColor: const Color(0xFF020D08),
       appBar: AppBar(
         title: const Text('ROYAL CLUB • عضویت'),
-        backgroundColor: const Color(0xFF270A12),
+        backgroundColor: const Color(0xFF041B12),
         foregroundColor: gold,
       ),
       body: SafeArea(
@@ -227,7 +238,7 @@ class _RoyalClubMembershipPageState extends State<RoyalClubMembershipPage> {
                   Container(
                     padding: const EdgeInsets.all(13),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF142316),
+                      color: const Color(0xFF0B3022),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: gold.withOpacity(.65)),
                     ),
@@ -329,7 +340,7 @@ class _RoyalClubMembershipPageState extends State<RoyalClubMembershipPage> {
                 ElevatedButton(
                   onPressed: busy ? null : (sent ? verify : sendCode),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF650D21),
+                    backgroundColor: const Color(0xFF123C2C),
                     foregroundColor: gold,
                     padding: const EdgeInsets.all(17),
                     side: const BorderSide(color: gold),

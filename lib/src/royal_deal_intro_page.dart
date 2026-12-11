@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'royal_club_style.dart';
 import 'package:flutter/services.dart';
 
 import 'royal_deal_audio.dart';
@@ -208,12 +209,10 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
                   child: Image.asset(_art, fit: BoxFit.cover),
                 ),
               ),
-              Center(
-                child: FittedBox(
-                  fit: BoxFit.contain,
-                  child: SizedBox(
-                    width: _artWidth,
-                    height: _artHeight,
+              RcArtworkViewport(
+                    artWidth: _artWidth,
+                    artHeight: _artHeight,
+                    fitScreen: true,
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -353,6 +352,16 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
                           ),
                         ),
 
+                        Positioned(left: 110, right: 110, top: 1280, height: 100,
+                          child: IgnorePointer(child: Container(
+                            decoration: RcStyle.panel(radius: 24),
+                            alignment: Alignment.center,
+                            child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                              Text('ROYAL JACKPOT · 50,000',style: TextStyle(color: _gold,fontSize: 36,fontWeight: FontWeight.w900)),
+                              Text('۲۰ چمدان · شروع رایگان · تیکت سرگرمی',textDirection: TextDirection.rtl,
+                                style: TextStyle(color: Colors.white,fontSize: 25)),
+                            ]),
+                          ))),
                         // Exact hit area for the rendered START GAME button.
                         Positioned(
                           left: 165,
@@ -374,12 +383,10 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
                         ),
                       ],
                     ),
-                  ),
-                ),
               ),
 
               // Top controls stay readable across phone aspect ratios.
-              SafeArea(
+              Align(alignment: Alignment.topCenter, child: SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
                   child: Row(
@@ -400,7 +407,7 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
                     ],
                   ),
                 ),
-              ),
+              )),
 
               // Final cinematic fade into gameplay.
               IgnorePointer(

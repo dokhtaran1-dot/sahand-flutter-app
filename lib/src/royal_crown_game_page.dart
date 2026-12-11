@@ -21,8 +21,8 @@ class RoyalCrownGamePage extends StatefulWidget {
 class _RoyalCrownGamePageState extends State<RoyalCrownGamePage>
     with TickerProviderStateMixin {
   static const Color gold = Color(0xFFE7C15A);
-  static const Color deepRed = Color(0xFF5E0710);
-  static const Color velvet = Color(0xFF8A101B);
+  static const Color deepRed = Color(0xFF124632);
+  static const Color velvet = Color(0xFF1D6043);
 
   final math.Random _random = math.Random();
   final AudioPlayer _music = AudioPlayer();
@@ -230,7 +230,8 @@ class _RoyalCrownGamePageState extends State<RoyalCrownGamePage>
   Future<void> _finish() async {
     _moveTimer?.cancel();
     _rushPulse.stop();
-    final tickets = (2 + math.min(5, _score ~/ 500)).toInt();
+    // Local entertainment rewards only: 100 per successful hit, capped at 2,000.
+    final tickets = _score <= 0 ? 0 : math.min(2000, math.max(100, _score)).toInt();
     _ticketsEarned = tickets;
 
     await RoyalScoreStore.recordScore(
@@ -350,7 +351,7 @@ class _RoyalCrownGamePageState extends State<RoyalCrownGamePage>
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 22),
-                      color: const Color(0xCC7D0711),
+                      color: const Color(0xCC14553A),
                       child: const Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -808,9 +809,9 @@ class _RoyalButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(28),
               gradient: const LinearGradient(
                 colors: [
-                  Color(0xFF64060D),
-                  Color(0xFFA5141F),
-                  Color(0xFF64060D),
+                  Color(0xFF103C29),
+                  Color(0xFF246E4A),
+                  Color(0xFF103C29),
                 ],
               ),
               border: Border.all(color: gold, width: 1.7),
@@ -873,7 +874,7 @@ class _ScorePill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: danger
-            ? const Color(0xE08A0C16)
+            ? const Color(0xE01A5438)
             : Colors.black.withOpacity(.67),
         borderRadius: BorderRadius.circular(19),
         border: Border.all(
@@ -1031,7 +1032,7 @@ class _ResultLine extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF20130F),
+        color: const Color(0xFF092A1D),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: gold.withOpacity(.45)),
       ),
@@ -1109,7 +1110,7 @@ class _PalacePainter extends CustomPainter {
         end: Alignment.bottomCenter,
         colors: [
           Color(0xFF080606),
-          Color(0xFF1D0A0C),
+          Color(0xFF09271C),
           Color(0xFF050505),
         ],
       ).createShader(rect);
@@ -1138,9 +1139,9 @@ class _PalacePainter extends CustomPainter {
     final curtainPaint = Paint()
       ..shader = const LinearGradient(
         colors: [
-          Color(0xFF180306),
-          Color(0xFF7A0C18),
-          Color(0xFF280408),
+          Color(0xFF041D12),
+          Color(0xFF19573A),
+          Color(0xFF082C1D),
         ],
       ).createShader(rect);
 
@@ -1182,7 +1183,7 @@ class _PalacePainter extends CustomPainter {
 
     // Central royal staircase.
     final stairPaint = Paint()
-      ..color = const Color(0xFF39070C).withOpacity(.65)
+      ..color = const Color(0xFF0B3C28).withOpacity(.65)
       ..style = PaintingStyle.fill;
     final edgePaint = Paint()
       ..color = gold.withOpacity(.24)
