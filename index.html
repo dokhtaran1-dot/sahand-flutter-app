@@ -157,7 +157,7 @@ window.supabase={createClient:(base,key)=>{
 <section id="pending" class="hide"><div class="card"><h2>حساب شما هنوز مجوز ندارد</h2><p>ورود موفق بود؛ اما این ایمیل هنوز به فهرست مجاز RV CONTROL متصل نشده است.</p><div class="info">برای فعال شدن پنل مالک یا حساب کارکنان، مدیر سامانه باید نقش را در پایگاه داده تأیید کند.</div><button id="pendingLogout" class="outline block">خروج</button></div></section>
 <section id="app" class="hide">
 <div class="card" style="padding:12px 16px"><div class="row"><div><b id="userName">کاربر</b><div id="roleText" class="muted"></div></div><button class="outline action" id="logout">خروج</button></div></div>
-<div class="tabs">
+<div class="tabs"><button class="hide" data-tab="employee-profile" id="nav-employee-profile">پروفایل من</button><button class="hide" data-tab="employee-duties" id="nav-employee-duties">شرح وظایف من</button><button class="hide" data-tab="employee-supervisor" id="nav-employee-supervisor">مدیر مستقیم من</button><button class="hide" data-tab="attendance" id="nav-employee-attendance">ثبت حضور QR</button>
 <button data-tab="dashboard" id="nav-dashboard">مالک</button>
 <button data-tab="people" id="nav-people">پرسنل</button>
 <button data-tab="tracking" id="nav-tracking" class="hide">رهگیری کارکنان</button>
@@ -201,7 +201,7 @@ window.supabase={createClient:(base,key)=>{
   </div>
   <div class="card" style="display:none!important"><h2>آخرین ورود و خروج‌ها</h2><div id="events" class="muted">هنوز موردی ثبت نشده است.</div></div>
 </section>
-<section id="view-attendance" class="hide"><div class="card"><h2>حضور و غیاب QR</h2><p class="muted">با دوربین گوشی، QR زمان‌دار نصب‌شده در محل را اسکن کنید. کد فقط ۷۵ ثانیه اعتبار دارد.</p><div id="scanNotice" class="info">ابتدا با گوشی خود وارد حساب شوید و سپس QR دستگاه محل کار را اسکن کنید.</div><button id="scanButton" class="block" disabled>ثبت ورود یا خروج از QR</button><p id="scanResult" class="muted"></p></div><div id="presenceReview" class="card hide"><div class="row"><h2 style="margin:0">تأیید حضور کارکنان</h2><button id="refreshPresence" class="outline action">به‌روزرسانی</button></div><p class="muted mini">ثبت حاضر/خارج‌شده فقط با اسکن معتبر انجام می‌شود. «عدم مشاهده» نیازمند دلیل کتبی است.</p><div id="presenceList" style="margin-top:12px"></div></div></section>
+<section id="view-employee-profile" class="hide"><div class="card"><h2>پروفایل شخصی من</h2><div id="employee-profile-content"></div></div></section><section id="view-employee-duties" class="hide"><div class="card"><h2>شرح وظایف من</h2><div id="employee-duties-content" style="white-space:pre-wrap;line-height:2"></div></div></section><section id="view-employee-supervisor" class="hide"><div class="card"><h2>مدیر مستقیم من</h2><div id="employee-supervisor-content"></div></div></section><section id="view-attendance" class="hide"><div class="card"><h2>حضور و غیاب QR</h2><p class="muted">با دوربین گوشی، QR زمان‌دار نصب‌شده در محل را اسکن کنید. کد فقط ۷۵ ثانیه اعتبار دارد.</p><div id="scanNotice" class="info">ابتدا با گوشی خود وارد حساب شوید و سپس QR دستگاه محل کار را اسکن کنید.</div><button id="scanButton" class="block" disabled>ثبت ورود یا خروج از QR</button><p id="scanResult" class="muted"></p></div><div id="presenceReview" class="card hide"><div class="row"><h2 style="margin:0">تأیید حضور کارکنان</h2><button id="refreshPresence" class="outline action">به‌روزرسانی</button></div><p class="muted mini">ثبت حاضر/خارج‌شده فقط با اسکن معتبر انجام می‌شود. «عدم مشاهده» نیازمند دلیل کتبی است.</p><div id="presenceList" style="margin-top:12px"></div></div></section>
 <section id="view-tracking" class="hide">
  <div class="card">
   <div class="row"><h2 style="margin:0">رهگیری کارکنان RV</h2><button id="refreshTracking" type="button" class="outline action">به‌روزرسانی</button></div>
@@ -508,10 +508,37 @@ async function auth(signup){
  }catch(e){authMessage("خطا: "+e.message,true);}
  finally{el("loginBtn").disabled=false;el("signupBtn").disabled=false;}
 }
+const employeeTabs=["employee-profile","employee-duties","employee-supervisor","attendance"];
+function clearEmployeeProfile(){["employee-profile-content","employee-duties-content","employee-supervisor-content"].forEach(id=>el(id).textContent="");}
+async function loadEmployeeProfile(){
+ const uid=session?.user?.id;const ids=["employee-profile-content","employee-duties-content","employee-supervisor-content"];
+ ids.forEach(id=>el(id).textContent="در حال دریافت اطلاعات...");
+ try{
+  const d=await rpc("rvctl_hr_board");
+  if(role!=="staff"||session?.user?.id!==uid)return;
+  const p=d?.people?.find(x=>x.unit==="RV"&&x.is_self===true);
+  if(!p)throw Error("no profile");
+  el("userName").textContent=p.full_name;el("roleText").textContent=p.position+" · "+p.department;
+  el(ids[0]).textContent="نام: "+p.full_name+" | سمت: "+p.position+" | بخش: "+p.department;
+  el(ids[1]).textContent=p.confirmed&&p.duties?(Array.isArray(p.duties)?p.duties.join("\n"):p.duties):"شرح وظایف هنوز تأیید نشده است.";
+  el(ids[2]).textContent=p.confirmed&&p.supervisor_name?"مدیر مستقیم: "+p.supervisor_name:"مدیر مستقیم هنوز تأیید نشده است.";
+ }catch(e){if(role==="staff"&&session?.user?.id===uid)ids.forEach(id=>el(id).textContent="پرونده شخصی در دسترس نیست؛ با مدیریت هماهنگ کنید.");}
+}
 async function prepare(){
  try{
   role=await rpc("rvctl_current_role");
   if(!role){show("pending");return;}
+  if(role==="staff"){
+   clearTeamHeader();clearEmployeeProfile();resPermission=null;confidentialAllowed=false;qrToken=null;
+   el("userName").textContent="کارمند";el("roleText").textContent="دسترسی شخصی";
+   el("presenceReview").classList.add("hide");el("scanResult").textContent="";el("scanButton").disabled=true;
+   el("scanNotice").textContent="QR دستگاه محل کار را با دوربین گوشی اسکن کنید.";
+   document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("hide",!employeeTabs.includes(b.dataset.tab)));
+   show("app");
+   if(location.hash.startsWith("#scan=")&&location.hash.length>6){qrToken=location.hash.slice(6);nav("attendance");el("scanNotice").textContent="QR اسکن شد؛ برای ثبت ورود یا خروج دکمه زیر را بزنید.";el("scanButton").disabled=false;}else nav("employee-profile");
+   await loadEmployeeProfile();return;
+  }
+  employeeTabs.forEach(t=>{if(t!=="attendance")el("nav-"+t).classList.add("hide");});el("nav-employee-attendance").classList.add("hide");
   const u=await db.auth.getUser();const internalEmail=u.data.user?.email||"";
   const phoneAlias=internalEmail.match(/^rv-98(\d{10})@(example\.com|sahand-consortium\.com)$/i);
   let ident=null;try{ident=await rpc("rvctl_my_display_identity");}catch(e){}
@@ -547,8 +574,17 @@ async function prepare(){
    else nav(["manager","auditor"].includes(role)?"dashboard":"people");
  }catch(e){show("pending");}
 }
-async function logout(){clearVotePanel();clearTeamHeader();resetNotice();clearCommunication();resPermission=null;resRows=[];resEditing=null;el("nav-reservation").classList.add("hide");el("resList").textContent="";el("resSummary").textContent="";el("resHistory").textContent="";el("resHistory").classList.add("hide");el("resEditor").classList.add("hide");el("resForm").reset();await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
+async function logout(){clearEmployeeProfile();clearVotePanel();clearTeamHeader();resetNotice();clearCommunication();resPermission=null;resRows=[];resEditing=null;el("nav-reservation").classList.add("hide");el("resList").textContent="";el("resSummary").textContent="";el("resHistory").textContent="";el("resHistory").classList.add("hide");el("resEditor").classList.add("hide");el("resForm").reset();await db.auth.signOut();session=null;role=null;confidentialAllowed=false;el("confidentialBankList").textContent="";qrToken=null;royalMallPeople=[];parkingPeople=[];rmPaymentData=null;unifiedRoster=[];unifiedBankRows=[];unifiedPaymentData=null;exitedPeople=[];shortTermArchives=[];selectedPeopleUnit="RV";selectedPeopleRosterView="active";show("auth");}
 function nav(next){
+ if(role==="staff"){
+  if(!employeeTabs.includes(next))return;
+  tab=next;el("flash").classList.add("hide");el("presenceReview").classList.add("hide");
+  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("hide",!employeeTabs.includes(b.dataset.tab));b.classList.toggle("active",b.dataset.tab===next);});
+  document.querySelectorAll("#app section[id^='view-']").forEach(v=>v.classList.toggle("hide",v.id!=="view-"+next));
+  return;
+ }
+ if(next.startsWith("employee-"))return;
+ ["employee-profile","employee-duties","employee-supervisor"].forEach(t=>el("view-"+t).classList.add("hide"));
   if(["requests","shifts","confidential"].includes(next)){msg("این بخش از منوی RV CONTROL حذف شده است.",true);return;}
  if(next==="kiosk"&&!["owner","executive","manager","kiosk"].includes(role)){msg("دسترسی QR مجاز نیست.",true);return;}
  if(next==="attendance"&&(role==="kiosk"||(!qrToken&&!["owner","executive","manager","accountant","auditor"].includes(role)))){msg("ابتدا QR شیفت را اسکن کنید.",true);return;}
@@ -612,7 +648,7 @@ async function scanQR(){
  }catch(e){el("scanResult").textContent=e.message;el("scanResult").className="err";}
  finally{el("scanButton").disabled=!qrToken;}
 }
-async function createRequest(){
+async function createRequest(){if(role==="staff")return;
  const item=el("item").value.trim(),qty=Number(el("qty").value),unit=el("unit").value,dep=el("department").value,note=el("note").value.trim();
  if(item.length<2||!(qty>0)){msg("نام کالا و مقدار معتبر وارد کن.",true);return;}
  el("makeRequest").disabled=true;
@@ -1992,7 +2028,7 @@ function nativeNotice(action){try{if(window.RVNotice){window.RVNotice.postMessag
 function noticeKey(uid){return "rvctl:message-notice:v1:"+uid;}
 function resetNotice(){noticeUser=null;noticeCursor=null;nativeNotice("clear");const b=el("nav-messages");if(b)b.textContent="مرکز پیام‌ها";}
 async function pollNotices(){
- if(noticeBusy||!session||!role||role==="kiosk")return;
+ if(noticeBusy||!session||!role||["kiosk","staff"].includes(role))return;
  const uid=session.user?.id;
  if(!uid)return;
  if(noticeUser!==uid){noticeUser=uid;noticeCursor=null;try{noticeCursor=localStorage.getItem(noticeKey(uid));}catch(e){}}
@@ -2089,7 +2125,7 @@ async function loadCommunication(){
  await Promise.all([loadInbox(),loadGroups()]);
 }
 async function pollGroupNotices(){
- if(rvGroupPollBusy||!session||!role||["owner","kiosk"].includes(role))return;
+ if(rvGroupPollBusy||!session||!role||["owner","kiosk","staff"].includes(role))return;
  rvGroupPollBusy=true;const uid=session.user?.id;
  try{const next=String(await rpc("rvctl_groups_v1",{p_action:"cursor"}));if(session?.user?.id!==uid||!/^\d+$/.test(next))return;
  const key="rvctl:group-notice:v1:"+uid;const old=localStorage.getItem(key);
