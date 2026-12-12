@@ -2103,7 +2103,8 @@ function renderGroups(){
  if(rvGroups.some(g=>g.id===old))el("rvGroupTarget").value=old;
  el("rvGroupPost").classList.toggle("hide",!owner||!rvGroups.length);
  const types={notice:"اطلاعیه مالک",reward:"🏆 جایزه و تشویق",task:"دستور کار"};
- el("rvGroupList").innerHTML=rvGroups.map(g=>'<div class="rv-org-card"><div class="row"><b style="color:var(--gold)">'+safe(g.name)+'</b>'+(owner?'<button type="button" class="outline action" data-group-edit="'+safe(g.id)+'">اعضا / ویرایش ('+g.members.length+')</button>':'')+'</div>'+((g.posts||[]).map(p=>'<div class="rv-message"><b>'+safe(types[p.kind]||p.kind)+'</b><span>'+safe(prettyFull(p.created_at))+'</span><p>'+safe(p.body)+'</p></div>').join("")||'<p class="muted mini">هنوز اطلاعیه‌ای منتشر نشده است.</p>')+'</div>').join("")||'<p class="muted">هنوز گروهی برای شما ثبت نشده است.</p>';
+ el("rvGroupList").innerHTML=rvGroups.map(g=>'<div class="rv-org-card"><div class="row"><b style="color:var(--gold)">'+safe(g.name)+'</b>'+(owner?'<button type="button" class="outline action" data-group-edit="'+safe(g.id)+'">اعضا / ویرایش ('+g.members.length+')</button>':'')+'</div>'+((g.posts||[]).map(p=>'<div class="rv-message"><b>'+safe(types[p.kind]||p.kind)+'</b><span>'+safe(prettyFull(p.created_at))+'</span><p>'+safe(p.body)+'</p>'+(owner?'<button type="button" class="outline action" style="color:#ed8e86" data-remove-group="'+safe(p.id)+'">حذف پیام</button>':'')+'</div>').join("")||'<p class="muted mini">هنوز اطلاعیه‌ای منتشر نشده است.</p>')+'</div>').join("")||'<p class="muted">هنوز گروهی برای شما ثبت نشده است.</p>';
+ el("rvGroupList").querySelectorAll("[data-remove-group]").forEach(b=>b.onclick=()=>removeRvMessage("group",b.dataset.removeGroup,b));
  el("rvGroupList").querySelectorAll("[data-group-edit]").forEach(b=>b.onclick=()=>openGroupEditor(rvGroups.find(g=>g.id===b.dataset.groupEdit)));
 }
 async function loadGroups(){
@@ -2245,6 +2246,14 @@ async function loadOrgChart(){
   });
  }catch(e){box.textContent="دریافت چارت انجام نشد: "+(e.message||e);}
 }
+async function removeRvMessage(source,id,button){
+ if(role!=="owner"||!/^\d+$/.test(id))return;
+ if(!confirm("این پیام از گفت‌وگو برای همه حذف شود؟ سابقه محرمانه برای حسابرسی باقی می‌ماند."))return;
+ const uid=session?.user?.id;button.disabled=true;
+ try{await rpc("rvctl_remove_message_v1",{p_source:source,p_id:id});if(session?.user?.id!==uid)return;if(source==="direct"){await loadDirectThread();await loadInbox();}else await loadGroups();msg("پیام حذف شد.");}
+ catch(e){if(session?.user?.id===uid)msg("حذف پیام انجام نشد: "+(e.message||e),true);}
+ finally{button.disabled=false;}
+}
 async function loadDirectThread(){
  if(role==="kiosk")return;
  const box=el("msgThread");
@@ -2263,8 +2272,9 @@ async function loadDirectThread(){
     const mine=roleManagement()?m.side==="management":m.side==="employee";
     const label=m.side==="management"?"مدیریت":"کارمند";
     const kind={general:"پیام",task:"دستور کار",warning:"اخطار / تذکر",reply:"پاسخ"}[m.kind]||"پیام";
-    return '<div class="rv-message'+(mine?" mine":"")+'"><b>'+label+' · '+kind+'</b><span>'+safe(prettyFull(m.created_at))+'</span><p>'+safe(m.body)+'</p></div>';
+    return '<div class="rv-message'+(mine?" mine":"")+'"><b>'+label+' · '+kind+'</b><span>'+safe(prettyFull(m.created_at))+'</span><p>'+safe(m.body)+'</p>'+(role==="owner"?'<button type="button" class="outline action" style="color:#ed8e86" data-remove-direct="'+safe(m.id)+'">حذف پیام</button>':'')+'</div>';
    }).join(""):'<p class="muted">هنوز پیامی در این گفت‌وگو ثبت نشده است.</p>';
+   box.querySelectorAll("[data-remove-direct]").forEach(b=>b.onclick=()=>removeRvMessage("direct",b.dataset.removeDirect,b));
  }catch(e){box.textContent="دریافت پیام‌ها انجام نشد: "+(e.message||e);}
 }
 async function sendDirectMessage(){
