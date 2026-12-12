@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'royal_club_style.dart';
 
 import 'royal_deal_audio.dart';
+import 'royal_deal_rules.dart';
 import 'royal_score_store.dart';
 import 'royal_rewards_page.dart';
 import 'royal_leaderboard_page.dart';
@@ -28,12 +29,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   final _music = AudioPlayer();
   final _sfx = AudioPlayer();
 
-  final List<int> _rewards = [
-    10, 25, 50, 75, 100,
-    150, 200, 250, 300, 400,
-    500, 650, 800, 1000, 1500,
-    2000, 3000, 5000, 10000, 50000,
-  ];
+  final List<int> _rewards = RoyalDealRules.rewards;
 
   late List<int> _caseValues;
   final Set<int> _opened = {};
@@ -49,11 +45,12 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   int? _revealingCase;
   bool _bankerCalling = false;
   bool _resultStarted = false;
+  bool _liveStudio = false;
   int? _entertainmentBalance;
   bool get _reduceMotion => MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
   int get _toOpen =>
-      round == 1 ? 5 : round == 2 ? 4 : round == 3 ? 3 : round == 4 ? 2 : 1;
+      RoyalDealRules.casesToOpen(round);
 
   int get _remainingToOpen => max(0, _toOpen - openedThisRound);
 
@@ -131,7 +128,15 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       _revealTimer = Timer(Duration(milliseconds: reduced ? 0 : 850), () {
         if (!mounted || ended) return;
         setState(() => _revealingCase = null);
-        if (openedThisRound >= _toOpen) _callBanker();
+        if (_opened.length == _caseValues.length - 1) {
+          final win = _caseValues[_myCase!];
+          setState(() => ended = true);
+          _fx(win == RoyalDealRules.jackpot ? 'jackpot' : 'final_reveal', volume: .85);
+          _result(win == RoyalDealRules.jackpot ? 'ROYAL JACKPOT' : 'FINAL CASE',
+            'چمدان شما: $win تیکت سرگرمی', win);
+        } else if (openedThisRound >= _toOpen) {
+          _callBanker();
+        }
       });
     });
   }
@@ -142,10 +147,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       for (var i = 0; i < _caseValues.length; i++)
         if (!_opened.contains(i)) _caseValues[i],
     ];
-    if (remaining.isEmpty) return;
-    final avg = remaining.reduce((a, b) => a + b) / remaining.length;
-    final factor = 0.58 + min(round * .07, .28);
-    final offer = ((avg * factor) / 10).round() * 10;
+    if (remaining.length < 2) return;
+    final offer = RoyalDealRules.bankerOffer(remaining, round);
     setState(() => _bankerCalling = true);
     _fx('banker_ring', volume: .8);
     HapticFeedback.mediumImpact();
@@ -162,7 +165,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     if (ended || bankerOffer == null) return;
     _revealTimer?.cancel();
     final win = bankerOffer ?? 0;
-    setState(() => ended = true);
+    setState(() { ended = true; bankerOffer = null; });
     _fx('deal_win', volume: 1);
     _result(
       'DEAL',
@@ -1131,6 +1134,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                   Text('ROYAL DEAL',style:TextStyle(color:_goldBright,fontFamily:'serif',fontSize:30,fontWeight:FontWeight.w900,letterSpacing:2)),
                   Text('CINEMATIC STUDIO',style:TextStyle(color:_gold,fontSize:10,letterSpacing:3)),
                 ])),
+                IconButton(onPressed:_studioInfo,tooltip:'راهنما و تغییر نمای بازی',icon:const Icon(Icons.info_outline,color:_gold)),
                 IconButton(onPressed:_toggleSound,icon:Icon(soundOn?Icons.volume_up:Icons.volume_off,color:_gold)),
               ]),
               const SizedBox(height:8),
@@ -1202,9 +1206,13 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   void _studioInfo()=>showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
     backgroundColor:RcStyle.dark,
     title:const Text('ROYAL DEAL',style:TextStyle(color:RcStyle.gold)),
-    content:const Text('ورود رایگان است. یک چمدان را انتخاب کنید و سپس چمدان‌های دیگر را باز کنید. پیشنهاد بانکدار را می‌توانید بدون محدودیت زمان قبول یا رد کنید. تیکت‌های این بازی صرفاً سرگرمی هستند و ارزش نقدی یا امکان دریافت جایزه واقعی ندارند.',
+    content:const Text('ورود رایگان است. از ۲۰ چمدان، یکی را برای خود انتخاب کنید. سپس در هر مرحله ۵، ۴، ۳، ۲ و بعد یک چمدان باز کنید. بزرگ‌ترین امتیاز ۵۰٬۰۰۰ تیکت سرگرمی است. پیشنهاد بانکدار را می‌توانید بدون محدودیت زمان قبول یا رد کنید. تیکت‌های این بازی صرفاً سرگرمی هستند و ارزش نقدی یا امکان دریافت جایزه واقعی ندارند.',
       textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white,height:1.6)),
-    actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('بستن'))],
+    actions:[
+      TextButton(onPressed:(){Navigator.pop(ctx);setState(()=>_liveStudio=!_liveStudio);},
+        child:Text(_liveStudio?'نمای اصلی تأییدشده':'استودیو زنده سه‌بعدی')),
+      TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('بستن')),
+    ],
   ));
   void _roundHistory()=>showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
     backgroundColor:RcStyle.dark,
@@ -1231,7 +1239,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     return Positioned.fromRect(rect:r,child:Semantics(
       button:!selected&&!opened,label:opened?'Case ${index+1}, eliminated ${_caseValues[index]}':selected?'My case ${index+1}':'Case ${index+1}',
       child:Material(color:Colors.transparent,child:InkWell(
-        onTap:selected||opened?null:()=>_pick(index),
+        onTap:selected||opened||ended||_revealingCase!=null||_bankerCalling||bankerOffer!=null?null:()=>_pick(index),
         borderRadius:BorderRadius.circular(13),
         child:AnimatedContainer(duration:Duration(milliseconds:_reduceMotion?0:200),
           decoration:BoxDecoration(
@@ -1319,7 +1327,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          _approvedStudio(),
+          if (_liveStudio) _studioBoard() else _approvedStudio(),
           if (_revealingCase != null || _bankerCalling) _cinematicOverlay(),
           if (bankerOffer != null) _bankerOverlay(),
         ],
