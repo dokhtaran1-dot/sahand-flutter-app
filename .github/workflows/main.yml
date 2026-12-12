@@ -9,6 +9,7 @@ on:
     branches:
       - main
       - feature/rc-ticket-deal-foundation
+      - fix/royal-one-1.0.32-cinematic
 
 permissions:
   contents: read
@@ -143,7 +144,7 @@ jobs:
         run: flutter pub get
 
       - name: Verify all seven Royal One portals and navigation
-        run: flutter test test/royal_navigation_test.dart test/royal_foldable_viewport_test.dart
+        run: flutter test test/royal_navigation_test.dart test/royal_foldable_viewport_test.dart test/royal_deal_rules_test.dart test/rc_rules_test.dart
 
       - name: Capture actual Flutter SC animation frames
         run: flutter test test/royal_sc_visual_review_test.dart
@@ -243,13 +244,13 @@ jobs:
         env:
           ROYAL_ONE_PREVIEW: ${{ github.ref != 'refs/heads/main' }}
           RV_IMPERIAL_WHATSAPP: ${{ secrets.RV_IMPERIAL_WHATSAPP }}
-        run: flutter build apk --release --target-platform android-arm64 --build-name 1.0.31 --build-number 33 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
+        run: flutter build apk --release --target-platform android-arm64 --build-name 1.0.32 --build-number 34 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
 
       - name: Upload APK
         if: github.ref != 'refs/heads/release/royal-one-bazaar-1.0.30'
         uses: actions/upload-artifact@v4
         with:
-          name: ROYAL1-v1.0.31-ARM64-RELEASE-APK
+          name: ROYAL1-v1.0.32-ARM64-CINEMATIC-PREVIEW
           path: build/app/outputs/flutter-apk/app-release.apk
 
       - name: Build Web
