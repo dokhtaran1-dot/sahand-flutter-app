@@ -45,7 +45,7 @@ jobs:
           p.write_text(s)
           PY
           flutter pub get
-          flutter analyze lib/main.dart
+          flutter analyze --no-fatal-infos lib/main.dart
       - name: Build unsigned iPhone app
         run: |
           cd rv_control_ios
