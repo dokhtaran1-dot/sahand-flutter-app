@@ -1,0 +1,73 @@
+name: Build RV CONTROL iOS (unsigned)
+on:
+  push:
+    branches: [rv-control-pages]
+    paths: ['.github/workflows/rv-control-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rv-control-ios-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Create independent RV CONTROL iOS project
+        run: |
+          flutter create --platforms=ios --project-name rv_control --org com.sahandconsortium rv_control_ios
+          cd rv_control_ios
+          flutter pub add webview_flutter
+          mkdir -p assets
+          cp ../index.html assets/rv_control.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import plistlib
+          p=Path('pubspec.yaml')
+          s=p.read_text()
+          assert '  uses-material-design: true' in s
+          p.write_text(s.replace('  uses-material-design: true','  uses-material-design: true\n  assets:\n    - assets/rv_control.html'))
+          p=Path('ios/Runner/Info.plist')
+          d=plistlib.loads(p.read_bytes())
+          d['CFBundleDisplayName']='RV CONTROL'
+          d['CFBundleName']='RV CONTROL'
+          p.write_bytes(plistlib.dumps(d,sort_keys=False))
+          Path('lib/main.dart').write_text("import 'package:flutter/material.dart';\nimport 'package:flutter/services.dart';\nimport 'package:webview_flutter/webview_flutter.dart';\n\nvoid main() { WidgetsFlutterBinding.ensureInitialized(); runApp(const RVApp()); }\nclass RVApp extends StatefulWidget {\n  const RVApp({super.key});\n  @override State<RVApp> createState() => _RVAppState();\n}\nclass _RVAppState extends State<RVApp> {\n  WebViewController? controller;\n  String? error;\n  bool loading=true;\n\n  @override void initState() {\n    super.initState();\n    _loadApp();\n  }\n  Future<void> _loadApp() async {\n    setState(() {loading=true; error=null; controller=null;});\n    try {\n      final html=await rootBundle.loadString('assets/rv_control.html');\n      final c=WebViewController()\n        ..setJavaScriptMode(JavaScriptMode.unrestricted)\n        ..setBackgroundColor(const Color(0xFF071913))\n        ..setNavigationDelegate(NavigationDelegate(\n          onPageFinished: (_) {\n            if (mounted) setState(() => loading=false);\n          },\n          onWebResourceError: (e) {\n            if (e.isForMainFrame ?? true) {\n              if (mounted) setState(() {\n                loading=false;\n                error='صفحه RV CONTROL بارگذاری نشد: '+e.description;\n              });\n            }\n          },\n        ));\n      // A secure HTTPS origin enables localStorage and authenticated\n      // Supabase CORS requests. Do not load HTML from a file:// origin.\n      await c.loadHtmlString(\n        html, baseUrl: 'https://dokhtaran1-dot.github.io/rv-control/',\n      );\n      if (mounted) setState(() => controller=c);\n    } catch (e) {\n      if (mounted) setState(() {\n        loading=false;\n        error='خطا در اجرای RV CONTROL: '+e.toString();\n      });\n    }\n  }\n  @override Widget build(BuildContext context) => MaterialApp(\n    debugShowCheckedModeBanner:false,\n    home:Scaffold(\n      backgroundColor:const Color(0xFF071913),\n      body:SafeArea(child:Stack(children:[\n        if(controller!=null) Positioned.fill(child:WebViewWidget(controller:controller!)),\n        if(loading) const Center(child:CircularProgressIndicator(color:Color(0xFFD7B777))),\n        if(error!=null) Center(child:Padding(\n          padding:const EdgeInsets.all(24),\n          child:Column(mainAxisSize:MainAxisSize.min,children:[\n            Text(error!,textDirection:TextDirection.rtl,textAlign:TextAlign.center,\n              style:const TextStyle(color:Colors.white,fontSize:15)),\n            const SizedBox(height:16),\n            ElevatedButton(onPressed:_loadApp,child:const Text('تلاش مجدد'))\n          ]),\n        )),\n      ])),\n    ),\n  );\n}\n")
+          p=Path('assets/rv_control.html')
+          s=p.read_text()
+          assert 'rvctl_remove_message_v2' in s and 'employeeTabs' in s
+          s=s.replace('location.origin+location.pathname+"#scan="','"https://dokhtaran1-dot.github.io/rv-control/#scan="')
+          p.write_text(s)
+          PY
+          flutter pub get
+          flutter analyze lib/main.dart
+      - name: Build unsigned iPhone app
+        run: |
+          cd rv_control_ios
+          flutter build ios --release --no-codesign
+          test -d build/ios/iphoneos/Runner.app
+          mkdir -p ../ios-output/Payload
+          ditto build/ios/iphoneos/Runner.app ../ios-output/Payload/Runner.app
+          cd ../ios-output
+          zip -qr RV_CONTROL_UNSIGNED_NOT_INSTALLABLE.ipa Payload
+          unzip -tq RV_CONTROL_UNSIGNED_NOT_INSTALLABLE.ipa
+          shasum -a 256 RV_CONTROL_UNSIGNED_NOT_INSTALLABLE.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RV-CONTROL-iOS-UNSIGNED
+          path: ios-output/RV_CONTROL_UNSIGNED_NOT_INSTALLABLE.ipa
+          retention-days: 30
+      - name: Archive Xcode source for signing
+        run: |
+          cd rv_control_ios
+          zip -qr ../RV_CONTROL_iOS_source.zip lib ios assets pubspec.yaml pubspec.lock -x 'ios/Pods/*' 'ios/.symlinks/*' 'ios/Flutter/ephemeral/*'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RV-CONTROL-iOS-source
+          path: RV_CONTROL_iOS_source.zip
+          retention-days: 30
