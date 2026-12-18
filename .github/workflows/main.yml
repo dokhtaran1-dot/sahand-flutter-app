@@ -10,6 +10,7 @@ on:
       - main
       - feature/rc-ticket-deal-foundation
       - fix/royal-one-1.0.32-cinematic
+      - fix/royal-one-rv-menu-20261219
 
 permissions:
   contents: read
@@ -250,7 +251,7 @@ jobs:
         if: github.ref != 'refs/heads/release/royal-one-bazaar-1.0.30'
         uses: actions/upload-artifact@v4
         with:
-          name: ROYAL1-v1.0.32-ARM64-CINEMATIC-PREVIEW
+          name: ${{ github.ref == 'refs/heads/fix/royal-one-rv-menu-20261219' && 'ROYAL1-v1.0.32-ARM64-RV-MENU-PREVIEW' || 'ROYAL1-v1.0.32-ARM64-CINEMATIC-PREVIEW' }}
           path: build/app/outputs/flutter-apk/app-release.apk
 
       - name: Build Web
