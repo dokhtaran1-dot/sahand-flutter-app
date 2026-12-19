@@ -27,6 +27,11 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   static const _goldBright = Color(0xFFFFE49A);
   static const _burgundy = Color(0xFF17583D);
   static const _deepBurgundy = Color(0xFF08271B);
+  static const _gameMusicVolume = .65;
+  static const _bankerMusicVolume = .20;
+  static const _bankerRingDuration = Duration(milliseconds: 3700);
+  static const _caseDecisionSeconds = 30;
+  static const _offerDecisionSeconds = 20;
 
   final _rnd = Random();
   final _music = AudioPlayer();
@@ -46,6 +51,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   late bool soundOn;
 
   Timer? _revealTimer;
+  Timer? _decisionTimer;
+  int _decisionSeconds = _caseDecisionSeconds;
   int? _revealingCase;
   bool _bankerCalling = false;
   bool _resultStarted = false;
@@ -65,6 +72,73 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     _caseValues = [..._rewards]..shuffle(_rnd);
     _startMusic();
     _loadBalance();
+    _startDecisionClock(offer: false);
+  }
+
+  bool get _choosingCase => !ended && !_caseSelectionShowing &&
+      _revealingCase == null && !_bankerCalling && bankerOffer == null;
+
+  void _stopDecisionClock() {
+    _decisionTimer?.cancel();
+    _decisionTimer = null;
+  }
+
+  void _startDecisionClock({required bool offer}) {
+    _stopDecisionClock();
+    if (!mounted || ended) return;
+    setState(() => _decisionSeconds = offer ? _offerDecisionSeconds : _caseDecisionSeconds);
+    _decisionTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || ended) {
+        timer.cancel();
+        return;
+      }
+      // Do not run down the player's time behind a dialog or while the app
+      // is in the background. The next valid action resets the full clock.
+      final lifecycle = WidgetsBinding.instance.lifecycleState;
+      if (ModalRoute.of(context)?.isCurrent == false ||
+          (lifecycle != null && lifecycle != AppLifecycleState.resumed)) return;
+      if (offer ? bankerOffer == null : !_choosingCase) return;
+      setState(() => _decisionSeconds = max(0, _decisionSeconds - 1));
+      if (_decisionSeconds != 0) return;
+      _stopDecisionClock();
+      if (offer) {
+        // The owner chose automatic DEAL when the offer expires.
+        _deal(automatic: true);
+      } else {
+        // Draw only from cases the player could legally select; never
+        // change the pre-shuffled hidden ticket values.
+        final eligible = List<int>.generate(_caseValues.length, (i) => i)
+            .where((i) => i != _myCase && !_opened.contains(i)).toList();
+        if (eligible.isNotEmpty) _pick(eligible[_rnd.nextInt(eligible.length)]);
+      }
+    });
+  }
+
+  Widget _decisionClock({required bool offer, double fontSize = 14}) {
+    final limit = offer ? _offerDecisionSeconds : _caseDecisionSeconds;
+    final seconds = _decisionSeconds.clamp(0, limit).toInt();
+    final color = seconds <= 5 ? const Color(0xFFFF9C73) : _goldBright;
+    return Semantics(
+      label: offer ? '$seconds ثانیه تا قبول خودکار پیشنهاد' : '$seconds ثانیه تا انتخاب خودکار چمدان',
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(Icons.timer_outlined, color: color, size: fontSize * 1.15),
+          SizedBox(width: fontSize * .3),
+          Text('00:${seconds.toString().padLeft(2, '0')}',
+            style: TextStyle(color: color, fontSize: fontSize * 1.32,
+              fontWeight: FontWeight.w900, fontFamily: 'monospace')),
+          SizedBox(width: fontSize * .4),
+          Flexible(child: Text(offer ? 'تا قبول خودکار' : 'تا انتخاب خودکار',
+            textDirection: TextDirection.rtl, maxLines: 1,
+            style: TextStyle(color: Colors.white70, fontSize: fontSize))),
+        ]),
+        SizedBox(height: fontSize * .23),
+        ClipRRect(borderRadius: BorderRadius.circular(9),
+          child: LinearProgressIndicator(value: seconds / limit,
+            minHeight: fontSize * .19, color: color,
+            backgroundColor: const Color(0xFF293C30))),
+      ]),
+    );
   }
 
   Future<void> _loadBalance() async {
@@ -79,7 +153,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     try {
       await _music.stop();
       await _music.setReleaseMode(ReleaseMode.loop);
-      await _music.setVolume(.65);
+      await _music.setVolume(_bankerCalling ? _bankerMusicVolume : _gameMusicVolume);
       if (mounted && soundOn && !ended) {
         await _music.play(AssetSource('audio/royal_deal_gameplay.mp3'));
       }
@@ -92,7 +166,15 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       await _sfx.stop();
       await _sfx.setReleaseMode(ReleaseMode.release);
       await _sfx.setVolume(volume);
-      await _sfx.play(BytesSource(RoyalDealAudio.effect(name)));
+      if (!mounted || !soundOn) return;
+      if (name == 'banker_ring') {
+        if (!_bankerCalling) return;
+        await _music.setVolume(_bankerMusicVolume);
+        if (!mounted || !soundOn || !_bankerCalling) return;
+        await _sfx.play(AssetSource('audio/royal_deal_banker_ring.mp3'));
+      } else {
+        await _sfx.play(BytesSource(RoyalDealAudio.effect(name)));
+      }
     } catch (_) {}
   }
 
@@ -111,6 +193,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     if (ended || _caseSelectionShowing || _revealingCase != null || _bankerCalling || _opened.contains(i)) return;
 
     if (_myCase == null) {
+      _stopDecisionClock();
       setState(() {
         _myCase = i;
         _caseSelectionShowing = true;
@@ -123,6 +206,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
 
     if (i == _myCase || bankerOffer != null || openedThisRound >= _toOpen) return;
 
+    _stopDecisionClock();
     setState(() => _revealingCase = i);
     HapticFeedback.lightImpact();
     _fx('case_select', volume: .55);
@@ -147,6 +231,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
             'چمدان شما: $win تیکت سرگرمی', win);
         } else if (openedThisRound >= _toOpen) {
           _callBanker();
+        } else {
+          _startDecisionClock(offer: false);
         }
       });
     });
@@ -165,7 +251,10 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
           FadeTransition(opacity: animation, child: child),
       ));
     } finally {
-      if (mounted) setState(() => _caseSelectionShowing = false);
+      if (mounted) {
+        setState(() => _caseSelectionShowing = false);
+        _startDecisionClock(offer: false);
+      }
     }
   }
 
@@ -180,30 +269,35 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     setState(() => _bankerCalling = true);
     _fx('banker_ring', volume: .8);
     HapticFeedback.mediumImpact();
-    _revealTimer = Timer(Duration(milliseconds: _reduceMotion ? 0 : 1050), () {
+    _revealTimer = Timer(soundOn ? _bankerRingDuration : Duration(milliseconds: _reduceMotion ? 0 : 1050), () {
       if (!mounted || ended) return;
       setState(() {
         _bankerCalling = false;
         bankerOffer = offer;
       });
+      unawaited(_sfx.stop().catchError((_) {}));
+      unawaited(_music.setVolume(_gameMusicVolume).catchError((_) {}));
+      _startDecisionClock(offer: true);
     });
   }
 
-  void _deal() {
+  void _deal({bool automatic = false}) {
     if (ended || bankerOffer == null) return;
+    _stopDecisionClock();
     _revealTimer?.cancel();
     final win = bankerOffer ?? 0;
     setState(() { ended = true; bankerOffer = null; });
     _fx('deal_win', volume: 1);
     _result(
       'DEAL',
-      'پیشنهاد بانکدار را قبول کردی\n$win تیکت R1',
+      automatic ? 'زمان پایان یافت؛ پیشنهاد بانکدار خودکار قبول شد\n$win تیکت R1' : 'پیشنهاد بانکدار را قبول کردی\n$win تیکت R1',
       win,
     );
   }
 
   void _noDeal() {
     if (ended || bankerOffer == null) return;
+    _stopDecisionClock();
     _revealTimer?.cancel();
     _fx('no_deal', volume: .95);
 
@@ -222,6 +316,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       setState(() => ended = true);
       _fx(win == 50000 ? 'jackpot' : 'final_reveal', volume: .85);
       _result(win == 50000 ? 'ROYAL JACKPOT' : 'FINAL CASE', 'جعبه شما: $win تیکت R1', win);
+    } else {
+      _startDecisionClock(offer: false);
     }
   }
 
@@ -233,6 +329,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   Future<void> _result(String title, String text, int points) async {
     if (_resultStarted) return;
     _resultStarted = true;
+    _stopDecisionClock();
     await _music.stop().catchError((_) {});
     bool saved = true;
     try {
@@ -325,6 +422,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
 
   @override
   void dispose() {
+    _stopDecisionClock();
     _revealTimer?.cancel();
     _music.dispose();
     _sfx.dispose();
@@ -922,8 +1020,10 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text('$remaining چمدان باقی مانده • بدون محدودیت زمان تصمیم',textDirection:TextDirection.rtl,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70,fontSize:12)),
-                const SizedBox(height: 20),
+                Text('$remaining چمدان باقی مانده',textDirection:TextDirection.rtl,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70,fontSize:12)),
+                const SizedBox(height: 8),
+                _decisionClock(offer: true, fontSize: 15),
+                const SizedBox(height: 15),
                 Row(
                   children: [
                     Expanded(
@@ -1197,6 +1297,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                   const SizedBox(height:3),
                   Text(_myCase==null?'20 CASES  ·  ROYAL DEAL':'MY CASE ${_myCase!+1}  ·  ${20-_opened.length} REMAINING',
                     style:const TextStyle(color:_gold,fontSize:10,letterSpacing:1.2)),
+                  if (_choosingCase) ...[const SizedBox(height: 4), _decisionClock(offer: false, fontSize: 10)],
                 ])),
               const SizedBox(height:8),
               Expanded(flex:wide?6:9,child:Column(children:[
@@ -1234,7 +1335,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   void _studioInfo()=>showDialog<void>(context:context,builder:(ctx)=>AlertDialog(
     backgroundColor:RcStyle.dark,
     title:const Text('ROYAL DEAL',style:TextStyle(color:RcStyle.gold)),
-    content:const Text('ورود اول رایگان و ورودهای بعدی ۲ تیکت RC است. از ۲۰ چمدان، یکی را برای خود انتخاب کنید. سپس در هر مرحله ۵، ۴، ۳، ۲ و بعد یک چمدان باز کنید. بزرگ‌ترین امتیاز ۵۰٬۰۰۰ تیکت سرگرمی است. پیشنهاد بانکدار را می‌توانید بدون محدودیت زمان قبول یا رد کنید. تیکت‌های این بازی صرفاً سرگرمی هستند و ارزش نقدی یا امکان دریافت جایزه واقعی ندارند.',
+    content:const Text('ورود اول رایگان و ورودهای بعدی ۲ تیکت RC است. از ۲۰ چمدان، یکی را برای خود انتخاب کنید. سپس در هر مرحله ۵، ۴، ۳، ۲ و بعد یک چمدان باز کنید. بزرگ‌ترین امتیاز ۵۰٬۰۰۰ تیکت سرگرمی است. برای هر انتخاب چمدان ۳۰ ثانیه فرصت دارید؛ پس از پایان زمان چمدان به‌طور تصادفی انتخاب می‌شود. برای تصمیم درباره پیشنهاد بانکدار ۲۰ ثانیه فرصت دارید؛ اگر زمان تمام شود پیشنهاد خودکار قبول می‌شود. تیکت‌های این بازی صرفاً سرگرمی هستند و ارزش نقدی یا امکان دریافت جایزه واقعی ندارند.',
       textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white,height:1.6)),
     actions:[
       TextButton(onPressed:(){Navigator.pop(ctx);setState(()=>_liveStudio=!_liveStudio);},
@@ -1323,6 +1424,14 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
             style:TextStyle(color:jackpotAlive?_goldBright:Colors.white70,fontSize:19,fontWeight:FontWeight.bold)),
         )),
         for(int i=0;i<cases.length;i++)_approvedCase(i,cases[i]),
+        if (_choosingCase) Positioned(left: 255, right: 255, top: 1178, height: 80,
+          child: IgnorePointer(child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            decoration: BoxDecoration(color: const Color(0xF40C2217),
+              borderRadius: BorderRadius.circular(23), border: Border.all(color: _gold, width: 1.5)),
+            child: Center(child: _decisionClock(offer: false, fontSize: 24)),
+          ))),
+
         Positioned(left:153,right:150,top:1267,height:118,child:Container(
           alignment:Alignment.center,padding:const EdgeInsets.symmetric(horizontal:10),
           decoration:BoxDecoration(
