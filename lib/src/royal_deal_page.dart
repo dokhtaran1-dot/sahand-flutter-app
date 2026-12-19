@@ -8,6 +8,7 @@ import 'royal_club_style.dart';
 
 import 'royal_deal_audio.dart';
 import 'royal_deal_case_reaction.dart';
+import 'royal_deal_case_cinema.dart';
 import 'royal_deal_rules.dart';
 import 'royal_selected_case_page.dart';
 import 'royal_score_store.dart';
@@ -29,7 +30,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   static const _burgundy = Color(0xFF17583D);
   static const _deepBurgundy = Color(0xFF08271B);
   static const _gameMusicVolume = .65;
-  static const _bankerMusicVolume = .20;
+  static const _bankerMusicVolume = .32;
+  static const _resultMusicVolume = .48;
   static const _bankerRingDuration = Duration(milliseconds: 3700);
   static const _caseReactionDuration = Duration(milliseconds: 2800);
   static const _caseDecisionSeconds = 30;
@@ -60,6 +62,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   bool _bankerCalling = false;
   bool _resultStarted = false;
   bool _liveStudio = false;
+  bool _caseFramesCached = false;
   int? _entertainmentBalance;
   bool get _reduceMotion => MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
@@ -76,6 +79,17 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     _startMusic();
     _loadBalance();
     _startDecisionClock(offer: false);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_caseFramesCached) {
+      _caseFramesCached = true;
+      for (final frame in RoyalDealCaseCinema.frames) {
+        unawaited(precacheImage(AssetImage(frame), context, onError: (_, __) {}));
+      }
+    }
   }
 
   bool get _choosingCase => !ended && !_caseSelectionShowing &&
@@ -154,10 +168,9 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   Future<void> _startMusic() async {
     if (!mounted || !soundOn || ended) return;
     try {
-      await _music.stop();
       await _music.setReleaseMode(ReleaseMode.loop);
       await _music.setVolume(_bankerCalling ? _bankerMusicVolume : _gameMusicVolume);
-      if (mounted && soundOn && !ended) {
+      if (mounted && soundOn && !ended && _music.state != PlayerState.playing) {
         await _music.play(AssetSource('audio/royal_deal_gameplay.mp3'));
       }
     } catch (_) {}
@@ -167,6 +180,11 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     if (!soundOn) return;
     try {
       await _sfx.stop();
+      // Effects mix with the existing soundtrack instead of requesting
+      // Android audio focus and pausing the music player.
+      await _sfx.setAudioContext(AudioContext(
+        android: AudioContextAndroid(audioFocus: AndroidAudioFocus.none),
+      ));
       await _sfx.setReleaseMode(ReleaseMode.release);
       await _sfx.setVolume(volume);
       if (!mounted || !soundOn) return;
@@ -216,7 +234,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     HapticFeedback.lightImpact();
     _fx('case_select', volume: .55);
     final reduced = _reduceMotion;
-    _revealTimer = Timer(Duration(milliseconds: reduced ? 0 : 650), () {
+    _revealTimer = Timer(reduced ? Duration.zero : RoyalDealCaseCinema.openingDuration, () {
       if (!mounted || ended) return;
       final value = _caseValues[i];
       final favorable = raisesRemainingAverage(value, [
@@ -231,7 +249,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
       _fx(favorable ? 'case_favorable' : 'case_unfavorable',
         volume: favorable ? .95 : .82);
       HapticFeedback.selectionClick();
-      _revealTimer = Timer(soundOn ? _caseReactionDuration : Duration(milliseconds: reduced ? 0 : 850), () {
+      _revealTimer = Timer(soundOn ? _caseReactionDuration : Duration(milliseconds: reduced ? 0 : 1650), () {
         if (!mounted || ended) return;
         setState(() { _revealingCase = null; _favorableReveal = null; });
         if (_opened.length == _caseValues.length - 1) {
@@ -342,7 +360,9 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     _resultStarted = true;
     _stopDecisionClock();
     // Audio plugin completion must never block the score/result UI.
-    if (soundOn) unawaited(_music.stop().catchError((_) {}));
+    // Keep the game soundtrack audible through the final result screen.
+    // Leaving the route disposes the player.
+    if (soundOn) unawaited(_music.setVolume(_resultMusicVolume).catchError((_) {}));
     bool saved = true;
     try {
       await RoyalScoreStore.recordScore(RoyalScoreGame.deal, points, tickets: points);
@@ -1217,15 +1237,24 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
 
   Widget _cinematicOverlay() {
     final index = _revealingCase;
-    final revealed = index != null && _opened.contains(index);
-    final value = revealed ? _caseValues[index!] : null;
-    final title = _bankerCalling ? 'INCOMING CALL' : 'CASE ${(index ?? 0) + 1}';
+    if (!_bankerCalling && index != null) {
+      final revealed = _opened.contains(index);
+      return Positioned.fill(
+        child: RoyalDealCaseCinema(
+          key: ValueKey('case-cinema:$index'),
+          caseNumber: index + 1,
+          value: revealed ? _caseValues[index] : null,
+          favorable: revealed ? _favorableReveal : null,
+          reduceMotion: _reduceMotion,
+        ),
+      );
+    }
     return Positioned.fill(child:Semantics(liveRegion:true,
-      label: _bankerCalling ? 'تماس بانکدار' : revealed ? 'چمدان باز شد: $value' : 'در حال باز کردن چمدان',
+      label: 'تماس بانکدار',
       child:AbsorbPointer(child:ColoredBox(color:const Color(0xB9000804),
         child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:320),
           child:Padding(padding:const EdgeInsets.all(20),
-            child:TweenAnimationBuilder<double>(key:ValueKey('$index-$revealed-$_bankerCalling'),
+            child:TweenAnimationBuilder<double>(
               tween:Tween(begin:0.0,end:1.0),
               duration:Duration(milliseconds:_reduceMotion?0:300),
               curve:Curves.easeOutCubic,
@@ -1233,26 +1262,17 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
               child:CustomPaint(foregroundPainter:const RcJewelledFrame(),
                 child:Container(padding:const EdgeInsets.all(22),decoration:RcStyle.panel(radius:25),
                   child:Column(mainAxisSize:MainAxisSize.min,children:[
-                    Text(title,style:const TextStyle(color:_gold,letterSpacing:2,fontWeight:FontWeight.w800)),
+                    const Text('INCOMING CALL',style:TextStyle(color:_gold,letterSpacing:2,fontWeight:FontWeight.w800)),
                     const SizedBox(height:12),
                     ClipRRect(borderRadius:BorderRadius.circular(14),
-                      child:SizedBox(height:_bankerCalling?124:148,width:220,child:_bankerCalling
-                        ?Image.asset('assets/image/royal_deal_banker_wide.webp',fit:BoxFit.cover)
-                        :revealed?Image.asset('assets/image/deal_case.png',fit:BoxFit.cover,alignment:const Alignment(0,-.08))
-                        :_StudioBriefcase(index:index??0,opened:false,selected:false,value:null,onTap:null))),
+                      child:SizedBox(height:124,width:220,
+                        child:Image.asset('assets/image/royal_deal_banker_wide.webp',fit:BoxFit.cover))),
                     const SizedBox(height:12),
-                    FittedBox(child:Text(revealed?value.toString():_bankerCalling?'ROYAL BANKER':'OPENING',
-                      style:const TextStyle(color:_goldBright,fontSize:34,fontWeight:FontWeight.w900))),
-                    Text(_bankerCalling?'پیشنهاد بانکدار در حال نمایش است':revealed?'مبلغ چمدان بازشده (حذف شد)':'در حال باز شدن چمدان',
-                      textDirection:TextDirection.rtl,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)),
-                    if(revealed) ...[
-                      const SizedBox(height: 4),
-                      Text(_favorableReveal == true ? 'به نفع شما' : 'به نفع شما نبود',
-                        textDirection: TextDirection.rtl, textAlign: TextAlign.center,
-                        style: TextStyle(color: _favorableReveal == true ? const Color(0xFFB7F5C4) : const Color(0xFFFFB499),
-                          fontSize: 13, fontWeight: FontWeight.bold)),
-                      const Text('تیکت سرگرمی',style:TextStyle(color:Colors.white60,fontSize:11)),
-                    ],
+                    const FittedBox(child:Text('ROYAL BANKER',
+                      style:TextStyle(color:_goldBright,fontSize:34,fontWeight:FontWeight.w900))),
+                    const Text('پیشنهاد بانکدار در حال نمایش است',
+                      textDirection:TextDirection.rtl,textAlign:TextAlign.center,
+                      style:TextStyle(color:Colors.white70)),
                   ])),
               ),
             ),

@@ -1,9 +1,11 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sahand_consortium/src/royal_deal_page.dart';
 import 'package:sahand_consortium/src/royal_deal_case_reaction.dart';
+import 'package:sahand_consortium/src/royal_deal_case_cinema.dart';
 import 'package:sahand_consortium/src/royal_selected_case_page.dart';
 
 void main() {
@@ -33,6 +35,46 @@ void main() {
     expect(raisesRemainingAverage(50000, [10, 100, 50000]), isFalse);
     expect(raisesRemainingAverage(100, [10, 100, 190]), isFalse);
     expect(raisesRemainingAverage(10, [10]), isFalse);
+  });
+
+  test('game and opening cues do not request audio focus; music loops and stays on at results', () {
+    final game = File('lib/src/royal_deal_page.dart').readAsStringSync();
+    final intro = File('lib/src/royal_deal_intro_page.dart').readAsStringSync();
+    for (final source in [game, intro]) {
+      expect(source, contains('AndroidAudioFocus.none'));
+      expect(source, contains('ReleaseMode.loop'));
+    }
+    final result = game.substring(game.indexOf('Future<void> _result('), game.indexOf('void dispose()'));
+    expect(result, isNot(contains('_music.stop()')));
+    expect(result, contains('_music.setVolume(_resultMusicVolume)'));
+  });
+
+  test('all three original case animation frames are bundled', () async {
+    for (final path in RoyalDealCaseCinema.frames) {
+      expect((await rootBundle.load(path)).lengthInBytes, greaterThan(20000));
+    }
+  });
+
+  testWidgets('cinematic opening hides score until real reveal and fits compact screens', (tester) async {
+    tester.view.physicalSize = const Size(320, 650);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    Widget scene(int? value) => MaterialApp(
+      home: Scaffold(body: RoyalDealCaseCinema(
+        key: const ValueKey('same-case'), caseNumber: 3, value: value,
+        favorable: value == null ? null : true, reduceMotion: false,
+      )),
+    );
+    await tester.pumpWidget(scene(null));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.byKey(const ValueKey('royal-case-revealed-value')), findsNothing);
+    await tester.pumpWidget(scene(10));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('royal-case-revealed-value')), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
+    expect(find.text('به نفع شما'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('case deadline chooses a legal case and banker deadline accepts offer',

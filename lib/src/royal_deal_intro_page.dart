@@ -125,6 +125,10 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
     if (_muted || _reduceMotion || _leaving) return;
     try {
       await _sfx.stop();
+      // Intro cues layer over the opening soundtrack without taking focus.
+      await _sfx.setAudioContext(AudioContext(
+        android: AudioContextAndroid(audioFocus: AndroidAudioFocus.none),
+      ));
       await _sfx.setReleaseMode(ReleaseMode.release);
       await _sfx.setVolume(volume);
       if (mounted && !_muted && !_leaving) {
