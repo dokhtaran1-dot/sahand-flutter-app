@@ -66,6 +66,7 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
     _reduceMotion = reduce;
     if (!_started) {
       _started = true;
+      unawaited(_startMusic());
       // Keep the curtain closed while the photographic stage decodes.
       precacheImage(const AssetImage(_stage), context).then((_) {
         if (!mounted || _leaving) return;
@@ -87,7 +88,6 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
       _opening.value = 1;
       return;
     }
-    unawaited(_startMusic());
     _opening.forward();
     _ambient.repeat();
     _cues.add(Timer(const Duration(milliseconds: 550), () {
@@ -110,13 +110,13 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
   }
 
   Future<void> _startMusic() async {
-    if (_muted || _leaving || _reduceMotion) return;
+    if (_muted || _leaving) return;
     try {
       await _music.stop();
       await _music.setReleaseMode(ReleaseMode.loop);
-      await _music.setVolume(.25);
+      await _music.setVolume(.75);
       if (mounted && !_muted && !_leaving) {
-        await _music.play(BytesSource(RoyalDealAudio.theme()));
+        await _music.play(AssetSource('audio/royal_deal_intro.mp3'));
       }
     } catch (_) {}
   }
@@ -179,7 +179,7 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
     if (!mounted) return;
     Navigator.of(context).pushReplacement(PageRouteBuilder<void>(
       transitionDuration: Duration(milliseconds: _reduceMotion ? 0 : 550),
-      pageBuilder: (_, __, ___) => const RoyalDealPage(),
+      pageBuilder: (_, __, ___) => RoyalDealPage(initialSoundOn: !_muted),
       transitionsBuilder: (_, animation, __, child) => FadeTransition(
         opacity: CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
         child: child,
@@ -501,4 +501,5 @@ class _VelvetCurtain extends CustomPainter {
   @override
   bool shouldRepaint(covariant _VelvetCurtain old) => old.open != open;
 }
+
 

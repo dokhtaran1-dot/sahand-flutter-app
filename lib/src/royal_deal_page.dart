@@ -14,7 +14,9 @@ import 'royal_rewards_page.dart';
 import 'royal_leaderboard_page.dart';
 
 class RoyalDealPage extends StatefulWidget {
-  const RoyalDealPage({super.key});
+  const RoyalDealPage({super.key, this.initialSoundOn = true});
+
+  final bool initialSoundOn;
 
   @override
   State<RoyalDealPage> createState() => _RoyalDealPageState();
@@ -41,7 +43,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   int openedThisRound = 0;
   int? bankerOffer;
   bool ended = false;
-  bool soundOn = true;
+  late bool soundOn;
 
   Timer? _revealTimer;
   int? _revealingCase;
@@ -59,6 +61,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   @override
   void initState() {
     super.initState();
+    soundOn = widget.initialSoundOn;
     _caseValues = [..._rewards]..shuffle(_rnd);
     _startMusic();
     _loadBalance();
@@ -72,12 +75,14 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   }
 
   Future<void> _startMusic() async {
-    if (!soundOn) return;
+    if (!mounted || !soundOn || ended) return;
     try {
       await _music.stop();
       await _music.setReleaseMode(ReleaseMode.loop);
-      await _music.setVolume(.30);
-      await _music.play(BytesSource(RoyalDealAudio.theme()));
+      await _music.setVolume(.65);
+      if (mounted && soundOn && !ended) {
+        await _music.play(AssetSource('audio/royal_deal_gameplay.mp3'));
+      }
     } catch (_) {}
   }
 
@@ -228,11 +233,11 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   Future<void> _result(String title, String text, int points) async {
     if (_resultStarted) return;
     _resultStarted = true;
+    await _music.stop().catchError((_) {});
     bool saved = true;
     try {
       await RoyalScoreStore.recordScore(RoyalScoreGame.deal, points, tickets: points);
     } catch (_) { saved = false; }
-    await _music.stop().catchError((_) {});
     await _loadBalance();
 
     if (!mounted) return;
@@ -1566,3 +1571,4 @@ class _StudioLightPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _StudioLightPainter old)=>false;
 }
+

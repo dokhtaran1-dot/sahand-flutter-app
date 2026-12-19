@@ -1,7 +1,7 @@
 name: sahand_consortium
 description: "A new Flutter project."
 publish_to: 'none'
-version: 1.0.34+36
+version: 1.0.35+37
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -53,3 +53,5 @@ flutter:
     - assets/images/ads/
     - assets/images/light_box/
     - assets/videos/
+    - assets/audio/
+
