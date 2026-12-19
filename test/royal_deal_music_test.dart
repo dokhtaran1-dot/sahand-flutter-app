@@ -23,6 +23,11 @@ void main() {
     expect(intro.lengthInBytes, isNot(gameplay.lengthInBytes));
   });
 
+  test('approved Royal Crown music is bundled offline', () async {
+    final crown = await rootBundle.load('assets/audio/royal_crown_theme.mp3');
+    expect(crown.lengthInBytes, greaterThan(100000));
+  });
+
   test('low-value removals improve the average; high-value or equal removals do not', () {
     expect(raisesRemainingAverage(10, [10, 100, 50000]), isTrue);
     expect(raisesRemainingAverage(50000, [10, 100, 50000]), isFalse);

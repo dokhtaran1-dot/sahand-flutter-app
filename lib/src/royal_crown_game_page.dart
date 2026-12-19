@@ -73,12 +73,14 @@ class _RoyalCrownGamePageState extends State<RoyalCrownGamePage>
   }
 
   Future<void> _startTheme() async {
-    if (_muted) return;
+    if (!mounted || _muted) return;
     try {
       await _music.stop();
       await _music.setReleaseMode(ReleaseMode.loop);
-      await _music.setVolume(.20);
-      await _music.play(BytesSource(RoyalCrownAudio.theme()));
+      await _music.setVolume(.85);
+      if (mounted && !_muted) {
+        await _music.play(AssetSource('audio/royal_crown_theme.mp3'));
+      }
     } catch (_) {}
   }
 
@@ -1299,3 +1301,4 @@ class _MarblePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
