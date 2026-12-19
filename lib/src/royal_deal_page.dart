@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'royal_club_style.dart';
 
 import 'royal_deal_audio.dart';
+import 'royal_deal_case_reaction.dart';
 import 'royal_deal_rules.dart';
 import 'royal_selected_case_page.dart';
 import 'royal_score_store.dart';
@@ -30,6 +31,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   static const _gameMusicVolume = .65;
   static const _bankerMusicVolume = .20;
   static const _bankerRingDuration = Duration(milliseconds: 3700);
+  static const _caseReactionDuration = Duration(milliseconds: 2800);
   static const _caseDecisionSeconds = 30;
   static const _offerDecisionSeconds = 20;
 
@@ -54,6 +56,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   Timer? _decisionTimer;
   int _decisionSeconds = _caseDecisionSeconds;
   int? _revealingCase;
+  bool? _favorableReveal;
   bool _bankerCalling = false;
   bool _resultStarted = false;
   bool _liveStudio = false;
@@ -172,6 +175,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
         await _music.setVolume(_bankerMusicVolume);
         if (!mounted || !soundOn || !_bankerCalling) return;
         await _sfx.play(AssetSource('audio/royal_deal_banker_ring.mp3'));
+      } else if (name == 'case_favorable' || name == 'case_unfavorable') {
+        await _sfx.play(AssetSource('audio/royal_deal_${name}.mp3'));
       } else {
         await _sfx.play(BytesSource(RoyalDealAudio.effect(name)));
       }
@@ -207,22 +212,28 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     if (i == _myCase || bankerOffer != null || openedThisRound >= _toOpen) return;
 
     _stopDecisionClock();
-    setState(() => _revealingCase = i);
+    setState(() { _revealingCase = i; _favorableReveal = null; });
     HapticFeedback.lightImpact();
     _fx('case_select', volume: .55);
     final reduced = _reduceMotion;
     _revealTimer = Timer(Duration(milliseconds: reduced ? 0 : 650), () {
       if (!mounted || ended) return;
       final value = _caseValues[i];
+      final favorable = raisesRemainingAverage(value, [
+        for (var index = 0; index < _caseValues.length; index++)
+          if (!_opened.contains(index)) _caseValues[index],
+      ]);
       setState(() {
         _opened.add(i);
         openedThisRound++;
+        _favorableReveal = favorable;
       });
-      _fx('case_open', volume: .75);
+      _fx(favorable ? 'case_favorable' : 'case_unfavorable',
+        volume: favorable ? .95 : .82);
       HapticFeedback.selectionClick();
-      _revealTimer = Timer(Duration(milliseconds: reduced ? 0 : 850), () {
+      _revealTimer = Timer(soundOn ? _caseReactionDuration : Duration(milliseconds: reduced ? 0 : 850), () {
         if (!mounted || ended) return;
-        setState(() => _revealingCase = null);
+        setState(() { _revealingCase = null; _favorableReveal = null; });
         if (_opened.length == _caseValues.length - 1) {
           final win = _caseValues[_myCase!];
           setState(() => ended = true);
@@ -330,7 +341,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     if (_resultStarted) return;
     _resultStarted = true;
     _stopDecisionClock();
-    await _music.stop().catchError((_) {});
+    // Audio plugin completion must never block the score/result UI.
+    if (soundOn) unawaited(_music.stop().catchError((_) {}));
     bool saved = true;
     try {
       await RoyalScoreStore.recordScore(RoyalScoreGame.deal, points, tickets: points);
@@ -1232,7 +1244,14 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                       style:const TextStyle(color:_goldBright,fontSize:34,fontWeight:FontWeight.w900))),
                     Text(_bankerCalling?'پیشنهاد بانکدار در حال نمایش است':revealed?'مبلغ چمدان بازشده (حذف شد)':'در حال باز شدن چمدان',
                       textDirection:TextDirection.rtl,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white70)),
-                    if(revealed)const Text('تیکت سرگرمی',style:TextStyle(color:Colors.white60,fontSize:11)),
+                    if(revealed) ...[
+                      const SizedBox(height: 4),
+                      Text(_favorableReveal == true ? 'به نفع شما' : 'به نفع شما نبود',
+                        textDirection: TextDirection.rtl, textAlign: TextAlign.center,
+                        style: TextStyle(color: _favorableReveal == true ? const Color(0xFFB7F5C4) : const Color(0xFFFFB499),
+                          fontSize: 13, fontWeight: FontWeight.bold)),
+                      const Text('تیکت سرگرمی',style:TextStyle(color:Colors.white60,fontSize:11)),
+                    ],
                   ])),
               ),
             ),
@@ -1410,7 +1429,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
           child:Row(children:[
             const Padding(padding:EdgeInsets.all(9),child:Icon(Icons.confirmation_number_outlined,color:_goldBright,size:30)),
             Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-              const Text('تیکت سرگرمی شما',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white70,fontSize:18)),
+              const FittedBox(fit: BoxFit.scaleDown, child: Text('تیکت سرگرمی شما',textDirection:TextDirection.rtl,maxLines:1,style:TextStyle(color:Colors.white70,fontSize:18))),
               FittedBox(fit:BoxFit.scaleDown,child:Text(_entertainmentBalance==null?'—':_formatTickets(_entertainmentBalance!),
                 style:const TextStyle(color:_goldBright,fontSize:34,fontWeight:FontWeight.w900))),
             ])),
@@ -1438,14 +1457,14 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
             gradient:const LinearGradient(colors:[Color(0xFF15251B),Color(0xFF070C08),Color(0xFF15251B)]),
             borderRadius:BorderRadius.circular(29),border:Border.all(color:const Color(0xFF806538),width:1.2)),
           child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-            Text(_myCase==null?'یک چمدان را انتخاب کنید':'مرحله $round · $_remainingToOpen چمدان دیگر',
-              textDirection:TextDirection.rtl,textAlign:TextAlign.center,
-              style:const TextStyle(color:Colors.white,fontSize:30,fontWeight:FontWeight.bold)),
+            Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(_myCase==null?'یک چمدان را انتخاب کنید':'مرحله $round · $_remainingToOpen چمدان دیگر',
+              textDirection:TextDirection.rtl,textAlign:TextAlign.center,maxLines:1,
+              style:const TextStyle(color:Colors.white,fontSize:30,fontWeight:FontWeight.bold)))),
             const SizedBox(height:6),
-            Text(_myCase==null?'۲۰ چمدان · رویال دیل':'چمدان شما ${_myCase!+1} · ${20-_opened.length} باقی مانده',
-              textDirection:TextDirection.rtl,style:const TextStyle(color:_goldBright,fontSize:22)),
-            const Text('فقط تیکت سرگرمی · بدون جایزه واقعی',textDirection:TextDirection.rtl,
-              style:TextStyle(color:Colors.white70,fontSize:17)),
+            Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(_myCase==null?'۲۰ چمدان · رویال دیل':'چمدان شما ${_myCase!+1} · ${20-_opened.length} باقی مانده',
+              textDirection:TextDirection.rtl,maxLines:1,style:const TextStyle(color:_goldBright,fontSize:22)))),
+            const Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text('فقط تیکت سرگرمی · بدون جایزه واقعی',textDirection:TextDirection.rtl,maxLines:1,
+              style:TextStyle(color:Colors.white70,fontSize:17)))),
           ]),
         )),
         _artHit(const Rect.fromLTWH(53,1430,260,116),'جدول جوایز',()=>_openStudioPage(const RoyalRewardsPage())),

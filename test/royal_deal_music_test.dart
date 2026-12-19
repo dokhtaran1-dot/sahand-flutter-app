@@ -3,19 +3,31 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sahand_consortium/src/royal_deal_page.dart';
+import 'package:sahand_consortium/src/royal_deal_case_reaction.dart';
 import 'package:sahand_consortium/src/royal_selected_case_page.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('all three approved Royal Deal audio tracks are bundled offline', () async {
+  test('all five Royal Deal audio tracks are bundled offline', () async {
     final intro = await rootBundle.load('assets/audio/royal_deal_intro.mp3');
     final gameplay = await rootBundle.load('assets/audio/royal_deal_gameplay.mp3');
     final ring = await rootBundle.load('assets/audio/royal_deal_banker_ring.mp3');
+    final good = await rootBundle.load('assets/audio/royal_deal_case_favorable.mp3');
+    final bad = await rootBundle.load('assets/audio/royal_deal_case_unfavorable.mp3');
+    expect(good.lengthInBytes, greaterThan(20000));
+    expect(bad.lengthInBytes, greaterThan(20000));
     expect(ring.lengthInBytes, greaterThan(20000));
     expect(intro.lengthInBytes, greaterThan(100000));
     expect(gameplay.lengthInBytes, greaterThan(100000));
     expect(intro.lengthInBytes, isNot(gameplay.lengthInBytes));
+  });
+
+  test('low-value removals improve the average; high-value or equal removals do not', () {
+    expect(raisesRemainingAverage(10, [10, 100, 50000]), isTrue);
+    expect(raisesRemainingAverage(50000, [10, 100, 50000]), isFalse);
+    expect(raisesRemainingAverage(100, [10, 100, 190]), isFalse);
+    expect(raisesRemainingAverage(10, [10]), isFalse);
   });
 
   testWidgets('case deadline chooses a legal case and banker deadline accepts offer',
@@ -59,6 +71,9 @@ void main() {
     expect(find.text('00:01'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
+    for (var i = 0; i < 10 && find.textContaining('پیشنهاد بانکدار خودکار قبول شد').evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(find.textContaining('پیشنهاد بانکدار خودکار قبول شد'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
