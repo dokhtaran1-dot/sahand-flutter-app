@@ -6,8 +6,8 @@ abstract final class RcRules {
   static const signupTickets = 20;
   static const dailyTickets = 5;
   static const differenceEntry = 1;
-  static const crownEntry = 2;
-  static const dealEntry = 3;
+  static const crownEntry = 1;
+  static const dealEntry = 2;
   static const maxSkillPointsPerRound = 45;
   static const monthlyPrizeBudgetToman = 500000000;
   static const caseValues = <int>[

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import '../rc/rc_rules.dart' as rc;
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -8,6 +9,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// for awarding real prizes; production requires authenticated server writes
 /// and server-side game result validation.
 enum RoyalScoreGame { deal, crown, difference }
+
+/// The preview uses device-local entertainment tickets only.
+class RoyalEntryQuote {
+  const RoyalEntryQuote({required this.cost, required this.balance});
+  final int cost;
+  final int balance;
+}
 
 class RoyalPlayerScore {
   const RoyalPlayerScore({
@@ -127,6 +135,52 @@ class RoyalScoreStore {
         });
   }
 
+  // All local ticket credits and debits pass through one serialized queue.
+  // This is NOT a server-side wallet and is not suitable for real prizes.
+  static Future<void> _walletTail = Future<void>.value();
+
+  static Future<T> _withWallet<T>(Future<T> Function() operation) {
+    final result = _walletTail.then((_) => operation());
+    _walletTail = result.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    return result;
+  }
+
+  static String _entryKey(RoyalScoreGame game) => 'rc_first_play_used_v1_${game.name}';
+
+  static int _repeatCost(RoyalScoreGame game) => rc.ticketCost(switch (game) {
+    RoyalScoreGame.deal => rc.RcGame.deal,
+    RoyalScoreGame.crown => rc.RcGame.crown,
+    RoyalScoreGame.difference => rc.RcGame.difference,
+  });
+
+  static int _entryCost(SharedPreferences prefs, RoyalScoreGame game) =>
+      (prefs.getBool(_entryKey(game)) ?? false) ? _repeatCost(game) : 0;
+
+  static Future<RoyalEntryQuote> gameEntryQuote(RoyalScoreGame game) =>
+      _withWallet(() async {
+        final prefs = await SharedPreferences.getInstance();
+        return RoyalEntryQuote(cost: _entryCost(prefs, game),
+            balance: prefs.getInt(_ticketKey) ?? 0);
+      });
+
+  /// Called at the actual start of a new game, not when opening its lobby.
+  /// A stale quote or insufficient balance is rejected with no debit.
+  static Future<bool> claimGameEntry(RoyalScoreGame game,
+      {required int quotedCost}) => _withWallet(() async {
+    final prefs = await SharedPreferences.getInstance();
+    final cost = _entryCost(prefs, game);
+    if (quotedCost != cost) return false;
+    if (cost == 0) {
+      if (!await prefs.setBool(_entryKey(game), true)) return false;
+    } else {
+      final balance = prefs.getInt(_ticketKey) ?? 0;
+      if (balance < cost) return false;
+      if (!await prefs.setInt(_ticketKey, balance - cost)) return false;
+    }
+    revision.value += 1;
+    return true;
+  });
+
   // Prototype results stay on-device. Never overwrite them with a stale
   // server value, or promote unverified client points into the real wallet.
   static Future<int> ticketBalance() async {
@@ -147,14 +201,14 @@ class RoyalScoreStore {
     }
   }
 
-  static Future<void> _creditTickets(
-      SharedPreferences prefs, int tickets) async {
-    if (tickets <= 0) return;
-    await prefs.setInt(_ticketKey,
+  static Future<void> _creditTickets(SharedPreferences prefs, int tickets) =>
+    _withWallet(() async {
+      if (tickets <= 0) return;
+      await prefs.setInt(_ticketKey,
         (prefs.getInt(_ticketKey) ?? 0) + tickets);
-    await prefs.setInt(_earnedKey,
+      await prefs.setInt(_earnedKey,
         (prefs.getInt(_earnedKey) ?? 0) + tickets);
-  }
+    });
 
   static Future<String?> displayName() async {
     final prefs = await SharedPreferences.getInstance();

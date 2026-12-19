@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'royal_crown_audio.dart';
 import 'royal_leaderboard_page.dart';
 import 'royal_score_store.dart';
+import 'royal_game_entry.dart';
 
 enum _CrownPhase { lobby, countdown, playing, result }
 
@@ -46,6 +47,7 @@ class _RoyalCrownGamePageState extends State<RoyalCrownGamePage>
   int _countdown = 3;
   int _ticketsEarned = 0;
   bool _muted = false;
+  bool _entryPending = false;
   bool _showPerfect = false;
   bool _showRushBanner = false;
 
@@ -101,7 +103,13 @@ class _RoyalCrownGamePageState extends State<RoyalCrownGamePage>
     }
   }
 
-  void _beginCountdown() {
+  Future<void> _beginCountdown() async {
+    if (_entryPending || _playing || _phase == _CrownPhase.countdown) return;
+    setState(() => _entryPending = true);
+    final admitted = await confirmRoyalGameEntry(context, RoyalScoreGame.crown);
+    if (!mounted) return;
+    setState(() => _entryPending = false);
+    if (!admitted) return;
     _cancelTimers();
     setState(() {
       _phase = _CrownPhase.countdown;
@@ -474,7 +482,7 @@ class _RoyalCrownGamePageState extends State<RoyalCrownGamePage>
         const Spacer(),
         _RoyalButton(
           title: 'START GAME',
-          subtitle: 'شروع بازی',
+          subtitle: 'اولین بار رایگان · دفعات بعد ۱ تیکت',
           onTap: _beginCountdown,
         ),
         const SizedBox(height: 16),
@@ -714,7 +722,7 @@ class _RoyalCrownGamePageState extends State<RoyalCrownGamePage>
         const Spacer(),
         _RoyalButton(
           title: 'PLAY AGAIN',
-          subtitle: 'دوباره بازی کن',
+          subtitle: 'بازی مجدد · ۱ تیکت RC',
           onTap: _beginCountdown,
         ),
         const SizedBox(height: 12),

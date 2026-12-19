@@ -4,8 +4,8 @@ import 'package:sahand_consortium/rc/rc_rules.dart';
 void main() {
   test('Ticket costs and skill ceiling match approved rules', () {
     expect(ticketCost(RcGame.difference), 1);
-    expect(ticketCost(RcGame.crown), 2);
-    expect(ticketCost(RcGame.deal), 3);
+    expect(ticketCost(RcGame.crown), 1);
+    expect(ticketCost(RcGame.deal), 2);
     expect(RcRules.skillPoints.values.reduce((a, b) => a + b), 45);
     expect(RcRules.signupTickets, 20);
     expect(RcRules.dailyTickets, 5);

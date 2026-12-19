@@ -9,6 +9,8 @@ import 'package:flutter/scheduler.dart' show TickerCanceled;
 
 import 'royal_deal_audio.dart';
 import 'royal_deal_page.dart';
+import 'royal_game_entry.dart';
+import 'royal_score_store.dart';
 
 /// Original Royal Club theatrical opening. Artwork is an original, text-free
 /// photographic stage; the curtains, lighting, typography and controls are
@@ -37,6 +39,7 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
 
   bool _muted = false;
   bool _leaving = false;
+  bool _entryPending = false;
   bool _reduceMotion = false;
   bool _started = false;
   bool _artReady = false;
@@ -151,7 +154,12 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
   }
 
   Future<void> _startGame() async {
-    if (_leaving || !_artReady || _opening.value < .72) return;
+    if (_leaving || _entryPending || !_artReady || _opening.value < .72) return;
+    setState(() => _entryPending = true);
+    final admitted = await confirmRoyalGameEntry(context, RoyalScoreGame.deal);
+    if (!mounted) return;
+    setState(() => _entryPending = false);
+    if (!admitted) return;
     setState(() => _leaving = true);
     _cancelCues();
     _opening.stop();
@@ -217,7 +225,7 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
               final actions = _ease(.57, .81, t);
               final push = _ease(0, .66, t);
               final glow = _reduceMotion ? .5 : .5 + .5 * math.sin(phase * 2 * math.pi);
-              final ready = _artReady && t >= .72 && !_leaving;
+              final ready = _artReady && t >= .72 && !_leaving && !_entryPending;
               final compact = height < 520;
               final titleSize = (width * .11).clamp(21.0, 53.0).toDouble();
               final cameraScale = _reduceMotion ? 1.0 : 1.12 - .12 * push + .018 * _exit.value;
@@ -288,9 +296,11 @@ class _RoyalDealIntroPageState extends State<RoyalDealIntroPage>
                           fontFamily: 'serif', color: _ivory, fontWeight: FontWeight.w700,
                           fontSize: compact ? 27 : 42, height: 1.05,
                           shadows: [Shadow(color: _gold.withOpacity(glow * .36), blurRadius: 22)])),
-                        Text('تیکت سرگرمی · ۲۰ چمدان', textDirection: TextDirection.rtl,
+                        Text('۲۰ چمدان · اولین ورود رایگان', textDirection: TextDirection.rtl,
                           style: TextStyle(color: Colors.white70, fontSize: compact ? 10 : 12)),
-                        SizedBox(height: compact ? 10 : 18),
+                        Text('ورودهای بعدی: ۲ تیکت RC', textDirection: TextDirection.rtl,
+                          style: TextStyle(color: Colors.white70, fontSize: compact ? 9 : 11)),
+                        SizedBox(height: compact ? 8 : 14),
                         Container(
                           constraints: const BoxConstraints(maxWidth: 350),
                           decoration: BoxDecoration(

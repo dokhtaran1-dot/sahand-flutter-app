@@ -7,10 +7,11 @@ import 'package:flutter/services.dart';
 
 import 'royal_leaderboard_page.dart';
 import 'royal_score_store.dart';
+import 'royal_game_entry.dart';
 
-/// Three photographic salon rounds. Each pair shares the same base photo;
-/// five small decorative details are changed programmatically in image B.
-/// All hit zones use the same normalized coordinates for both images.
+/// Three original photorealistic nature rounds. Image B changes a fixed set
+/// of local photographic details, and each tap target matches the altered area.
+/// Both images retain the same aspect ratio and use normalized hit coordinates.
 class RoyalFindDifferencePage extends StatefulWidget {
   const RoyalFindDifferencePage({super.key});
 
@@ -20,14 +21,12 @@ class RoyalFindDifferencePage extends StatefulWidget {
 }
 
 class _Spot {
-  const _Spot(this.position, this.original, this.changed,
-      this.originalColor, this.changedColor);
-
+  const _Spot(this.position, this.effect, {this.source, this.radius = .06});
   final Offset position;
-  final IconData original;
-  final IconData changed;
-  final Color originalColor;
-  final Color changedColor;
+  // 0 copies a neighboring photographic patch. Other effects recolor details.
+  final int effect;
+  final Offset? source;
+  final double radius;
 }
 
 class _Level {
@@ -47,55 +46,33 @@ const _ivory = Color(0xFFFFF1DB);
 const _jade = Color(0xFF78C9A3);
 
 const List<_Level> _levels = [
-  _Level('SALON JARDIN', 'assets/image/salon_jardin.png', [
-    _Spot(Offset(.18, .20), Icons.local_florist, Icons.favorite,
-        _ruby, _ruby),
-    _Spot(Offset(.79, .21), Icons.park, Icons.local_florist,
-        _jade, _ivory),
-    _Spot(Offset(.47, .40), Icons.auto_awesome, Icons.diamond,
-        _gold, _jade),
-    _Spot(Offset(.23, .76), Icons.local_cafe, Icons.local_drink_outlined,
-        _ivory, _gold),
-    _Spot(Offset(.79, .76), Icons.spa, Icons.star,
-        _ruby, _gold),
+  _Level('ALPINE LAKE', 'assets/image/royal_difference_alpine.png', [
+    _Spot(Offset(.23, .075), 0, source: Offset(.42, .075), radius: .075),
+    _Spot(Offset(.72, .49), 1, radius: .065),
+    _Spot(Offset(.095, .74), 2, radius: .075),
+    _Spot(Offset(.285, .80), 3, radius: .06),
+    _Spot(Offset(.925, .75), 4, radius: .07),
   ], seconds: 60, requiredDifferences: 5),
-  _Level('SALON LUMIÈRE', 'assets/image/Salon_lumiere.png', [
-    _Spot(Offset(.22, .23), Icons.lightbulb, Icons.auto_awesome,
-        _gold, _ivory),
-    _Spot(Offset(.78, .26), Icons.local_florist, Icons.spa,
-        _ivory, _jade),
-    _Spot(Offset(.51, .49), Icons.star, Icons.diamond,
-        _gold, _ruby),
-    _Spot(Offset(.20, .78), Icons.chair, Icons.table_restaurant,
-        _jade, _gold),
-    _Spot(Offset(.78, .77), Icons.cake, Icons.local_cafe,
-        _ruby, _ivory),
-    _Spot(Offset(.36, .64), Icons.circle, Icons.circle_outlined,
-        _gold, _ivory),
-    _Spot(Offset(.66, .61), Icons.circle_outlined, Icons.circle,
-        _ivory, _gold),
+  _Level('MEDITERRANEAN COAST', 'assets/image/royal_difference_coast.png', [
+    _Spot(Offset(.89, .355), 0, source: Offset(.80, .355), radius: .045),
+    _Spot(Offset(.50, .16), 1, radius: .061),
+    _Spot(Offset(.105, .645), 3, radius: .06),
+    _Spot(Offset(.675, .72), 2, radius: .065),
+    _Spot(Offset(.85, .91), 3, radius: .05),
+    _Spot(Offset(.29, .44), 4, radius: .055),
+    _Spot(Offset(.72, .20), 1, radius: .06),
   ], seconds: 50, requiredDifferences: 7),
-  _Level('SALON NOIR', 'assets/image/Salon_noir.png', [
-    _Spot(Offset(.18, .24), Icons.favorite, Icons.local_florist,
-        _ruby, _ivory),
-    _Spot(Offset(.79, .18), Icons.nightlight_round, Icons.star,
-        _gold, _ivory),
-    _Spot(Offset(.53, .44), Icons.diamond, Icons.auto_awesome,
-        _gold, _ruby),
-    _Spot(Offset(.27, .77), Icons.local_cafe, Icons.cake,
-        _ivory, _gold),
-    _Spot(Offset(.79, .76), Icons.celebration, Icons.spa,
-        _jade, _ruby),
-    _Spot(Offset(.39, .20), Icons.circle, Icons.circle_outlined,
-        _gold, _ivory),
-    _Spot(Offset(.67, .31), Icons.circle_outlined, Icons.circle,
-        _ivory, _gold),
-    _Spot(Offset(.37, .54), Icons.star_border, Icons.star,
-        _ivory, _gold),
-    _Spot(Offset(.68, .57), Icons.diamond_outlined, Icons.diamond,
-        _gold, _ruby),
-    _Spot(Offset(.50, .80), Icons.circle, Icons.circle_outlined,
-        _jade, _ivory),
+  _Level('SECRET WATERFALL', 'assets/image/royal_difference_forest.png', [
+    _Spot(Offset(.20, .23), 3, radius: .048),
+    _Spot(Offset(.08, .565), 1, radius: .05),
+    _Spot(Offset(.29, .53), 2, radius: .05),
+    _Spot(Offset(.43, .56), 4, radius: .048),
+    _Spot(Offset(.76, .24), 1, radius: .047),
+    _Spot(Offset(.925, .50), 3, radius: .045),
+    _Spot(Offset(.875, .71), 2, radius: .048),
+    _Spot(Offset(.515, .89), 3, radius: .048),
+    _Spot(Offset(.22, .83), 1, radius: .045),
+    _Spot(Offset(.61, .685), 4, radius: .045),
   ], seconds: 40, requiredDifferences: 10),
 ];
 
@@ -109,13 +86,24 @@ class _RoyalFindDifferencePageState
   int _score = 0;
   int _fastRounds = 0;
   bool _playing = false;
+  bool _entryAccepted = false;
+  bool _entryPending = false;
   bool _finished = false;
   bool _hintUsed = false;
   final Set<int> _found = <int>{};
 
   _Level get _current => _levels[_level];
 
-  void _startRound() {
+  Future<void> _startRound() async {
+    if (_playing || _finished || _entryPending) return;
+    if (!_entryAccepted) {
+      setState(() => _entryPending = true);
+      final admitted = await confirmRoyalGameEntry(context, RoyalScoreGame.difference);
+      if (!mounted) return;
+      setState(() => _entryPending = false);
+      if (!admitted) return;
+      _entryAccepted = true;
+    }
     _timer?.cancel();
     setState(() => _playing = true);
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -263,7 +251,7 @@ class _RoyalFindDifferencePageState
             : 'امتیاز این دور: $points',
         score: points,
         footer: saved
-            ? 'امتیاز و تیکت این دستگاه ثبت شد؛ جوایز واقعی پس از اتصال سرور.'
+            ? 'امتیاز و تیکت سرگرمی این دستگاه ثبت شد.'
             : 'خطا در ذخیره‌سازی؛ امتیاز این دور ثبت نشد.',
         button: 'بازی مجدد',
         onPressed: () {
@@ -290,6 +278,7 @@ class _RoyalFindDifferencePageState
       _found.clear();
       _playing = false;
       _finished = false;
+      _entryAccepted = false;
       _hintUsed = false;
     });
   }
@@ -423,10 +412,10 @@ class _RoyalFindDifferencePageState
                     const SizedBox(height: 15),
                     if (!_playing && !_finished)
                       FilledButton.icon(
-                        onPressed: _startRound,
+                        onPressed: _entryPending ? null : _startRound,
                         icon: const Icon(Icons.play_arrow_rounded),
-                        label: Text(_remaining == level.seconds
-                            ? 'شروع مرحله' : 'ادامه بازی'),
+                        label: Text(_entryPending ? 'در حال بررسی ورود…' : _level == 0
+                            ? 'شروع بازی' : 'شروع مرحله'),
                         style: FilledButton.styleFrom(
                           backgroundColor: const Color(0xFF17583D),
                           foregroundColor: Colors.white,
@@ -449,6 +438,7 @@ class _RoyalFindDifferencePageState
                       ),
                     const SizedBox(height: 11),
                     const Text(
+                      'بار اول رایگان • دفعات بعد ۱ تیکت RC\n'
                       'مرحله ۱: ۵ تفاوت / ۶۰ ثانیه • مرحله ۲: ۷ تفاوت / ۵۰ ثانیه • '
                       'مرحله ۳: ۱۰ تفاوت / ۴۰ ثانیه • هر اشتباه: یک جان، ۲۵ امتیاز و ۵ ثانیه جریمه',
                       textDirection: TextDirection.rtl,
@@ -524,6 +514,9 @@ class _DifferencePhoto extends StatelessWidget {
                       fit: BoxFit.cover,
                       filterQuality: FilterQuality.high,
                     ),
+                    if (altered)
+                      for (final spot in spots)
+                        _DifferencePatch(image: image, spot: spot, imageSize: size),
                     for (final index in found)
                       Positioned(
                         left: spots[index].position.dx * width -
@@ -556,6 +549,55 @@ class _DifferencePhoto extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// A feathered patch uses the same source photograph, optionally sampling
+/// a neighboring detail or changing its color. The unchanged scene remains
+/// photographic, and the precise location is also the game's tap target.
+class _DifferencePatch extends StatelessWidget {
+  const _DifferencePatch({required this.image, required this.spot, required this.imageSize});
+  final String image;
+  final _Spot spot;
+  final Size imageSize;
+
+  static const _filters = <List<double>>[
+    [1,0,0,0,0, 0,1,0,0,0, 0,0,1,0,0, 0,0,0,1,0],
+    [1.18,0,0,0,18, 0,.78,0,0,5, 0,0,.62,0,0, 0,0,0,1,0],
+    [.65,.55,0,0,20, 0,.72,0,0,-12, .2,0,.85,0,25, 0,0,0,1,0],
+    [.65,0,.25,0,5, 0,.86,0,0,12, .40,0,.92,0,22, 0,0,0,1,0],
+    [.82,0,0,0,-14, 0,.76,0,0,-4, 0,0,1.08,0,18, 0,0,0,1,0],
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final w = imageSize.width, h = imageSize.height;
+    final radius = w * spot.radius;
+    final x = spot.position.dx * w, y = spot.position.dy * h;
+    final source = spot.source ?? spot.position;
+    return Positioned(
+      left: x - radius, top: y - radius,
+      width: radius * 2, height: radius * 2,
+      child: IgnorePointer(
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (bounds) => const RadialGradient(
+            colors: [Colors.white, Colors.white, Colors.transparent],
+            stops: [0, .63, 1],
+          ).createShader(bounds),
+          child: Stack(clipBehavior: Clip.hardEdge, children: [
+            Positioned(left: radius - source.dx * w, top: radius - source.dy * h,
+              width: w, height: h,
+              child: ColorFiltered(
+                colorFilter: ColorFilter.matrix(_filters[spot.effect]),
+                child: Image.asset(image, width: w, height: h, fit: BoxFit.cover,
+                  filterQuality: FilterQuality.high),
+              ),
+            ),
+          ]),
+        ),
+      ),
     );
   }
 }
