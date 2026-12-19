@@ -358,7 +358,8 @@ class _PersonalStageLights extends CustomPainter {
         ..lineTo(aim.dx - w * .15, aim.dy)..close();
       paint.shader = ui.Gradient.linear(top, aim,
         [const Color(0xFFE7C17A).withOpacity(.12 * reveal),
-          const Color(0xFFEDD3A2).withOpacity(.035 * reveal), Colors.transparent]);
+          const Color(0xFFEDD3A2).withOpacity(.035 * reveal), Colors.transparent],
+        const [0, .48, 1]);
       canvas.drawPath(path, paint);
     }
     paint.shader = null;
@@ -384,7 +385,8 @@ class _PlateShimmer extends CustomPainter {
     final band = Rect.fromLTWH(x, 0, size.width * .28, size.height);
     final paint = Paint()..shader = ui.Gradient.linear(
       band.topLeft, band.topRight,
-      [Colors.transparent, const Color(0x25FFF5D4), Colors.transparent]);
+      [Colors.transparent, const Color(0x25FFF5D4), Colors.transparent],
+      const [0, .50, 1]);
     canvas.drawRect(band, paint);
   }
   @override
