@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 import 'royal_loyalty_page.dart';
 import 'royal_club_style.dart';
+import 'royal_club_luxury_banner.dart';
 import 'royal_club_membership_page.dart';
 import 'royal_village_page.dart';
 
@@ -89,32 +90,23 @@ class _RoyalClubPrivilegesPageState extends State<RoyalClubPrivilegesPage> {
         backgroundColor: const Color(0xFF041B12),
         foregroundColor: gold,
         centerTitle: true,
-        title: const Text(
+        title: const FittedBox(fit: BoxFit.scaleDown, child: Text(
           'ROYAL PRIVILEGES',
           style: TextStyle(letterSpacing: 1.6, fontWeight: FontWeight.w800),
-        ),
+        )),
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
           children: [
             Container(
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.all(14),
               decoration: RcStyle.panel(radius: 26),
               child: Column(
                 children: [
-                  const RcLuxuryEmblem(icon: Icons.workspace_premium_rounded, size: 70),
-                  const SizedBox(height: 8),
-                  Text(
-                    loading ? '...' : level,
-                    style: const TextStyle(
-                      color: gold,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 3,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
+                  RoyalClubLuxuryBanner(key: const ValueKey('privileges:luxury-hero'),
+                    height: 125, title: loading ? '...' : level),
+                  const SizedBox(height: 14),
                   Row(
                     children: [
                       Expanded(
@@ -256,7 +248,7 @@ class _Metric extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(.35),
+        gradient: const LinearGradient(colors: [Color(0xFF08291B), Color(0xFF03150E), Color(0xFF103727)]),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _RoyalGold.value),
       ),
@@ -442,7 +434,7 @@ class _ServerWalletPanelState extends State<_ServerWalletPanel> {
   Widget build(BuildContext context)=>Container(
     decoration:RcStyle.panel(),padding:const EdgeInsets.all(18),
     child:Column(children:[
-      const Icon(Icons.account_balance_wallet_outlined,color:RcStyle.gold,size:32),
+      const RcLuxuryEmblem(icon: Icons.account_balance_wallet_outlined, size: 54),
       const SizedBox(height:8),
       const Text('موجودی تأییدشده کیف سرور',textDirection:TextDirection.rtl,
         style:TextStyle(color:RcStyle.gold,fontSize:18,fontWeight:FontWeight.w700)),

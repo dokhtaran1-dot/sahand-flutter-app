@@ -187,7 +187,36 @@ void main() {
     await tester.tap(games);
     await tester.pumpAndSettle();
     expect(find.byType(RoyalGamesPage), findsOneWidget);
-    expect(find.text('DEAL OR NO DEAL'), findsOneWidget);
+    expect(find.byKey(const ValueKey('rc-games:deal')), findsOneWidget);
+    expect(find.byKey(const ValueKey('rc-games:rewards')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  test('Luxury membership and privileges use the approved photographic header', () {
+    expect(File('assets/image/royal_club_membership_luxury.webp').lengthSync(), greaterThan(100000));
+    expect(File('lib/src/royal_club_membership_page.dart').readAsStringSync(), contains('RoyalClubLuxuryBanner'));
+    expect(File('lib/src/royal_club_privileges_page.dart').readAsStringSync(), contains('RoyalClubLuxuryBanner'));
+  });
+  testWidgets('Approved luxury Royal Club menu keeps all six live targets on screen', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    for (final size in const [Size(320,840), Size(412,915), Size(760,900)]) {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(const MaterialApp(home: RoyalGamesPage()));
+      await tester.pumpAndSettle();
+      expect(find.byType(Scrollable), findsNothing);
+      for (final id in ['store','deal','crown','difference','top10','rewards']) {
+        final target = find.byKey(ValueKey('rc-games:$id'));
+        expect(target, findsOneWidget);
+        final rect = tester.getRect(target);
+        expect(rect.left, greaterThanOrEqualTo(-.01));
+        expect(rect.top, greaterThanOrEqualTo(-.01));
+        expect(rect.right, lessThanOrEqualTo(size.width + .01));
+        expect(rect.bottom, lessThanOrEqualTo(size.height + .01));
+      }
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
 }

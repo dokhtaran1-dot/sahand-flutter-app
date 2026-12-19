@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'royal_club_style.dart';
+import 'royal_club_luxury_banner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -211,7 +212,7 @@ class _RoyalClubMembershipPageState extends State<RoyalClubMembershipPage> {
     return RcScaffold(
       backgroundColor: const Color(0xFF020D08),
       appBar: AppBar(
-        title: const Text('ROYAL CLUB • عضویت'),
+        title: const FittedBox(fit: BoxFit.scaleDown, child: Text('ROYAL CLUB • عضویت')),
         backgroundColor: const Color(0xFF041B12),
         foregroundColor: gold,
       ),
@@ -220,9 +221,9 @@ class _RoyalClubMembershipPageState extends State<RoyalClubMembershipPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: ListView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(17, 10, 17, 18),
               children: [
-                const Icon(Icons.workspace_premium, size: 75, color: gold),
+                const RoyalClubLuxuryBanner(key: ValueKey('member:luxury-hero'), height: 126),
                 const SizedBox(height: 12),
                 const Text(
                   'عضویت اختصاصی رویال کلاب',
@@ -260,7 +261,7 @@ class _RoyalClubMembershipPageState extends State<RoyalClubMembershipPage> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 24),
+                const SizedBox(height: 18),
                 if (!sent) ...[
                   TextField(
                     controller: name,
@@ -268,6 +269,8 @@ class _RoyalClubMembershipPageState extends State<RoyalClubMembershipPage> {
                     style: const TextStyle(color: Colors.white),
                     decoration: const InputDecoration(
                       labelText: 'نام و نام خانوادگی',
+                      filled: true, fillColor: Color(0xED09271B),
+                      prefixIcon: Icon(Icons.person_outline_rounded, color: gold),
                       labelStyle: TextStyle(color: gold),
                       enabledBorder: fieldBorder,
                       focusedBorder: fieldBorder,
@@ -280,6 +283,8 @@ class _RoyalClubMembershipPageState extends State<RoyalClubMembershipPage> {
                     style: const TextStyle(color: Colors.white),
                     decoration: const InputDecoration(
                       labelText: 'شماره موبایل (۰۹... یا +کد کشور)',
+                      filled: true, fillColor: Color(0xED09271B),
+                      prefixIcon: Icon(Icons.phone_iphone_rounded, color: gold),
                       labelStyle: TextStyle(color: gold),
                       enabledBorder: fieldBorder,
                       focusedBorder: fieldBorder,
@@ -309,6 +314,8 @@ class _RoyalClubMembershipPageState extends State<RoyalClubMembershipPage> {
                     style: const TextStyle(color: Colors.white),
                     decoration: const InputDecoration(
                       labelText: 'کد تأیید پیامکی',
+                      filled: true, fillColor: Color(0xED09271B),
+                      prefixIcon: Icon(Icons.lock_outline_rounded, color: gold),
                       labelStyle: TextStyle(color: gold),
                       enabledBorder: fieldBorder,
                       focusedBorder: fieldBorder,
@@ -340,8 +347,8 @@ class _RoyalClubMembershipPageState extends State<RoyalClubMembershipPage> {
                 ElevatedButton(
                   onPressed: busy ? null : (sent ? verify : sendCode),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF123C2C),
-                    foregroundColor: gold,
+                    backgroundColor: const Color(0xFFEAC875),
+                    foregroundColor: const Color(0xFF092315),
                     padding: const EdgeInsets.all(17),
                     side: const BorderSide(color: gold),
                   ),
