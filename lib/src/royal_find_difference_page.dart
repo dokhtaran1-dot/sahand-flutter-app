@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'royal_club_style.dart';
 import 'package:flutter/services.dart';
 
@@ -13,7 +14,9 @@ import 'royal_game_entry.dart';
 /// of local photographic details, and each tap target matches the altered area.
 /// Both images retain the same aspect ratio and use normalized hit coordinates.
 class RoyalFindDifferencePage extends StatefulWidget {
-  const RoyalFindDifferencePage({super.key});
+  const RoyalFindDifferencePage({super.key, this.initialSoundOn = true});
+
+  final bool initialSoundOn;
 
   @override
   State<RoyalFindDifferencePage> createState() =>
@@ -79,6 +82,8 @@ const List<_Level> _levels = [
 class _RoyalFindDifferencePageState
     extends State<RoyalFindDifferencePage> {
   Timer? _timer;
+  final AudioPlayer _music = AudioPlayer();
+  late bool _muted;
 
   int _level = 0;
   int _remaining = _levels.first.seconds;
@@ -93,6 +98,54 @@ class _RoyalFindDifferencePageState
   final Set<int> _found = <int>{};
 
   _Level get _current => _levels[_level];
+
+  @override
+  void initState() {
+    super.initState();
+    _muted = !widget.initialSoundOn;
+    unawaited(_startMusic());
+  }
+
+  Future<void> _startMusic() async {
+    if (!mounted || _muted || _finished) return;
+    try {
+      await _music.stop();
+      await _music.setReleaseMode(ReleaseMode.loop);
+      await _music.setVolume(.75);
+      if (mounted && !_muted && !_finished) {
+        await _music.play(AssetSource('audio/royal_difference_theme.mp3'));
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _toggleMute() async {
+    setState(() => _muted = !_muted);
+    if (_muted) {
+      try { await _music.stop(); } catch (_) {}
+    } else {
+      await _startMusic();
+    }
+  }
+
+  void _showRules() => showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      backgroundColor: const Color(0xFF08291D),
+      title: const Text('راهنمای بازی', textDirection: TextDirection.rtl,
+        style: TextStyle(color: _gold)),
+      content: const Text(
+        'بار اول رایگان • دفعات بعد ۱ تیکت RC\n'
+        'مرحله اول: ۵ تفاوت / ۶۰ ثانیه\n'
+        'مرحله دوم: ۷ تفاوت / ۵۰ ثانیه\n'
+        'مرحله سوم: ۱۰ تفاوت / ۴۰ ثانیه\n'
+        'هر اشتباه: یک جان، ۲۵ امتیاز و ۵ ثانیه جریمه.',
+        textDirection: TextDirection.rtl,
+        style: TextStyle(color: Colors.white, height: 1.65),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext),
+        child: const Text('بستن'))],
+    ),
+  );
 
   Future<void> _startRound() async {
     if (_playing || _finished || _entryPending) return;
@@ -226,6 +279,7 @@ class _RoyalFindDifferencePageState
       _finished = true;
       _playing = false;
     });
+    if (!_muted) unawaited(_music.stop().catchError((_) {}));
     final points = _score;
     // Local entertainment rewards: complete all three levels for 750;
     // finish all three quickly for 1,500. Incomplete games earn zero.
@@ -281,32 +335,56 @@ class _RoyalFindDifferencePageState
       _entryAccepted = false;
       _hintUsed = false;
     });
+    unawaited(_startMusic());
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _music.dispose();
     super.dispose();
   }
 
-  Widget _metric(IconData icon, String value, String caption,
-      {Color color = _gold}) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: color, size: 21),
-        const SizedBox(height: 3),
-        Text(value, style: TextStyle(
-          color: color,
-          fontSize: 19,
-          fontWeight: FontWeight.w800,
-        )),
-        Text(caption, style: const TextStyle(
-          color: Colors.white60, fontSize: 10,
-        )),
-      ],
-    );
+  Widget _metric(IconData icon, String value, String caption, {Color color = _gold}) {
+    return Expanded(child: FittedBox(fit: BoxFit.scaleDown,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, color: color, size: 15),
+          const SizedBox(width: 4),
+          Text(value, style: TextStyle(color: color, fontSize: 17,
+            fontWeight: FontWeight.w800)),
+        ]),
+        const SizedBox(height: 2),
+        Text(caption, style: const TextStyle(color: Colors.white70, fontSize: 10)),
+      ]),
+    ));
   }
+
+  Widget _photoBoard(_Level level) => LayoutBuilder(builder: (context, bounds) {
+    // Use whichever arrangement gives both complete 3:2 photographs the
+    // largest possible size. No cropping, stretching, or vertical scrolling.
+    const gap = 8.0;
+    const labelHeight = 18.0;
+    const ratio = 1.5;
+    final verticalWidth = math.min(bounds.maxWidth,
+      math.max(0.0, (bounds.maxHeight - gap - 2 * labelHeight) / 2) * ratio);
+    final horizontalWidth = math.min((bounds.maxWidth - gap) / 2,
+      math.max(0.0, bounds.maxHeight - labelHeight) * ratio);
+    final sideBySide = bounds.maxWidth >= 500 && horizontalWidth > verticalWidth;
+    final width = math.max(1.0, sideBySide ? horizontalWidth : verticalWidth);
+    final spots = level.spots.take(level.requiredDifferences).toList();
+    Widget photo(bool altered) => _DifferencePhoto(
+      key: ValueKey(altered ? 'difference_altered_photo' : 'difference_original_photo'),
+      image: level.image, spots: spots, altered: altered, found: _found,
+      onTap: _tapImage, width: width,
+      title: altered ? 'FIND ${level.requiredDifferences} DIFFERENCES' : 'ORIGINAL',
+    );
+    return Center(child: sideBySide
+      ? Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center,
+          children: [photo(false), const SizedBox(width: gap), photo(true)])
+      : Column(mainAxisSize: MainAxisSize.min,
+          children: [photo(false), const SizedBox(height: gap), photo(true)]));
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -314,144 +392,100 @@ class _RoyalFindDifferencePageState
     return RcScaffold(
       backgroundColor: const Color(0xFF020D08),
       appBar: AppBar(
+        toolbarHeight: 50,
         backgroundColor: const Color(0xFF041B12),
         foregroundColor: _gold,
         centerTitle: true,
-        title: const Text('FIND THE DIFFERENCE',
-            style: TextStyle(letterSpacing: 1.0,
-                fontSize: 18, fontWeight: FontWeight.w800)),
+        titleSpacing: 0,
+        title: const FittedBox(fit: BoxFit.scaleDown,
+          child: Text('FIND THE DIFFERENCE',
+            style: TextStyle(letterSpacing: .6, fontSize: 17, fontWeight: FontWeight.w800))),
         actions: [
           IconButton(
+            tooltip: _muted ? 'پخش موسیقی' : 'قطع موسیقی',
+            visualDensity: VisualDensity.compact,
+            onPressed: _toggleMute,
+            icon: Icon(_muted ? Icons.volume_off_rounded : Icons.volume_up_rounded, size: 20),
+          ),
+          IconButton(tooltip: 'راهنمای بازی', visualDensity: VisualDensity.compact,
+            onPressed: _playing ? null : _showRules, icon: const Icon(Icons.info_outline, size: 20)),
+          IconButton(
             tooltip: 'جدول امتیازات',
+            visualDensity: VisualDensity.compact,
             onPressed: _playing ? null : () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => const RoyalLeaderboardPage(),
-              ),
-            ),
-            icon: const Icon(Icons.leaderboard_rounded),
+              MaterialPageRoute(builder: (_) => const RoyalLeaderboardPage())),
+            icon: const Icon(Icons.leaderboard_rounded, size: 20),
           ),
         ],
       ),
       body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0x66164B36), Color(0x33051E14), Colors.transparent],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              Container(
-                margin: const EdgeInsets.fromLTRB(14, 8, 14, 7),
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 17, vertical: 12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF08291D),
-                  borderRadius: BorderRadius.circular(19),
-                  border: Border.all(color: _gold.withOpacity(.66)),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      '${level.title}  •  ${_level + 1}/${_levels.length}',
-                      style: const TextStyle(
-                        color: _gold, fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 11),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _metric(Icons.timer_outlined,
-                            '${_remaining}s', 'زمان',
-                            color: _remaining <= 10
-                                ? const Color(0xFFFF6F85) : _gold),
-                        _metric(Icons.favorite,
-                            '$_lives', 'جان', color: _ruby),
-                        _metric(Icons.find_replace_rounded,
-                            '${_found.length}/${level.requiredDifferences}',
-                            'تفاوت'),
+        decoration: const BoxDecoration(gradient: LinearGradient(
+          colors: [Color(0x66164B36), Color(0x33051E14), Colors.transparent],
+          begin: Alignment.topCenter, end: Alignment.bottomCenter)),
+        child: SafeArea(top: false, child: LayoutBuilder(builder: (context, bounds) {
+          final compact = bounds.maxHeight < 560;
+          return Center(child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1400),
+            child: Padding(padding: const EdgeInsets.fromLTRB(10, 4, 10, 5),
+              child: Column(children: [
+                SizedBox(height: compact ? 65 : 75,
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    decoration: BoxDecoration(color: const Color(0xFF08291D),
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(color: _gold.withOpacity(.66))),
+                    child: Column(children: [
+                      FittedBox(fit: BoxFit.scaleDown,
+                        child: Text('${level.title}  •  ${_level + 1}/${_levels.length}',
+                          maxLines: 1, style: const TextStyle(color: _gold,
+                            fontSize: 15, fontWeight: FontWeight.w800))),
+                      const SizedBox(height: 3),
+                      Expanded(child: Row(children: [
+                        _metric(Icons.timer_outlined, '${_remaining}s', 'زمان',
+                          color: _remaining <= 10 ? const Color(0xFFFF6F85) : _gold),
+                        _metric(Icons.favorite, '$_lives', 'جان', color: _ruby),
+                        _metric(Icons.find_replace_rounded, '${_found.length}/${level.requiredDifferences}', 'تفاوت'),
                         _metric(Icons.stars_rounded, '$_score', 'امتیاز'),
-                      ],
-                    ),
-                  ],
+                      ])),
+                    ]),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 22),
-                  children: [
-                    Text(
-                      'در دو تصویر، ${level.requiredDifferences} تفاوت را پیدا کن',
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white,
-                          fontSize: 17, fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 9),
-                    _DifferencePhoto(
-                      image: level.image,
-                      spots: level.spots.take(level.requiredDifferences).toList(),
-                      altered: false,
-                      found: _found,
-                      onTap: _tapImage,
-                      title: 'ORIGINAL',
-                    ),
-                    const SizedBox(height: 10),
-                    _DifferencePhoto(
-                      image: level.image,
-                      spots: level.spots.take(level.requiredDifferences).toList(),
-                      altered: true,
-                      found: _found,
-                      onTap: _tapImage,
-                      title: 'FIND ${level.requiredDifferences} DIFFERENCES',
-                    ),
-                    const SizedBox(height: 15),
-                    if (!_playing && !_finished)
-                      FilledButton.icon(
-                        onPressed: _entryPending ? null : _startRound,
-                        icon: const Icon(Icons.play_arrow_rounded),
-                        label: Text(_entryPending ? 'در حال بررسی ورود…' : _level == 0
-                            ? 'شروع بازی' : 'شروع مرحله'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF17583D),
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size.fromHeight(52),
-                          side: const BorderSide(color: _gold),
-                        ),
-                      )
-                    else
-                      OutlinedButton.icon(
-                        onPressed: _playing && !_hintUsed ? _hint : null,
-                        icon: const Icon(Icons.lightbulb_outline_rounded),
-                        label: Text(_hintUsed
-                            ? 'راهنمای این مرحله استفاده شد'
-                            : 'راهنمایی (۵۰ امتیاز)'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: _gold,
-                          side: const BorderSide(color: _gold),
-                          minimumSize: const Size.fromHeight(51),
-                        ),
-                      ),
-                    const SizedBox(height: 11),
-                    const Text(
-                      'بار اول رایگان • دفعات بعد ۱ تیکت RC\n'
-                      'مرحله ۱: ۵ تفاوت / ۶۰ ثانیه • مرحله ۲: ۷ تفاوت / ۵۰ ثانیه • '
-                      'مرحله ۳: ۱۰ تفاوت / ۴۰ ثانیه • هر اشتباه: یک جان، ۲۵ امتیاز و ۵ ثانیه جریمه',
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white60,
-                          fontSize: 12, height: 1.7),
-                    ),
-                  ],
+                const SizedBox(height: 3),
+                SizedBox(height: 20, child: Center(child: FittedBox(fit: BoxFit.scaleDown,
+                  child: Text('در دو تصویر، ${level.requiredDifferences} تفاوت را پیدا کن',
+                    textDirection: TextDirection.rtl, maxLines: 1,
+                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700))))),
+                Expanded(child: _photoBoard(level)),
+                const SizedBox(height: 4),
+                SizedBox(width: double.infinity, height: 43,
+                  child: !_playing && !_finished
+                    ? FilledButton.icon(
+                      key: const ValueKey('difference_start'),
+                      onPressed: _entryPending ? null : _startRound,
+                      icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                      label: FittedBox(fit: BoxFit.scaleDown, child: Text(_entryPending
+                        ? 'در حال بررسی ورود…' : _level == 0 ? 'شروع بازی' : 'شروع مرحله')),
+                      style: FilledButton.styleFrom(backgroundColor: const Color(0xFF17583D),
+                        foregroundColor: Colors.white, side: const BorderSide(color: _gold),
+                        padding: const EdgeInsets.symmetric(horizontal: 10)))
+                    : OutlinedButton.icon(
+                      key: const ValueKey('difference_hint'),
+                      onPressed: _playing && !_hintUsed ? _hint : null,
+                      icon: const Icon(Icons.lightbulb_outline_rounded, size: 18),
+                      label: FittedBox(fit: BoxFit.scaleDown,
+                        child: Text(_hintUsed ? 'راهنمای این مرحله استفاده شد' : 'راهنمایی (۵۰ امتیاز)')),
+                      style: OutlinedButton.styleFrom(foregroundColor: _gold,
+                        side: const BorderSide(color: _gold),
+                        padding: const EdgeInsets.symmetric(horizontal: 10))),
                 ),
-              ),
-            ],
-          ),
-        ),
+                if (!_entryAccepted) const SizedBox(height: 18, child: Center(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text('بار اول رایگان • دفعات بعد ۱ تیکت RC',
+                    textDirection: TextDirection.rtl, style: TextStyle(color: Colors.white70, fontSize: 11))))),
+              ]),
+            ),
+          ));
+        })),
       ),
     );
   }
@@ -459,12 +493,14 @@ class _RoyalFindDifferencePageState
 
 class _DifferencePhoto extends StatelessWidget {
   const _DifferencePhoto({
+    super.key,
     required this.image,
     required this.spots,
     required this.altered,
     required this.found,
     required this.onTap,
     required this.title,
+    required this.width,
   });
 
   final String image;
@@ -473,83 +509,50 @@ class _DifferencePhoto extends StatelessWidget {
   final Set<int> found;
   final void Function(TapDownDetails, Size) onTap;
   final String title;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final height = width * .67;
-        final size = Size(width, height);
-        final diameter = math.min(47.0, math.max(30.0, width * .1));
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title,
-                style: const TextStyle(
-                    color: _gold, letterSpacing: 1.5,
-                    fontWeight: FontWeight.bold, fontSize: 11)),
-            const SizedBox(height: 5),
-            Container(
-              height: height,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(17),
-                border: Border.all(color: _gold, width: 1.8),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x33469A6E), blurRadius: 12),
-                ],
-              ),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapDown: (details) => onTap(details, size),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.asset(
-                      image,
-                      width: width,
-                      height: height,
-                      fit: BoxFit.cover,
-                      filterQuality: FilterQuality.high,
-                    ),
-                    if (altered)
-                      for (final spot in spots)
-                        _DifferencePatch(image: image, spot: spot, imageSize: size),
-                    for (final index in found)
-                      Positioned(
-                        left: spots[index].position.dx * width -
-                            (diameter + 10) / 2,
-                        top: spots[index].position.dy * height -
-                            (diameter + 10) / 2,
-                        child: IgnorePointer(
-                          child: Container(
-                            width: diameter + 10,
-                            height: diameter + 10,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                  color: const Color(0xFF73E0A8),
-                                  width: 3),
-                              boxShadow: const [
-                                BoxShadow(color: Color(0x9973E0A8),
-                                    blurRadius: 10),
-                              ],
-                            ),
-                            child: const Icon(
-                                Icons.check_rounded, color: Colors.white),
-                          ),
-                        ),
-                      ),
-                  ],
+    final height = width / 1.5;
+    final size = Size(width, height);
+    final diameter = math.min(47.0, math.max(22.0, width * .085));
+    return SizedBox(width: width, child: Column(
+      mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 18, child: Align(alignment: Alignment.centerLeft,
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text(title,
+            style: const TextStyle(color: _gold, letterSpacing: 1.1,
+              fontWeight: FontWeight.bold, fontSize: 10))))),
+        SizedBox(width: width, height: height, child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: GestureDetector(behavior: HitTestBehavior.opaque,
+            onTapDown: (details) => onTap(details, size),
+            child: Stack(fit: StackFit.expand, children: [
+              Image.asset(image, width: width, height: height, fit: BoxFit.fill,
+                filterQuality: FilterQuality.high),
+              if (altered)
+                for (final spot in spots)
+                  _DifferencePatch(image: image, spot: spot, imageSize: size),
+              for (final index in found)
+                Positioned(
+                  left: spots[index].position.dx * width - diameter / 2,
+                  top: spots[index].position.dy * height - diameter / 2,
+                  child: IgnorePointer(child: Container(
+                    width: diameter, height: diameter,
+                    decoration: BoxDecoration(shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0xFF73E0A8), width: 3),
+                      boxShadow: const [BoxShadow(color: Color(0x9973E0A8), blurRadius: 10)]),
+                    child: const Icon(Icons.check_rounded, color: Colors.white, size: 16),
+                  )),
                 ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
+              IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: _gold, width: 1.5)))),
+            ]),
+          ),
+        )),
+      ],
+    ));
   }
 }
 
@@ -591,7 +594,7 @@ class _DifferencePatch extends StatelessWidget {
               width: w, height: h,
               child: ColorFiltered(
                 colorFilter: ColorFilter.matrix(_filters[spot.effect]),
-                child: Image.asset(image, width: w, height: h, fit: BoxFit.cover,
+                child: Image.asset(image, width: w, height: h, fit: BoxFit.fill,
                   filterQuality: FilterQuality.high),
               ),
             ),
@@ -682,3 +685,4 @@ class _RoyalDialog extends StatelessWidget {
     );
   }
 }
+

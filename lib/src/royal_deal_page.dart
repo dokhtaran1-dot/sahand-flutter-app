@@ -960,7 +960,6 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                 ),
                 const SizedBox(height: 12),
                 Container(
-                  height: 205,
                   width: double.infinity,
                   padding: const EdgeInsets.all(5),
                   decoration: BoxDecoration(
@@ -970,11 +969,13 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(14),
-                    child: Image.asset(
-                      'assets/image/deal_banker.png',
-                      fit: BoxFit.contain,
-                      alignment: Alignment.center,
-                      filterQuality: FilterQuality.high,
+                    child: AspectRatio(aspectRatio: 16 / 9,
+                      child: Image.asset(
+                        'assets/image/royal_deal_banker_wide.webp',
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                        filterQuality: FilterQuality.high,
+                      ),
                     ),
                   ),
                 ),
@@ -1235,8 +1236,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                     Text(title,style:const TextStyle(color:_gold,letterSpacing:2,fontWeight:FontWeight.w800)),
                     const SizedBox(height:12),
                     ClipRRect(borderRadius:BorderRadius.circular(14),
-                      child:SizedBox(height:148,width:220,child:_bankerCalling
-                        ?Image.asset('assets/image/deal_banker.png',fit:BoxFit.cover,alignment:const Alignment(0,-.25))
+                      child:SizedBox(height:_bankerCalling?124:148,width:220,child:_bankerCalling
+                        ?Image.asset('assets/image/royal_deal_banker_wide.webp',fit:BoxFit.cover)
                         :revealed?Image.asset('assets/image/deal_case.png',fit:BoxFit.cover,alignment:const Alignment(0,-.08))
                         :_StudioBriefcase(index:index??0,opened:false,selected:false,value:null,onTap:null))),
                     const SizedBox(height:12),
@@ -1300,7 +1301,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                 const SizedBox(width:8),
                 Expanded(flex:3,child:ClipRRect(borderRadius:BorderRadius.circular(15),
                   child:Stack(fit:StackFit.expand,children:[
-                    Image.asset('assets/image/deal_banker.png',fit:BoxFit.cover,alignment:const Alignment(0,-.22)),
+                    Image.asset('assets/image/royal_deal_banker_wide.webp',fit:BoxFit.cover,alignment:const Alignment(-.35,0)),
                     const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(
                       begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.transparent,Color(0xE6000805)],stops:[.45,1]))),
                     const Align(alignment:Alignment.bottomCenter,child:Padding(padding:EdgeInsets.all(7),
