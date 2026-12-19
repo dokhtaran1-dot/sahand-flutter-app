@@ -8,6 +8,7 @@ import 'royal_club_style.dart';
 
 import 'royal_deal_audio.dart';
 import 'royal_deal_rules.dart';
+import 'royal_selected_case_page.dart';
 import 'royal_score_store.dart';
 import 'royal_rewards_page.dart';
 import 'royal_leaderboard_page.dart';
@@ -35,6 +36,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   final Set<int> _opened = {};
 
   int? _myCase;
+  bool _caseSelectionShowing = false;
   int round = 1;
   int openedThisRound = 0;
   int? bankerOffer;
@@ -101,12 +103,16 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
   }
 
   void _pick(int i) {
-    if (ended || _revealingCase != null || _bankerCalling || _opened.contains(i)) return;
+    if (ended || _caseSelectionShowing || _revealingCase != null || _bankerCalling || _opened.contains(i)) return;
 
     if (_myCase == null) {
-      setState(() => _myCase = i);
-      HapticFeedback.selectionClick();
-      _fx('case_select');
+      setState(() {
+        _myCase = i;
+        _caseSelectionShowing = true;
+      });
+      HapticFeedback.mediumImpact();
+      unawaited(_fx('case_big', volume: .65));
+      unawaited(_showSelectedCase(i));
       return;
     }
 
@@ -139,6 +145,23 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
         }
       });
     });
+  }
+
+  Future<void> _showSelectedCase(int index) async {
+    // The animation receives only the chosen number, never its hidden value.
+    // The existing round and shuffled values remain untouched behind it.
+    final duration = Duration(milliseconds: _reduceMotion ? 0 : 360);
+    try {
+      await Navigator.of(context).push<void>(PageRouteBuilder<void>(
+        transitionDuration: duration,
+        reverseTransitionDuration: duration,
+        pageBuilder: (_, __, ___) => RoyalSelectedCasePage(caseNumber: index + 1),
+        transitionsBuilder: (_, animation, __, child) =>
+          FadeTransition(opacity: animation, child: child),
+      ));
+    } finally {
+      if (mounted) setState(() => _caseSelectionShowing = false);
+    }
   }
 
   void _callBanker() {
@@ -1239,7 +1262,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     return Positioned.fromRect(rect:r,child:Semantics(
       button:!selected&&!opened,label:opened?'Case ${index+1}, eliminated ${_caseValues[index]}':selected?'My case ${index+1}':'Case ${index+1}',
       child:Material(color:Colors.transparent,child:InkWell(
-        onTap:selected||opened||ended||_revealingCase!=null||_bankerCalling||bankerOffer!=null?null:()=>_pick(index),
+        onTap:selected||opened||ended||_caseSelectionShowing||_revealingCase!=null||_bankerCalling||bankerOffer!=null?null:()=>_pick(index),
         borderRadius:BorderRadius.circular(13),
         child:AnimatedContainer(duration:Duration(milliseconds:_reduceMotion?0:200),
           decoration:BoxDecoration(
