@@ -116,7 +116,8 @@ class _RoyalDealCaseCinemaState extends State<RoyalDealCaseCinema>
                         final appear = _ease(t, 0, .30);
                         final half = _ease(t, .20, .58);
                         final full = _ease(t, .54, .96);
-                        final resultIn = _ease(reveal, 0, .70);
+                        final ticketIn = _ease(reveal, 0, .48);
+                        final resultIn = _ease(reveal, .35, .92);
                         final accent = widget.favorable == false
                             ? const Color(0xFFEAA681) : const Color(0xFFD9F8D8);
                         return Opacity(
@@ -162,6 +163,12 @@ class _RoyalDealCaseCinemaState extends State<RoyalDealCaseCinema>
                                                 _frame(0),
                                                 Opacity(opacity: half, child: _frame(1)),
                                                 Opacity(opacity: full, child: _frame(2)),
+                                                if (opened)
+                                                  _TicketEngraving(
+                                                    amount: _format(widget.value!),
+                                                    progress: ticketIn,
+                                                    reduced: widget.reduceMotion,
+                                                  ),
                                               ]),
                                             ),
                                             Positioned.fill(child: IgnorePointer(
@@ -239,6 +246,60 @@ class _RoyalDealCaseCinemaState extends State<RoyalDealCaseCinema>
     excludeFromSemantics: true,
     errorBuilder: (_, __, ___) => const Center(
       child: Icon(Icons.work_outline_rounded, color: gold, size: 82)),
+  );
+}
+
+/// Live engraving on the gold ticket inside the open-case photograph.
+/// The frame is square and BoxFit.cover is centered, so the engraving
+/// follows the exact same crop and zoom as the briefcase artwork.
+class _TicketEngraving extends StatelessWidget {
+  const _TicketEngraving({required this.amount, required this.progress,
+    required this.reduced});
+  final String amount;
+  final double progress;
+  final bool reduced;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: LayoutBuilder(builder: (context, box) {
+      final side = math.max(box.maxWidth, box.maxHeight);
+      final x = (box.maxWidth - side) / 2;
+      final y = (box.maxHeight - side) / 2;
+      // The blank golden plaque in the approved open frame spans ~.25–.74
+      // horizontally and .52–.64 vertically.
+      return Stack(fit: StackFit.expand, children: [
+        Positioned(
+          left: x + side * .30,
+          top: y + side * .536,
+          width: side * .40,
+          height: side * .082,
+          child: Opacity(
+            opacity: reduced ? 1.0 : progress,
+            child: Transform.scale(
+              scale: reduced ? 1.0 : .92 + .08 * progress,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(amount,
+                  key: const ValueKey('royal-case-ticket-value'),
+                  maxLines: 1,
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(
+                    color: Color(0xFF301C04),
+                    fontFamily: 'serif',
+                    fontSize: 42,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.4,
+                    height: 1.0,
+                    shadows: [
+                      Shadow(color: Color(0xBFFFF1AA), offset: Offset(0, 1.2), blurRadius: 1),
+                    ],
+                  )),
+              ),
+            ),
+          ),
+        ),
+      ]);
+    }),
   );
 }
 

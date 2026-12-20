@@ -69,10 +69,16 @@ void main() {
     await tester.pumpWidget(scene(null));
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.byKey(const ValueKey('royal-case-revealed-value')), findsNothing);
+    expect(find.byKey(const ValueKey('royal-case-ticket-value')), findsNothing);
     await tester.pumpWidget(scene(10));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('royal-case-revealed-value')), findsOneWidget);
-    expect(find.text('10'), findsOneWidget);
+    final ticket = find.byKey(const ValueKey('royal-case-ticket-value'));
+    expect(ticket, findsOneWidget);
+    expect(tester.widget<Text>(ticket).data, '10');
+    expect(find.text('10'), findsNWidgets(2));
+    expect(tester.getCenter(ticket).dy,
+      lessThan(tester.getCenter(find.byKey(const ValueKey('royal-case-revealed-value'))).dy));
     expect(find.text('به نفع شما'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
