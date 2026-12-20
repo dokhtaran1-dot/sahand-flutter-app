@@ -12,6 +12,7 @@ import 'rv_gallery_page.dart';
 import 'rv_guest_memories_page.dart';
 import 'salon_detail_page.dart';
 import 'rv_booking_poster_page.dart';
+import 'rv_digital_menu_card.dart';
 
 class RoyalVillageEntryPage extends StatelessWidget {
   const RoyalVillageEntryPage({super.key});
@@ -259,6 +260,10 @@ class RoyalVillageEntryPage extends StatelessWidget {
         const SizedBox(width: 12),
         OutlinedButton(onPressed: () => _openWhatsApp(context), child: const Text('ارتباط')),
       ])),
+      const Padding(
+        padding: EdgeInsets.fromLTRB(16, 5, 16, 15),
+        child: RvDigitalMenuCard(),
+      ),
       _RoyalSalonBackdrop(child: Column(children: [
         const SizedBox(height: 24),
         const Text('OUR PRIVATE SALONS', textAlign: TextAlign.center, style: TextStyle(color: _gold, letterSpacing: 3, fontSize: 17, fontFamily: 'serif')),
