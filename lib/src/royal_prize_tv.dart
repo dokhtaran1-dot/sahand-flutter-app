@@ -326,13 +326,16 @@ class _DiscountCard extends StatelessWidget {
             shaderCallback: (rect) => const LinearGradient(
               colors: [Color(0xFFFFF1AA), Color(0xFFD49A2A), Color(0xFFFFE58B)],
             ).createShader(rect),
-            child: const Text(
-              '80%',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 78,
-                height: .92,
-                fontWeight: FontWeight.w900,
+            child: const FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '40% · 50% · 70%',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 48,
+                  height: .92,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
             ),
           ),
@@ -414,7 +417,7 @@ class _Prize {
       : isDiscount = false;
 
   const _Prize.discount()
-      : name = '80% ROYAL MALL',
+      : name = 'ROYAL MALL DISCOUNTS',
         subtitle = 'SPECIAL SHOPPING REWARD',
         imageUrl = null,
         isDiscount = true;
