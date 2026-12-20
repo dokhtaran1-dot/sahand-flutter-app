@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'reservation_store.dart';
 import 'imperial_black_diamond_page.dart';
+import 'rv_salon_cards.dart';
 
 class ReservationPage extends StatefulWidget {
   final String salonName;
@@ -224,6 +225,12 @@ class _ReservationPageState extends State<ReservationPage> {
                 ),
                 const SizedBox(height: 16),
               ],
+              RvSalonCards(
+                selected: selectedSalon,
+                onSelected: _salons.contains(widget.salonName)
+                    ? null
+                    : (salon) => setState(() => selectedSalon = salon),
+              ),
               _field(
                 controller: nameController,
                 label: 'نام و نام خانوادگی',
