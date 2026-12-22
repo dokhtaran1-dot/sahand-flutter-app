@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'imperial_cinema_gallery.dart';
+import 'rv_reservation_tariffs.dart';
 
 const imperialSalonName = 'RV Lounge Impérial Classique';
 
@@ -26,7 +28,7 @@ class ImperialBlackDiamondPage extends StatelessWidget {
       return;
     }
     final uri = Uri.https('wa.me', '/$number', {
-      'text': 'سلام، برای رزرو اختصاصی RV Lounge Impérial Classique — BLACK DIAMOND درخواست دارم. لطفاً برای هماهنگی و تأیید شخصی راهنمایی بفرمایید.',
+      'text': 'سلام، برای رزرو اختصاصی RV Imperial Classique — BLACK DIAMOND درخواست دارم. تعرفه هر ساعت ۲۰٬۰۰۰٬۰۰۰ تومان است؛ لطفاً برای هماهنگی و تأیید شخصی راهنمایی بفرمایید.',
     });
     try {
       if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
@@ -46,13 +48,39 @@ class ImperialBlackDiamondPage extends StatelessWidget {
     body: ListView(padding: const EdgeInsets.fromLTRB(18, 10, 18, 28), children: [
       const Icon(Icons.diamond_outlined, color: gold, size: 54),
       const SizedBox(height: 10),
-      const Text('RV LOUNGE\nIMPÉRIAL CLASSIQUE', textAlign: TextAlign.center,
+      const Text('RV IMPERIAL\nCLASSIQUE', textAlign: TextAlign.center,
         style: TextStyle(fontFamily: 'serif', color: gold, fontSize: 25, height: 1.25)),
       const SizedBox(height: 12),
       ClipRRect(borderRadius: BorderRadius.circular(18), child: AspectRatio(
         aspectRatio: 1.5, child: Image.asset('assets/image/rv_real_imperial.jpg',
           fit: BoxFit.cover, filterQuality: FilterQuality.high,
           errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.photo_outlined, color: gold))))),
+      const SizedBox(height: 14),
+      OutlinedButton.icon(
+        key: const ValueKey('rv:imperial:cinema'),
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => const ImperialCinemaGalleryPage(),
+        )),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: gold, backgroundColor: const Color(0xFF12392C),
+          side: const BorderSide(color: gold),
+          minimumSize: const Size.fromHeight(56),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        ),
+        icon: const Icon(Icons.play_circle_outline, size: 28),
+        label: const Text('گالری سینمایی اختصاصی • ۹ ویدیو',
+          textDirection: TextDirection.rtl, textAlign: TextAlign.center),
+      ),
+      const SizedBox(height: 14),
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: const Color(0xFF102B22),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: gold)),
+        child: Text('هر ساعت • ${rvPersianNumber(rvImperialHourlyTariff)} تومان',
+          textDirection: TextDirection.rtl, textAlign: TextAlign.center,
+          style: const TextStyle(color: gold, fontSize: 21, fontWeight: FontWeight.bold)),
+      ),
       const SizedBox(height: 18),
       const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(Icons.lock_outline, color: gold, size: 20),

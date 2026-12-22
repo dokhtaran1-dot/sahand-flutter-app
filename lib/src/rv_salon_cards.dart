@@ -2,30 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'imperial_black_diamond_page.dart';
+import 'rv_reservation_tariffs.dart';
 
 const _stories = 'https://royal-village-ame-du-poete.dokhtaran1.chatgpt.site';
 const _gold = Color(0xFFF2D48C);
 const _ink = Color(0xFF021710);
 
 class _Salon {
-  const _Salon(this.name, this.title, this.photo, this.price, {this.story});
+  const _Salon(this.name, this.title, this.photo, {this.story});
 
   final String name;
   final String title;
   final String photo;
-  final String price;
   final String? story;
 }
 
 const _salons = [
-  _Salon('Salon Doré', 'Doré', 'rv_real_dore.jpg', '۷٬۰۰۰٬۰۰۰',
+  _Salon('Salon Doré', 'Doré', 'rv_real_dore.jpg',
       story: '$_stories/stories/dore/'),
-  _Salon('Salon Jardin', 'Jardin', 'rv_real_jardin.jpg', '۱۰٬۰۰۰٬۰۰۰',
+  _Salon('Salon Jardin', 'Jardin', 'rv_real_jardin.jpg',
       story: '$_stories/stories/jardin/'),
-  _Salon('Salon Âme du Poète', 'Âme du Poète', 'rv_real_poete.jpg',
-      '۱۲٬۰۰۰٬۰۰۰', story: '$_stories/'),
-  _Salon(imperialSalonName, 'Impérial Classique', 'rv_real_imperial.jpg',
-      '۲۰٬۰۰۰٬۰۰۰'),
+  _Salon('Salon Âme du Poète', 'Âme du Poète', 'rv_real_poete.jpg', story: '$_stories/'),
+  _Salon(imperialSalonName, 'RV Imperial Classique', 'rv_real_imperial.jpg'),
 ];
 
 /// An individual salon booking keeps its fixed room. The general form can
@@ -87,7 +85,7 @@ class RvSalonCards extends StatelessWidget {
           const Expanded(child: Divider(color: Color(0x887D622E))),
           Flexible(flex: 6, child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Text(rooms.length == 1 ? 'تعرفهٔ ۲ ساعت' : 'سالن‌های اختصاصی  •  ۲ ساعت',
+            child: Text(rooms.length == 1 ? 'تعرفه رزرو' : 'سالن‌های اختصاصی',
               textAlign: TextAlign.center, textDirection: TextDirection.rtl,
               style: const TextStyle(color: _gold, fontSize: 17,
                   fontWeight: FontWeight.w700)),
@@ -120,7 +118,9 @@ class RvSalonCards extends StatelessWidget {
     final selectable = !imperial && onSelected != null;
     final action = imperial ? 'رزرو اختصاصی' : 'داستان سالن';
     void open() => _open(context, room);
-    final amount = '${room.price} تومان';
+    final base = imperial ? rvImperialHourlyTariff : rvThreeHourTariffs[room.name]!;
+    final duration = imperial ? '۱ ساعت' : '۳ ساعت';
+    final amount = '${rvPersianNumber(base)} تومان / $duration';
     return Material(
       color: _ink,
       clipBehavior: Clip.antiAlias,
@@ -206,6 +206,24 @@ class RvSalonCards extends StatelessWidget {
                 ]),
               ),
             ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(7, 0, 7, 7),
+          child: OutlinedButton(
+            key: ValueKey('rv:history:${room.name}'),
+            onPressed: open,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: _gold,
+              side: const BorderSide(color: Color(0xFFAF8844)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              minimumSize: const Size.fromHeight(40),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+            ),
+            child: FittedBox(fit: BoxFit.scaleDown, child: Text(
+              imperial ? 'ورود اختصاصی VVVIP' : 'داستان و تاریخچه سالن',
+              textDirection: TextDirection.rtl,
+              style: const TextStyle(color: _gold, fontWeight: FontWeight.w600))),
           ),
         ),
       ]),

@@ -4,6 +4,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'reservation_store.dart';
 import 'imperial_black_diamond_page.dart';
 import 'rv_salon_cards.dart';
+import 'rv_reservation_tariffs.dart';
 
 class ReservationPage extends StatefulWidget {
   final String salonName;
@@ -38,6 +39,8 @@ class _ReservationPageState extends State<ReservationPage> {
   DateTime? selectedDate;
   TimeOfDay? selectedTime;
   int guests = 2;
+  int durationMinutes = 45;
+  int? get reservationQuote => rvReservationQuote(selectedSalon, durationMinutes);
   static const _menuUrl = 'https://sahand-consortium.com/rv/menu.html';
   static const _whatsapp = '989145353530';
   static const _salons = ['Grand Salon', 'Salon Noir', 'Salon Jardin', 'Salon Lumière', 'Salon Doré', 'Salon Royal', 'Salon Âme du Poète', 'Salon Privé'];
@@ -128,6 +131,16 @@ class _ReservationPageState extends State<ReservationPage> {
         content: Text('ساعت آینده بین ۷ صبح تا پایان روز انتخاب کنید')));
       return;
     }
+    final quote = reservationQuote;
+    if (quote != null && selectedTime!.hour * 60 + selectedTime!.minute + durationMinutes > 1440) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('مدت رزرو باید تا پایان همان روز باشد.')));
+      return;
+    }
+    final quoteSummary = quote == null ? '' :
+      'مدت رزرو: ${rvReservationDuration(durationMinutes)}\nهزینه رزرو سالن: ${rvPersianNumber(quote)} تومان';
+    final reservationNote = [if (quoteSummary.isNotEmpty) quoteSummary,
+      if (orderSummary.isNotEmpty) orderSummary].join('\n');
     final dateLabel = '${selectedDate!.year}/${selectedDate!.month}/${selectedDate!.day}';
     final timeLabel = selectedTime!.format(context);
     final message = [
@@ -137,14 +150,14 @@ class _ReservationPageState extends State<ReservationPage> {
       'تماس: ${phoneController.text.trim()}',
       'تاریخ: $dateLabel  ساعت: $timeLabel',
       'تعداد مهمان: $guests',
-      if (orderSummary.isNotEmpty) orderSummary,
+      if (reservationNote.isNotEmpty) reservationNote,
     ].join('\n');
     setState(() => submitting = true);
     try {
       await ReservationStore.instance.add(ReservationRecord(
         salonName: selectedSalon, customerName: nameController.text.trim(),
         phone: phoneController.text.trim(), date: dateLabel, time: timeLabel,
-        guests: guests, design: '', cake: '', music: '', note: orderSummary));
+        guests: guests, design: '', cake: '', music: '', note: reservationNote));
       if (!mounted) return;
       final uri = Uri.https('wa.me', '/$_whatsapp', {'text': message});
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -272,6 +285,10 @@ class _ReservationPageState extends State<ReservationPage> {
                 ],
               ),
 
+              if (reservationQuote != null) ...[
+                const SizedBox(height: 16),
+                _durationPicker(reservationQuote!),
+              ],
               const SizedBox(height: 24),
 
               const Text(
@@ -370,6 +387,42 @@ class _ReservationPageState extends State<ReservationPage> {
       ),
     );
   }
+
+  Widget _durationPicker(int quote) => Container(
+    decoration: _box(),
+    padding: const EdgeInsets.all(16),
+    child: Column(children: [
+      const Text('مدت رزرو', style: TextStyle(color: goldLight, fontSize: 16)),
+      const SizedBox(height: 6),
+      Text(rvReservationDuration(durationMinutes),
+        key: const ValueKey('rv:duration-label'),
+        style: const TextStyle(color: goldLight, fontSize: 28, fontWeight: FontWeight.bold)),
+      Directionality(textDirection: TextDirection.ltr, child: Slider(
+        key: const ValueKey('rv:duration-slider'),
+        min: rvMinReservationMinutes.toDouble(),
+        max: rvMaxReservationMinutes.toDouble(),
+        divisions: rvMaxReservationMinutes - rvMinReservationMinutes,
+        value: durationMinutes.toDouble(),
+        activeColor: goldLight, inactiveColor: const Color(0xFF354D40),
+        label: rvReservationDuration(durationMinutes),
+        onChanged: (value) => setState(() => durationMinutes = value.round()),
+      )),
+      const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        textDirection: TextDirection.ltr, children: [
+          Text('۱ دقیقه', style: TextStyle(color: Colors.white70)),
+          Text('۲ ساعت', style: TextStyle(color: Colors.white70)),
+          Text('۴ ساعت', style: TextStyle(color: Colors.white70)),
+        ]),
+      const Divider(color: gold),
+      const Text('هزینه رزرو سالن', style: TextStyle(color: goldLight, fontSize: 15)),
+      FittedBox(fit: BoxFit.scaleDown, child: Text(
+        '${rvPersianNumber(quote)} تومان',
+        key: const ValueKey('rv:reservation-quote'),
+        style: const TextStyle(color: goldLight, fontSize: 30, fontWeight: FontWeight.bold))),
+      const SizedBox(height: 4),
+      const Text('محاسبه براساس مدت انتخابی', style: TextStyle(color: Colors.white60, fontSize: 12)),
+    ]),
+  );
 
   Widget _orderCard(String title, String category, IconData icon,
       TextEditingController controller) => Container(
