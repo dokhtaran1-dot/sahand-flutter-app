@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'rv_weekly_photo_vote.dart';
 
 /// Only publish guest photographs after explicit permission.
 /// Approved photos use the dedicated prefix; no salon or menu assets are read.
@@ -40,18 +41,18 @@ class _RvGuestMemoriesPageState extends State<RvGuestMemoriesPage> {
     backgroundColor: bg,
     appBar: AppBar(backgroundColor: bg, foregroundColor: gold,
       title: const Text('ROYAL MEMORIES', style: TextStyle(letterSpacing: 2, fontFamily: 'serif'))),
-    body: SafeArea(child: Column(children: [
+    body: SafeArea(child: ListView(children: [
       const Padding(padding: EdgeInsets.fromLTRB(20, 20, 20, 16), child: Column(children: [
         Icon(Icons.photo_camera_outlined, color: gold, size: 42),
         SizedBox(height: 12),
         Text('گالری مهمانان', textDirection: TextDirection.rtl,
           style: TextStyle(color: gold, fontSize: 24)),
         SizedBox(height: 8),
-        Text('خاطرات شما در رویال ویلیج؛ فقط تصاویر تأییدشده با رضایت مهمانان.',
+        Text('خاطرات شما در رویال ویلاژ؛ فقط تصاویر تأییدشده با رضایت مهمانان.',
           textDirection: TextDirection.rtl, textAlign: TextAlign.center,
           style: TextStyle(color: Colors.white70, height: 1.7)),
       ])),
-      Expanded(child: FutureBuilder<List<String>>(
+      FutureBuilder<List<String>>(
         future: photos,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
@@ -70,6 +71,7 @@ class _RvGuestMemoriesPageState extends State<RvGuestMemoriesPage> {
                 textAlign: TextAlign.center, style: TextStyle(color: gold, height: 1.7))));
           }
           return GridView.builder(
+            shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16), itemCount: items.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12),
@@ -84,7 +86,8 @@ class _RvGuestMemoriesPageState extends State<RvGuestMemoriesPage> {
                 ))),
           );
         },
-      )),
+      ),
+      const RvWeeklyPhotoVote(),
     ])),
   );
 }
