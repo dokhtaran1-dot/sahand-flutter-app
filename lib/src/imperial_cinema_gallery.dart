@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
-/// One uninterrupted 30-second edit of the nine original Imperial recordings.
+/// One uninterrupted 30-second edit of the ten original Imperial recordings.
 const imperialCinemaClips = <String>[
   'assets/videos/imperial/imperial_cinema_30s.mp4',
 ];
