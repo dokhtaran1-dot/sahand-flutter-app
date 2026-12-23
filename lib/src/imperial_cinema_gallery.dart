@@ -1,17 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
-/// Original Royal Village Imperial footage; encoded for offline mobile playback.
+/// One uninterrupted 30-second edit of the nine original Imperial recordings.
 const imperialCinemaClips = <String>[
-  'assets/videos/imperial/71736.mp4',
-  'assets/videos/imperial/71737.mp4',
-  'assets/videos/imperial/71738.mp4',
-  'assets/videos/imperial/71740.mp4',
-  'assets/videos/imperial/71741.mp4',
-  'assets/videos/imperial/71742.mp4',
-  'assets/videos/imperial/71743.mp4',
-  'assets/videos/imperial/71744.mp4',
-  'assets/videos/imperial/71745.mp4',
+  'assets/videos/imperial/imperial_cinema_30s.mp4',
 ];
 
 class ImperialCinemaGalleryPage extends StatefulWidget {
@@ -31,7 +23,6 @@ class _ImperialCinemaGalleryPageState
   bool _loading = true;
   bool _failed = false;
   bool _muted = false;
-  bool _advanceScheduled = false;
 
   @override
   void initState() {
@@ -56,7 +47,6 @@ class _ImperialCinemaGalleryPageState
       _controller = null;
       _loading = true;
       _failed = false;
-      _advanceScheduled = false;
     });
     if (old != null) {
       await old.dispose();
@@ -106,15 +96,6 @@ class _ImperialCinemaGalleryPageState
       return;
     }
     setState(() {});
-    if (!_advanceScheduled && v.isInitialized && !v.isPlaying &&
-        v.duration > Duration.zero && v.position >= v.duration &&
-        _index < imperialCinemaClips.length - 1) {
-      _advanceScheduled = true;
-      final generation = _generation;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _generation == generation) _open(_index + 1);
-      });
-    }
   }
 
   Future<void> _playPause() async {
@@ -177,14 +158,6 @@ class _ImperialCinemaGalleryPageState
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _playPause,
-              onHorizontalDragEnd: (details) {
-                final speed = details.primaryVelocity ?? 0;
-                if (speed < -100 && _index < imperialCinemaClips.length - 1) {
-                  _open(_index + 1);
-                } else if (speed > 100 && _index > 0) {
-                  _open(_index - 1);
-                }
-              },
               child: Center(child: TweenAnimationBuilder<double>(
                 key: ValueKey(_index),
                 tween: Tween(begin: 0, end: 1),
@@ -215,11 +188,7 @@ class _ImperialCinemaGalleryPageState
                 Text('CINEMA  •  VVVIP', style: TextStyle(
                   color: gold, fontSize: 10, letterSpacing: 2)),
               ])),
-              Padding(padding: const EdgeInsets.all(8), child: Text(
-                '${_index + 1} / ${imperialCinemaClips.length}',
-                textDirection: TextDirection.ltr,
-                style: const TextStyle(color: gold, fontSize: 14),
-              )),
+              const SizedBox(width: 48),
             ]),
           )),
           Positioned(bottom: 0, left: 0, right: 0, child: Container(
@@ -241,23 +210,10 @@ class _ImperialCinemaGalleryPageState
               ])),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 IconButton(
-                  tooltip: 'ویدیوی قبلی',
-                  onPressed: _index > 0 ? () => _open(_index - 1) : null,
-                  icon: const Icon(Icons.skip_previous, size: 30),
-                  color: gold,
-                ),
-                IconButton(
                   tooltip: v?.isPlaying == true ? 'توقف' : 'پخش',
                   onPressed: ready ? _playPause : null,
                   icon: Icon(v?.isPlaying == true ? Icons.pause_circle_filled :
                     Icons.play_circle_filled, size: 43),
-                  color: gold,
-                ),
-                IconButton(
-                  tooltip: 'ویدیوی بعدی',
-                  onPressed: _index < imperialCinemaClips.length - 1
-                      ? () => _open(_index + 1) : null,
-                  icon: const Icon(Icons.skip_next, size: 30),
                   color: gold,
                 ),
                 IconButton(
@@ -266,25 +222,6 @@ class _ImperialCinemaGalleryPageState
                   icon: Icon(_muted ? Icons.volume_off : Icons.volume_up),
                   color: gold,
                 ),
-              ]),
-              Wrap(alignment: WrapAlignment.center, spacing: 4, children: [
-                for (var index = 0; index < imperialCinemaClips.length; index++)
-                  GestureDetector(
-                    onTap: index == _index ? null : () => _open(index),
-                    child: Semantics(button: true, selected: index == _index,
-                      label: 'ویدیوی ${index + 1}',
-                      child: Container(
-                        width: 30, height: 30, alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: gold),
-                          color: index == _index ? gold : const Color(0x77031C15),
-                        ),
-                        child: Text('${index + 1}', style: TextStyle(
-                          color: index == _index ? Colors.black : gold,
-                          fontWeight: FontWeight.bold)),
-                      )),
-                  ),
               ]),
             ]),
           )),

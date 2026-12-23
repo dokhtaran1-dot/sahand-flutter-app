@@ -68,7 +68,7 @@ class ImperialBlackDiamondPage extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         icon: const Icon(Icons.play_circle_outline, size: 28),
-        label: const Text('گالری سینمایی اختصاصی • ۹ ویدیو',
+        label: const Text('فیلم سینمایی اختصاصی • ۳۰ ثانیه',
           textDirection: TextDirection.rtl, textAlign: TextAlign.center),
       ),
       const SizedBox(height: 14),
