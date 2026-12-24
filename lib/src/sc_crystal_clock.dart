@@ -110,6 +110,7 @@ void _secondsHand(Canvas canvas, double angle) {
   canvas.drawLine(const Offset(0, -26), const Offset(0, -96),
     Paint()..strokeWidth = 1.35..strokeCap = StrokeCap.round
       ..shader = ui.Gradient.linear(const Offset(0, -26), const Offset(0, -96),
-        const [Color(0xB0DCFAFF), Color(0xFFF9E5A1), Color(0xC0FFFFFF)]));
+        const [Color(0xB0DCFAFF), Color(0xFFF9E5A1), Color(0xC0FFFFFF)],
+        const [0, .58, 1]));
   canvas.restore();
 }

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sahand_consortium/src/sc_crystal_clock.dart';
 
@@ -15,6 +16,14 @@ void main() {
     expect(half.hour, closeTo((6 + (30 + 30.5 / 60) / 60) / 12 * 2 * math.pi, 1e-10));
     final same = ScClockAngles.at(DateTime(2026, 12, 24, 18, 30, 30, 500));
     expect(same.hour, half.hour);
+  });
+  testWidgets('all crystal dial gradients paint without runtime exceptions', (tester) async {
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    expect(() => paintScCrystalClock(canvas, const ui.Offset(130, 130),
+      DateTime(2026, 12, 24, 10, 10, 30), null), returnsNormally);
+    final picture = recorder.endRecording();
+    picture.dispose();
   });
   test('original owner medallion is bundled and live clock is connected to SC', () {
     expect(File('assets/image/R1_sc_owner_logo.webp').lengthSync(), 113336);

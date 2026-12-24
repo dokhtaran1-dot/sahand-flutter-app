@@ -62,77 +62,28 @@ class RoyalClubGamePage extends StatelessWidget {
   }
 
   void _openMenu(BuildContext context) {
+    final destinations = <VoidCallback>[
+      () => _openMembership(context),
+      () => _openStore(context),
+      () => _openGames(context),
+      () => _openPrivileges(context),
+      () => _openPhotoAlbum(context),
+      () => _openProfile(context),
+    ];
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: const Color(0xFF03150D),
+      clipBehavior: Clip.antiAlias,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         side: BorderSide(color: _gold),
       ),
-      builder: (sheetContext) => SafeArea(
-        child: SingleChildScrollView(child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'ROYAL CLUB',
-                style: TextStyle(
-                  color: _gold,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2,
-                ),
-              ),
-              const SizedBox(height: 14),
-              _MenuAction(
-                icon: Icons.workspace_premium_outlined,
-                title: 'عضویت کلاب',
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _openMembership(context);
-                },
-              ),
-              _MenuAction(
-                icon: Icons.confirmation_number_outlined,
-                title: 'تعرفه و فروشگاه تیکت',
-                onTap: () { Navigator.pop(sheetContext); _openStore(context); },
-              ),
-              _MenuAction(
-                icon: Icons.sports_esports_rounded,
-                title: 'بازی‌ها',
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _openGames(context);
-                },
-              ),
-              _MenuAction(
-                icon: Icons.diamond_outlined,
-                title: 'امتیازات و مزایا',
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _openPrivileges(context);
-                },
-              ),
-              _MenuAction(
-                icon: Icons.photo_library_outlined,
-                title: 'آلبوم عکس',
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _openPhotoAlbum(context);
-                },
-              ),
-              _MenuAction(
-                icon: Icons.person_outline_rounded,
-                title: 'پروفایل من',
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _openProfile(context);
-                },
-              ),
-            ],
-          ),
-        )),
+      builder: (sheetContext) => RoyalClubMenuPanel(
+        onSelected: (index) {
+          Navigator.pop(sheetContext);
+          destinations[index]();
+        },
       ),
     );
   }
@@ -351,59 +302,140 @@ class _TapZone extends StatelessWidget {
 }
 
 
-class _MenuAction extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
+/// Compact bilingual menu: the same six destinations with live luxury text,
+/// not text baked into an image. Scrolls on short viewports and large type.
+class RoyalClubMenuPanel extends StatelessWidget {
+  const RoyalClubMenuPanel({super.key, required this.onSelected});
+  final ValueChanged<int> onSelected;
 
-  const _MenuAction({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
+  static const _gold = Color(0xFFE8C36A);
+  static const _entries = [
+    (Icons.workspace_premium_outlined, 'عضویت کلاب', 'MEMBERSHIP'),
+    (Icons.confirmation_number_outlined, 'تعرفه و فروشگاه تیکت', 'RC TICKET STORE'),
+    (Icons.sports_esports_rounded, 'بازی‌ها', 'ROYAL GAMES'),
+    (Icons.diamond_outlined, 'امتیازات و مزایا', 'MEMBER PRIVILEGES'),
+    (Icons.photo_library_outlined, 'آلبوم عکس', 'PHOTO ALBUM'),
+    (Icons.person_outline_rounded, 'پروفایل من', 'MY PROFILE'),
+  ];
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 9),
-      child: Material(
-        color: const Color(0xFF092B1F),
-        borderRadius: BorderRadius.circular(17),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(17),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: const Color(0x66E8C36A)),
-            ),
-            child: Row(
-              textDirection: TextDirection.rtl,
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .78),
+      child: SingleChildScrollView(
+        key: const Key('rc:luxury-menu-scroll'),
+        padding: const EdgeInsets.fromLTRB(15, 14, 15, 16),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, color: const Color(0xFFE8C36A)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    title,
-                    textDirection: TextDirection.rtl,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                    ),
+                const Text('ROYAL CLUB',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: _gold, fontFamily: 'serif',
+                    fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: 2.7)),
+                const SizedBox(height: 7),
+                Container(width: 92, height: 1,
+                  decoration: const BoxDecoration(gradient: LinearGradient(
+                    colors: [Colors.transparent, _gold, Colors.transparent]))),
+                const SizedBox(height: 13),
+                for (var index = 0; index < _entries.length; index++)
+                  _MenuAction(
+                    key: ValueKey('rc:menu:$index'),
+                    icon: _entries[index].$1,
+                    title: _entries[index].$2,
+                    subtitle: _entries[index].$3,
+                    onTap: () => onSelected(index),
                   ),
-                ),
-                const Icon(
-                  Icons.chevron_left_rounded,
-                  color: Color(0xFFE8C36A),
-                ),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
+
+class _MenuAction extends StatelessWidget {
+  final IconData icon;
+  final String title, subtitle;
+  final VoidCallback onTap;
+  const _MenuAction({super.key, required this.icon, required this.title,
+    required this.subtitle, required this.onTap});
+
+  static const _gold = Color(0xFFE8C36A);
+  static const _metal = LinearGradient(
+    begin: Alignment.topCenter, end: Alignment.bottomCenter,
+    colors: [Color(0xFFFFF2CD), Color(0xFFFFDFA0), Color(0xFFE9C57B)],
+    stops: [0, .48, 1],
+  );
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Material(
+      color: const Color(0xFF092B1F),
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        splashColor: const Color(0x28E8C36A),
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [Color(0xFF153F30), Color(0xFF071E16), Color(0xFF0D2C20)]),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xB8D5B06A), width: 1),
+          ),
+          child: Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              Container(
+                width: 41, height: 41,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft, end: Alignment.bottomRight,
+                    colors: [Color(0xFF1E4F38), Color(0xFF05120E)]),
+                  border: Border.all(color: const Color(0xB8D5B06A)),
+                ),
+                child: Icon(icon, size: 23, color: _gold),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Column(
+                textDirection: TextDirection.ltr,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ShaderMask(
+                    shaderCallback: _metal.createShader,
+                    blendMode: BlendMode.srcIn,
+                    child: Text(title,
+                      textDirection: TextDirection.rtl, textAlign: TextAlign.right,
+                      style: const TextStyle(fontSize: 16.8, height: 1.35,
+                        color: Colors.white, fontWeight: FontWeight.w700)),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(subtitle, textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Color(0xFFD6B77D), fontFamily: 'serif',
+                      fontSize: 10.4, height: 1.2, letterSpacing: 1.2,
+                      fontWeight: FontWeight.w500)),
+                ],
+              )),
+              const SizedBox(width: 8),
+              const Icon(Icons.chevron_left_rounded, color: _gold, size: 20),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _RcMonthlyBoard extends StatefulWidget {
