@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
@@ -12,6 +13,7 @@ import 'ettehad_page.dart';
 import 'royal_harmonia_page.dart';
 import 'heritage_page.dart';
 import 'royal_club_profile_page.dart';
+import 'sc_crystal_clock.dart';
 
 /// Approved artwork is retained verbatim. The viewport excludes only the
 /// captured phone system bars; all controls share the artwork coordinate space.
@@ -155,8 +157,8 @@ class _OrbPortal extends StatelessWidget {
   );
 }
 
-/// Animate the crownless artwork's globe surface while keeping the SC emblem
-/// legible and the rest of the palace unchanged. The source is a stylized
+/// Animate the approved globe surface and overlay the owner's original SC logo
+/// and a live crystal clock, leaving the rest of the palace unchanged. The source is a stylized
 /// front hemisphere; the opposite side is mirrored, not a geographic atlas.
 class _VerticalSpinningSc extends StatefulWidget {
   final double left, top, size;
@@ -167,42 +169,60 @@ class _VerticalSpinningSc extends StatefulWidget {
 class _VerticalSpinningScState extends State<_VerticalSpinningSc> with TickerProviderStateMixin {
   late final AnimationController turn = AnimationController(vsync: this, duration: const Duration(seconds: 22));
   late final AnimationController hover = AnimationController(vsync: this, duration: const Duration(seconds: 8));
-  ui.Image? texture;
+  ui.Image? texture, logo;
+  Timer? reducedMotionClock;
   @override
-  void initState() { super.initState(); load(); }
-  Future<void> load() async {
+  void initState() {
+    super.initState();
+    load('assets/image/R1_sc_atlas.png', isLogo: false);
+    load('assets/image/R1_sc_owner_logo.webp', isLogo: true);
+  }
+  Future<void> load(String asset, {required bool isLogo}) async {
     try {
-      final bytes = await rootBundle.load('assets/image/R1_sc_atlas.png');
+      final bytes = await rootBundle.load(asset);
       final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes));
       try {
         final image = (await codec.getNextFrame()).image;
         if (!mounted) { image.dispose(); return; }
-        setState(() => texture = image);
+        setState(() {
+          if (isLogo) { logo?.dispose(); logo = image; }
+          else { texture?.dispose(); texture = image; }
+        });
       } finally { codec.dispose(); }
-    } catch (e) { debugPrint('SC globe texture unavailable: $e'); }
+    } catch (e) { debugPrint('SC clock artwork unavailable: $asset: $e'); }
   }
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) { turn.stop(); hover.stop(); turn.value = 0; hover.value = 0; }
-    else { if (!turn.isAnimating) turn.repeat(); if (!hover.isAnimating) hover.repeat(); }
+    if (MediaQuery.of(context).disableAnimations) {
+      turn.stop(); hover.stop(); turn.value = 0; hover.value = 0;
+      // Reduced motion still keeps the real time correct, without 60fps animation.
+      reducedMotionClock ??= Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    } else {
+      reducedMotionClock?.cancel(); reducedMotionClock = null;
+      if (!turn.isAnimating) turn.repeat();
+      if (!hover.isAnimating) hover.repeat();
+    }
   }
   @override
-  void dispose() { turn.dispose(); hover.dispose(); texture?.dispose(); super.dispose(); }
+  void dispose() { reducedMotionClock?.cancel(); turn.dispose(); hover.dispose(); texture?.dispose(); logo?.dispose(); super.dispose(); }
   @override
   Widget build(BuildContext context) => Positioned(
     key: const Key('sc:vertical-spin'), left: widget.left, top: widget.top,
     width: widget.size, height: widget.size,
     child: IgnorePointer(child: RepaintBoundary(child: AnimatedBuilder(
       animation: Listenable.merge([turn, hover]), builder: (_, __) => CustomPaint(
-        painter: _VerticalScSpherePainter(texture, turn.value * math.pi * 2, math.sin(hover.value * math.pi * 2) * 11),
+        painter: _VerticalScSpherePainter(texture, logo, turn.value * math.pi * 2, math.sin(hover.value * math.pi * 2) * 11, DateTime.now()),
         child: const SizedBox.expand())))));
 }
 
 class _VerticalScSpherePainter extends CustomPainter {
-  final ui.Image? texture;
+  final ui.Image? texture, logo;
   final double turn, lift;
-  const _VerticalScSpherePainter(this.texture, this.turn, this.lift);
+  final DateTime clockTime;
+  const _VerticalScSpherePainter(this.texture, this.logo, this.turn, this.lift, this.clockTime);
   @override
   void paint(Canvas canvas, Size size) {
     final image = texture;
@@ -212,7 +232,8 @@ class _VerticalScSpherePainter extends CustomPainter {
     // Keep the approved thin green rim, not the former oversized solid disk.
     canvas.drawImageRect(image, const Rect.fromLTWH(0, 0, 236, 222), front,
       Paint()..filterQuality = FilterQuality.high);
-    if (turn == 0) return;
+    // Paint the clean hemisphere even at turn zero, so the former SC letters
+    // never appear below the owner's authentic medallion.
     const rx = 104.0, ry = 98.0;
     final globe = Rect.fromCenter(center: center, width: rx*2, height: ry*2);
     canvas.save();
@@ -245,25 +266,10 @@ class _VerticalScSpherePainter extends CustomPainter {
       const [Color(0x00000000),Color(0x00000000),Color(0x9900150B)],
       const [0,.48,1]));
     canvas.restore();
-    // Keep the owner's SC monogram upright during rotation and hovering.
-    const fontSize = 84.0;
-    final shadow = TextPainter(text: const TextSpan(text:'SC',style:TextStyle(
-      fontFamily:'serif',fontSize:fontSize,fontWeight:FontWeight.w700,
-      color:Color(0xFF2A1703),
-      shadows:[Shadow(color:Colors.black,offset:Offset(2,4),blurRadius:6)])),
-      textDirection:TextDirection.ltr)..layout();
-    final offset = Offset(center.dx-shadow.width/2,center.dy-shadow.height/2);
-    shadow.paint(canvas,offset);
-    final gold = Paint()..shader=ui.Gradient.linear(Offset(0,offset.dy),
-      Offset(0,offset.dy+shadow.height),const [
-        Color(0xFFFFF1C0),Color(0xFFBA721B),Color(0xFFFFE69C),Color(0xFFA56510)],
-      const [0,.35,.55,1]);
-    final text = TextPainter(text:TextSpan(text:'SC',style:TextStyle(
-      fontFamily:'serif',fontSize:fontSize,fontWeight:FontWeight.w700,foreground:gold)),
-      textDirection:TextDirection.ltr)..layout();
-    text.paint(canvas,offset);
+    paintScCrystalClock(canvas, center, clockTime, logo);
   }
   @override
   bool shouldRepaint(covariant _VerticalScSpherePainter old) =>
-    old.turn != turn || old.lift != lift || old.texture != texture;
+    old.turn != turn || old.lift != lift || old.texture != texture ||
+    old.logo != logo || old.clockTime != clockTime;
 }
