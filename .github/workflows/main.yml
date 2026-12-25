@@ -246,13 +246,13 @@ jobs:
         env:
           ROYAL_ONE_PREVIEW: ${{ github.ref != 'refs/heads/main' }}
           RV_IMPERIAL_WHATSAPP: ${{ secrets.RV_IMPERIAL_WHATSAPP }}
-        run: flutter build apk --release --target-platform android-arm64 --build-name ${{ github.ref == 'refs/heads/fix/royal-one-rv-menu-20261219' && '1.0.55' || '1.0.32' }} --build-number ${{ github.ref == 'refs/heads/fix/royal-one-rv-menu-20261219' && '57' || '34' }} $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
+        run: flutter build apk --release --target-platform android-arm64 --build-name ${{ github.ref == 'refs/heads/fix/royal-one-rv-menu-20261219' && '1.0.56' || '1.0.32' }} --build-number ${{ github.ref == 'refs/heads/fix/royal-one-rv-menu-20261219' && '58' || '34' }} $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
 
       - name: Upload APK
         if: github.ref != 'refs/heads/release/royal-one-bazaar-1.0.30'
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.ref == 'refs/heads/fix/royal-one-rv-menu-20261219' && 'ROYAL-ONE-v1.0.55-ARM64-TEST' || 'ROYAL1-v1.0.32-ARM64-CINEMATIC-PREVIEW' }}
+          name: ${{ github.ref == 'refs/heads/fix/royal-one-rv-menu-20261219' && 'ROYAL-ONE-v1.0.56-ARM64-TEST' || 'ROYAL1-v1.0.32-ARM64-CINEMATIC-PREVIEW' }}
           path: build/app/outputs/flutter-apk/app-release.apk
 
       - name: Build Web

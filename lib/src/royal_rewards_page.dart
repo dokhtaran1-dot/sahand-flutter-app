@@ -19,17 +19,17 @@ class RoyalRewardsPage extends StatelessWidget {
   // Catalogue items are separate from the monthly championship.
   static const List<_Reward> grand = [
     _Reward('iPhone 18 Pro Max', '۹۰۰٬۰۰۰', Icons.phone_iphone_rounded, 'APPLE', 'جایزه بزرگ'),
-    _Reward('iPhone 17 Pro Max', '', Icons.phone_iphone_rounded, 'APPLE', 'تعرفه تعیین نشده'),
-    _Reward('iPhone 17', '', Icons.phone_iphone_rounded, 'APPLE', 'تعرفه تعیین نشده'),
+    _Reward('iPhone 17 Pro Max', '۶۰۰٬۰۰۰', Icons.phone_iphone_rounded, 'APPLE', 'جایزه بزرگ'),
+    _Reward('iPhone 17', '۵۰۰٬۰۰۰', Icons.phone_iphone_rounded, 'APPLE', 'جایزه ویژه'),
     _Reward('Galaxy Z Fold8 Ultra', '۸۰۰٬۰۰۰', Icons.tablet_android_rounded, 'SAMSUNG', 'جایزه بزرگ'),
-    _Reward('Galaxy Z Fold8', '', Icons.tablet_android_rounded, 'SAMSUNG', 'تعرفه تعیین نشده'),
+    _Reward('Galaxy Z Fold8', '۸۰۰٬۰۰۰', Icons.tablet_android_rounded, 'SAMSUNG', 'جایزه بزرگ'),
     _Reward('Galaxy S26 Ultra', '۶۵۰٬۰۰۰', Icons.smartphone_rounded, 'SAMSUNG', 'جایزه ویژه'),
-    _Reward('Galaxy Z Flip8', '', Icons.flip_to_front_rounded, 'SAMSUNG', 'تعرفه تعیین نشده'),
+    _Reward('Galaxy Z Flip8', '۶۰۰٬۰۰۰', Icons.flip_to_front_rounded, 'SAMSUNG', 'جایزه ویژه'),
     _Reward('Galaxy Z Flip7', '۴۵۰٬۰۰۰', Icons.flip_to_front_rounded, 'SAMSUNG', 'جایزه ویژه'),
     _Reward('PlayStation 5', '۳۰۰٬۰۰۰', Icons.sports_esports_rounded, 'SONY', 'جایزه ویژه'),
-    _Reward('PS5 HD Camera', '', Icons.videocam_outlined, 'SONY', 'تعرفه تعیین نشده'),
+    _Reward('PS5 HD Camera', '۲۵۰٬۰۰۰', Icons.videocam_outlined, 'SONY', 'جایزه ویژه'),
     _Reward('DJI Avata 2', '۵۵۰٬۰۰۰', Icons.flight_outlined, 'DJI', 'جایزه ویژه'),
-    _Reward('RV Lounge Impérial Classique', '', Icons.restaurant_rounded, 'ROYAL VILLAGE', 'بوفه اختصاصی برای ۷ مهمان · پیشنهاد'),
+    _Reward('RV Lounge Impérial Classique', '۲۰۰٬۰۰۰', Icons.restaurant_rounded, 'ROYAL VILLAGE', 'بوفه اختصاصی برای ۷ مهمان · پیشنهاد'),
   ];
 
   static const List<_Reward> more = [

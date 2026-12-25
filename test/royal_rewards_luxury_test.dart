@@ -29,6 +29,23 @@ void main() {
     }
   });
 
+  test('updated RC targets match the approved catalogue values', () {
+    const expected = <String, String>{
+      'iPhone 17 Pro Max': '۶۰۰٬۰۰۰',
+      'iPhone 17': '۵۰۰٬۰۰۰',
+      'Galaxy Z Fold8': '۸۰۰٬۰۰۰',
+      'Galaxy Z Flip8': '۶۰۰٬۰۰۰',
+      'PS5 HD Camera': '۲۵۰٬۰۰۰',
+      'RV Lounge Impérial Classique': '۲۰۰٬۰۰۰',
+    };
+    for (final entry in expected.entries) {
+      final reward = RoyalRewardsPage.grand.singleWhere((r) => r.name == entry.key);
+      expect(reward.tickets, entry.value, reason: entry.key);
+    }
+    expect(RoyalRewardsPage.grand.singleWhere((r) => r.name == 'PlayStation 5').tickets,
+      '۳۰۰٬۰۰۰');
+  });
+
   testWidgets('all product categories can be browsed and open genuine draft reward details', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844);
@@ -48,7 +65,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ROYAL GOAL'), findsOneWidget);
     expect(find.text('PS5 HD Camera'), findsOneWidget);
-    expect(find.text('تعیین نشده'), findsOneWidget);
+    expect(find.text('250,000'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.text('تخفیف‌ها'));
