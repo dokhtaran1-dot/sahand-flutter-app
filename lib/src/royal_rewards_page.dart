@@ -30,6 +30,8 @@ class RoyalRewardsPage extends StatelessWidget {
     _Reward('PS5 HD Camera', '۲۵۰٬۰۰۰', Icons.videocam_outlined, 'SONY', 'جایزه ویژه'),
     _Reward('DJI Avata 2', '۵۵۰٬۰۰۰', Icons.flight_outlined, 'DJI', 'جایزه ویژه'),
     _Reward('RV Lounge Impérial Classique', '۲۰۰٬۰۰۰', Icons.restaurant_rounded, 'ROYAL VILLAGE', 'بوفه اختصاصی برای ۷ مهمان · پیشنهاد'),
+    _Reward('ناهار دونفره', '۵۰٬۰۰۰', Icons.restaurant_rounded, 'ULTRA EX', 'ناهار برای ۲ نفر در رویال ویلاژ'),
+    _Reward('اتاق Âme du Poète · ۲ نفر', '۱۰۰٬۰۰۰', Icons.diamond_outlined, 'ULTRA EX VIP', 'پذیرایی VIP برای ۲ نفر در سالن Âme du Poète'),
   ];
 
   static const List<_Reward> more = [
@@ -363,6 +365,8 @@ class _RewardPhotoCard extends StatelessWidget {
     'تجربه اختصاصی Royal Club':'assets/image/deal_vip_night.png',
     'دعوت اختصاصی':'assets/image/rv_real_grand.png',
     'RV Lounge Impérial Classique':'assets/image/rv_real_imperial.jpg',
+    'ناهار دونفره':'assets/image/rv_real_grand.png',
+    'اتاق Âme du Poète · ۲ نفر':'assets/image/rv_real_poete.jpg',
   };
   static const discountArt = <String,String>{
     '۴۰٪ تخفیف': 'assets/image/royal_rewards_discount40.webp',

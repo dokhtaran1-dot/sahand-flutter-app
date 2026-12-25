@@ -23,6 +23,7 @@ void main() {
       'royal_rewards_treasury.webp', 'royal_rewards_discount40.webp',
       'royal_rewards_discount50.webp', 'royal_rewards_discount70.webp',
       'royal_leaderboard_champions.webp', 'rv_real_imperial.jpg',
+      'rv_real_grand.png', 'rv_real_poete.jpg',
     ]) {
       expect((await rootBundle.load('assets/image/$asset')).lengthInBytes,
         greaterThan(1000), reason: asset);
@@ -37,11 +38,15 @@ void main() {
       'Galaxy Z Flip8': '۶۰۰٬۰۰۰',
       'PS5 HD Camera': '۲۵۰٬۰۰۰',
       'RV Lounge Impérial Classique': '۲۰۰٬۰۰۰',
+      'ناهار دونفره': '۵۰٬۰۰۰',
+      'اتاق Âme du Poète · ۲ نفر': '۱۰۰٬۰۰۰',
     };
     for (final entry in expected.entries) {
       final reward = RoyalRewardsPage.grand.singleWhere((r) => r.name == entry.key);
       expect(reward.tickets, entry.value, reason: entry.key);
     }
+    expect(RoyalRewardsPage.grand.singleWhere((r) => r.name == 'ناهار دونفره').brand, 'ULTRA EX');
+    expect(RoyalRewardsPage.grand.singleWhere((r) => r.name == 'اتاق Âme du Poète · ۲ نفر').brand, 'ULTRA EX VIP');
     expect(RoyalRewardsPage.grand.singleWhere((r) => r.name == 'PlayStation 5').tickets,
       '۳۰۰٬۰۰۰');
   });
