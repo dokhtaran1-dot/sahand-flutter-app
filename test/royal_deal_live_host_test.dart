@@ -13,13 +13,13 @@ void main() {
         expect(RoyalDealHostMotion.displacement(p, 1, phase), Offset.zero);
       }
     }
-    expect(RoyalDealHostMotion.region.top, greaterThan(240));
-    expect(RoyalDealHostMotion.region.bottom, lessThanOrEqualTo(690));
+    expect(RoyalDealHostMotion.region.top, greaterThan(972));
+    expect(RoyalDealHostMotion.region.bottom, lessThanOrEqualTo(1450));
   });
 
   test('head, torso and hand move smoothly but within a small range', () {
-    for (final p in [const Offset(.49, .19), const Offset(.55, .65),
-                     const Offset(.33, .53)]) {
+    for (final p in [const Offset(.43, .125), const Offset(.48, .38),
+                     const Offset(.315, .31)]) {
       expect(RoyalDealHostMotion.displacement(p.dx, p.dy, 0), Offset.zero);
       expect(RoyalDealHostMotion.displacement(p.dx, p.dy, .25).distance,
         greaterThan(1));
@@ -37,7 +37,7 @@ void main() {
         child: child!,
       ),
       home: const Scaffold(body: RoyalDealLiveHost(
-        asset: 'assets/image/royal_deal_cinematic_approved.png',
+        asset: 'assets/image/royal_deal_rv_stage.webp',
       )),
     ));
     await tester.pumpAndSettle();

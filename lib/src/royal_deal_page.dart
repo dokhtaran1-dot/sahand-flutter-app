@@ -1432,75 +1432,67 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
 
   /// Pixel-aligned interactive layer on the exact artwork approved by the owner.
   Widget _approvedStudio(){
-    const art='assets/image/royal_deal_cinematic_approved.png';
+    const art='assets/image/royal_deal_rv_stage.webp';
     final jackpotAlive=!_opened.any((i)=>_caseValues[i]==50000);
-    final cases=<Rect>[
-      const Rect.fromLTWH(91,690,137,103), const Rect.fromLTWH(249,690,135,103), const Rect.fromLTWH(408,690,139,103), const Rect.fromLTWH(564,690,138,103), const Rect.fromLTWH(719,690,142,103),
-      const Rect.fromLTWH(66,782,149,109), const Rect.fromLTWH(237,782,145,109), const Rect.fromLTWH(402,782,145,109), const Rect.fromLTWH(572,782,148,109), const Rect.fromLTWH(742,782,145,109),
-      const Rect.fromLTWH(42,889,154,112), const Rect.fromLTWH(216,889,155,112), const Rect.fromLTWH(396,889,152,112), const Rect.fromLTWH(574,889,156,112), const Rect.fromLTWH(750,889,156,112),
-      const Rect.fromLTWH(24,1004,168,124), const Rect.fromLTWH(207,1004,168,124), const Rect.fromLTWH(392,1004,170,124), const Rect.fromLTWH(579,1004,169,124), const Rect.fromLTWH(763,1004,169,124),
+    const xs = [
+      [154,315,470,628,787], [116,291,466,644,823],
+      [104,291,469,643,827], [100,283,470,656,839],
     ];
-    return RcArtworkViewport(artWidth:941,artHeight:1672,fitScreen:true,backdropAsset:art,
+    const ys = [385,535,710,917];
+    final cases = [
+      for (int row=0; row<4; row++)
+        for (final x in xs[row])
+          Rect.fromCenter(center:Offset(x.toDouble(),ys[row].toDouble()),
+            width:row==0?130:148,height:row==0?98:110),
+    ];
+    Widget panel(Widget child) => DecoratedBox(
+      decoration:BoxDecoration(
+        borderRadius:BorderRadius.circular(35),
+        border:Border.all(color:_gold,width:2),
+        gradient:const LinearGradient(colors:[Color(0xFF103A2B),Color(0xFF03150F)])),
+      child:Center(child:child));
+    Widget action(double x,double y,double width,IconData icon,String name,
+        VoidCallback tap,{bool compact=false}) =>
+      _artHit(Rect.fromLTWH(x,y,width,96),name,tap,child:panel(
+        Row(mainAxisAlignment:MainAxisAlignment.center,children:[
+          Icon(icon,color:_goldBright,size:compact?45:37),
+          if(!compact)...[
+            const SizedBox(width:10),
+            Flexible(child:FittedBox(fit:BoxFit.scaleDown,
+              child:Text(name,textDirection:TextDirection.rtl,
+                style:const TextStyle(color:_goldBright,fontSize:26,fontWeight:FontWeight.bold)))),
+          ],
+        ])));
+    return RcArtworkViewport(artWidth:940,artHeight:1672,fitScreen:true,backdropAsset:art,
       child:Stack(fit:StackFit.expand,children:[
         Image.asset(art,fit:BoxFit.fill,filterQuality:FilterQuality.high,isAntiAlias:true),
-        Positioned.fromRect(
-          rect: RoyalDealHostMotion.region,
-          child: RoyalDealLiveHost(asset: art,
-            active: !ended && !_caseSelectionShowing && _revealingCase == null &&
-              !_bankerCalling && bankerOffer == null),
-        ),
-        _artHit(const Rect.fromLTWH(12,21,80,89),'Back',()=>Navigator.of(context).pop()),
-        _artHit(const Rect.fromLTWH(844,20,85,90),'Home',()=>Navigator.of(context).popUntil((route)=>route.isFirst)),
-        Positioned(left:35,top:270,width:260,height:83,child:Container(
-          alignment:Alignment.center,
-          decoration:BoxDecoration(color:const Color(0xFF102218),borderRadius:BorderRadius.circular(21),border:Border.all(color:const Color(0xFF9D8144))),
-          child:Row(children:[
-            const Padding(padding:EdgeInsets.all(9),child:Icon(Icons.confirmation_number_outlined,color:_goldBright,size:30)),
-            Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-              const FittedBox(fit: BoxFit.scaleDown, child: Text('تیکت سرگرمی شما',textDirection:TextDirection.rtl,maxLines:1,style:TextStyle(color:Colors.white70,fontSize:18))),
-              FittedBox(fit:BoxFit.scaleDown,child:Text(_entertainmentBalance==null?'—':_formatTickets(_entertainmentBalance!),
-                style:const TextStyle(color:_goldBright,fontSize:34,fontWeight:FontWeight.w900))),
-            ])),
-            IconButton(onPressed:_studioInfo,icon:const Icon(Icons.info_outline,color:_goldBright,size:29),tooltip:'راهنمای بازی'),
-          ]),
-        )),
-        Positioned(right:20,top:348,width:244,height:34,child:Container(
-          alignment:Alignment.center,
-          decoration:BoxDecoration(color:const Color(0xF40F1B13),borderRadius:BorderRadius.circular(13)),
-          child:Text(jackpotAlive?'جک‌پات سرگرمی':'جک‌پات حذف شد',textDirection:TextDirection.rtl,
-            style:TextStyle(color:jackpotAlive?_goldBright:Colors.white70,fontSize:19,fontWeight:FontWeight.bold)),
-        )),
+        Positioned.fromRect(rect:RoyalDealHostMotion.region,
+          child:RoyalDealLiveHost(asset:art,active:_choosingCase)),
         for(int i=0;i<cases.length;i++)_approvedCase(i,cases[i]),
-        if (_choosingCase) Positioned(left: 255, right: 255, top: 1178, height: 80,
-          child: IgnorePointer(child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            decoration: BoxDecoration(color: const Color(0xF40C2217),
-              borderRadius: BorderRadius.circular(23), border: Border.all(color: _gold, width: 1.5)),
-            child: Center(child: _decisionClock(offer: false, fontSize: 24)),
-          ))),
-
-        Positioned(left:153,right:150,top:1267,height:118,child:Container(
-          alignment:Alignment.center,padding:const EdgeInsets.symmetric(horizontal:10),
-          decoration:BoxDecoration(
-            gradient:const LinearGradient(colors:[Color(0xFF15251B),Color(0xFF070C08),Color(0xFF15251B)]),
-            borderRadius:BorderRadius.circular(29),border:Border.all(color:const Color(0xFF806538),width:1.2)),
-          child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-            Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(_myCase==null?'یک چمدان را انتخاب کنید':'مرحله $round · $_remainingToOpen چمدان دیگر',
-              textDirection:TextDirection.rtl,textAlign:TextAlign.center,maxLines:1,
-              style:const TextStyle(color:Colors.white,fontSize:30,fontWeight:FontWeight.bold)))),
-            const SizedBox(height:6),
-            Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(_myCase==null?'۲۰ چمدان · رویال دیل':'چمدان شما ${_myCase!+1} · ${20-_opened.length} باقی مانده',
-              textDirection:TextDirection.rtl,maxLines:1,style:const TextStyle(color:_goldBright,fontSize:22)))),
-            const Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text('فقط تیکت سرگرمی · بدون جایزه واقعی',textDirection:TextDirection.rtl,maxLines:1,
-              style:TextStyle(color:Colors.white70,fontSize:17)))),
-          ]),
-        )),
-        _artHit(const Rect.fromLTWH(53,1430,260,116),'جدول جوایز',()=>_openStudioPage(const RoyalRewardsPage())),
-        _artHit(const Rect.fromLTWH(344,1430,258,116),'برندگان برتر',()=>_openStudioPage(const RoyalLeaderboardPage())),
-        _artHit(const Rect.fromLTWH(639,1430,259,116),'سابقه این دور',_roundHistory,
-          child:const Align(alignment:Alignment.bottomCenter,child:Padding(padding:EdgeInsets.only(bottom:12),
-            child:DecoratedBox(decoration:BoxDecoration(color:Color(0xFF111B10),borderRadius:BorderRadius.all(Radius.circular(8))),
-              child:Padding(padding:EdgeInsets.symmetric(horizontal:16,vertical:4),child:Text('سابقه این دور',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white,fontSize:23))))))),
+        action(18,30,96,Icons.arrow_back,'Back',()=>Navigator.of(context).pop(),compact:true),
+        action(128,30,96,Icons.home_outlined,'Home',
+          ()=>Navigator.of(context).popUntil((route)=>route.isFirst),compact:true),
+        action(25,1060,265,Icons.card_giftcard,'جدول جوایز',
+          ()=>_openStudioPage(const RoyalRewardsPage())),
+        action(25,1174,265,Icons.leaderboard_outlined,'برندگان برتر',
+          ()=>_openStudioPage(const RoyalLeaderboardPage())),
+        action(25,1288,265,Icons.history,'سابقه این دور',_roundHistory),
+        action(662,1060,250,Icons.confirmation_number_outlined,
+          _entertainmentBalance==null?'—':_formatTickets(_entertainmentBalance!),_studioInfo),
+        action(662,1174,250,Icons.info_outline,'راهنما',_studioInfo),
+        action(662,1288,250,soundOn?Icons.volume_up:Icons.volume_off,
+          soundOn?'قطع صدا':'پخش صدا',_toggleSound),
+        if(!jackpotAlive) Positioned(right:8,top:52,width:218,height:76,
+          child:panel(const Text('حذف شد',style:TextStyle(color:_gold,fontSize:30)))),
+        Positioned(left:244,top:1478,width:452,height:96,
+          child:panel(Padding(padding:const EdgeInsets.symmetric(horizontal:22),
+            child:_choosingCase?_decisionClock(offer:false,fontSize:33):
+              const Icon(Icons.hourglass_top,color:_gold,size:40)))),
+        if(_myCase!=null) Positioned(left:70,right:70,top:1580,height:82,
+          child:panel(FittedBox(fit:BoxFit.scaleDown,child:Text(
+            'چمدان شما: ${_myCase!+1}  ·  مرحله $round  ·  $_remainingToOpen چمدان دیگر',
+            textDirection:TextDirection.rtl,
+            style:const TextStyle(color:_goldBright,fontSize:32,fontWeight:FontWeight.bold))))),
       ]));
   }
 

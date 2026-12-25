@@ -8,9 +8,9 @@ import 'package:flutter/material.dart';
 class RoyalDealHostMotion {
   const RoyalDealHostMotion._();
 
-  static const artSize = Size(941, 1672);
-  // Ends just above the first row of cases; excludes logo/title and balances.
-  static const region = Rect.fromLTRB(297, 244, 653, 690);
+  static const artSize = Size(940, 1672);
+  // The host stands below all four rows.
+  static const region = Rect.fromLTRB(340, 974, 628, 1380);
 
   /// Returns a displacement in original artwork pixels. All four edges are
   /// anchored so the patch meets the unchanged stage without a moving seam.
@@ -23,15 +23,15 @@ class RoyalDealHostMotion {
       final dy = (y - cy) / ry;
       return math.exp(-(dx * dx + dy * dy));
     }
-    final head = influence(.49, .19, .23, .24);
-    final chest = influence(.55, .65, .38, .36);
-    final hand = influence(.33, .53, .20, .20);
+    final head = influence(.43, .125, .19, .20);
+    final chest = influence(.48, .38, .24, .26);
+    final hand = influence(.315, .31, .12, .14);
     final sway = math.sin(t);
     final breath = math.sin(2 * t);
     final gesture = math.sin(t) * .70 + math.sin(2 * t) * .30;
     return Offset(
-      edge * (6 * sway * chest + 5 * sway * head + 14 * gesture * hand),
-      edge * (-5 * breath * chest + 5 * math.sin(t) * head - 11 * gesture * hand),
+      edge * (6 * sway * chest + 5 * sway * head + 6 * gesture * hand),
+      edge * (-5 * breath * chest + 5 * math.sin(t) * head - 5 * gesture * hand),
     );
   }
 }

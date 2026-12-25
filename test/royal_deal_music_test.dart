@@ -100,6 +100,25 @@ void main() {
     ));
     await tester.pump();
     expect(find.text('00:30'), findsOneWidget);
+    final board = tester.getRect(find.byKey(const ValueKey('royal:fit-art')));
+    const centers = [
+      [154,315,470,628,787], [116,291,466,644,823],
+      [104,291,469,643,827], [100,283,470,656,839],
+    ];
+    final targets = <Rect>[];
+    for (var n=0; n<20; n++) {
+      final hit = find.byWidgetPredicate((w) => w is Semantics &&
+        w.properties.label == 'Case ${n+1}');
+      expect(hit, findsOneWidget);
+      final rect = tester.getRect(hit);
+      final row = n ~/ 5;
+      final center = board.topLeft + Offset(
+        centers[row][n%5]*board.width/940,
+        [385,535,710,917][row]*board.height/1672);
+      expect(rect.contains(center), isTrue);
+      expect(targets.any((other) => other.overlaps(rect)), isFalse);
+      targets.add(rect);
+    }
     await tester.pump(const Duration(seconds: 29));
     expect(find.text('00:01'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
