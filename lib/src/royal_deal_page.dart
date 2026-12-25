@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'royal_club_style.dart';
 
 import 'royal_deal_audio.dart';
+import 'royal_deal_live_host.dart';
 import 'royal_deal_case_reaction.dart';
 import 'royal_deal_case_cinema.dart';
 import 'royal_deal_rules.dart';
@@ -1442,6 +1443,12 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     return RcArtworkViewport(artWidth:941,artHeight:1672,fitScreen:true,backdropAsset:art,
       child:Stack(fit:StackFit.expand,children:[
         Image.asset(art,fit:BoxFit.fill,filterQuality:FilterQuality.high,isAntiAlias:true),
+        Positioned.fromRect(
+          rect: RoyalDealHostMotion.region,
+          child: RoyalDealLiveHost(asset: art,
+            active: !ended && !_caseSelectionShowing && _revealingCase == null &&
+              !_bankerCalling && bankerOffer == null),
+        ),
         _artHit(const Rect.fromLTWH(12,21,80,89),'Back',()=>Navigator.of(context).pop()),
         _artHit(const Rect.fromLTWH(844,20,85,90),'Home',()=>Navigator.of(context).popUntil((route)=>route.isFirst)),
         Positioned(left:35,top:270,width:260,height:83,child:Container(
