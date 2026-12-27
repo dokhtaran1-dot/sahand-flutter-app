@@ -322,7 +322,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     _fx('deal_win', volume: 1);
     _result(
       'DEAL',
-      automatic ? 'زمان تمام شد و پیشنهاد بانکدار پذیرفته شد' : 'پیشنهاد بانکدار را پذیرفتید',
+      automatic ? 'زمان پایان یافت؛ پیشنهاد بانکدار خودکار قبول شد' : 'پیشنهاد بانکدار را پذیرفتید',
       win,
     );
   }
