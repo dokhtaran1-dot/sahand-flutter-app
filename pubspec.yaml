@@ -1,7 +1,7 @@
 name: sahand_consortium
 description: "A new Flutter project."
 publish_to: 'none'
-version: 1.0.58+60
+version: 1.0.59+61
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -55,4 +55,3 @@ flutter:
     - assets/videos/
     - assets/videos/imperial/imperial_cinema_30s.mp4
     - assets/audio/
-

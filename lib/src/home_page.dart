@@ -32,7 +32,7 @@ class _HomePageState extends State<HomePage> {
     EttehadPage(), RoyalSignaturePage(), RoyalHarmoniaPage(), HeritagePage(),
   ];
   static const names = {
-    'FA': ['رویال مال', 'رویال کلاب', 'رویال ویلیج کافه', 'اتحاد', 'سیگنچر', 'هارمونیا', 'میراث سهند'],
+    'FA': ['رویال مال', 'رویال کلاب', 'رویال ویلاژ کافه', 'اتحاد', 'سیگنچر', 'هارمونیا', 'میراث سهند'],
     'EN': ['Royal Mall', 'Royal Club', 'Royal Village Café', 'Ettehad', 'Signature', 'Harmonia', 'Sahand Heritage'],
     'AR': ['رويال مول', 'رويال كلوب', 'رويال فيلاج كافيه', 'اتحاد', 'سيغنتشر', 'هارمونيا', 'إرث سهند'],
   };
@@ -42,7 +42,7 @@ class _HomePageState extends State<HomePage> {
     context: context, backgroundColor: const Color(0xFF071711),
     builder: (sheet) => SafeArea(child: SingleChildScrollView(child: Column(
       mainAxisSize: MainAxisSize.min, children: [
-        const Padding(padding: EdgeInsets.all(16), child: Text('ROYAL ONE · 1.0.31', style: TextStyle(color: Color(0xFFE7C77D), letterSpacing: 3))),
+        const Padding(padding: EdgeInsets.all(16), child: Text('ROYAL ONE · 1.0.59', style: TextStyle(color: Color(0xFFE7C77D), letterSpacing: 3))),
         const RoyalLoyaltyLink(),
         for (var i = 0; i < pages.length; i++) ListTile(
           title: Text(names[language]![i]), trailing: const Icon(Icons.chevron_right, color: Color(0xFFE7C77D)),
@@ -92,8 +92,8 @@ class _HomePageState extends State<HomePage> {
           child: IconButton(tooltip: 'Menu', onPressed: menu,
             icon: const Icon(Icons.menu, color: Color(0xFFFFDC91), size: 43))),
         zone(28, 1415, 185, 124, 'Home', () {}),
-        Positioned(left: 216, top: 1419, width: 184, height: 110,
-          child: RoyalStoreNavButton(key: const Key('home:riyal-store'),
+        Positioned(left: 226, top: 1433, width: 174, height: 89,
+          child: _HomeStoreLink(key: const Key('home:riyal-store'),
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
               builder: (_) => const RoyalLoyaltyPage())))),
         zone(403, 1415, 188, 124, 'Royal Club', () => open(1)),
@@ -138,7 +138,6 @@ class _RoyalTouchTargetState extends State<RoyalTouchTarget> with SingleTickerPr
 }
 
 
- 
 /// Only an invisible circular tap region and a tiny 22-second moving rim glint.
 /// The seven spheres and their text are preserved in the approved image.
 class _OrbPortal extends StatelessWidget {
@@ -272,4 +271,48 @@ class _VerticalScSpherePainter extends CustomPainter {
   bool shouldRepaint(covariant _VerticalScSpherePainter old) =>
     old.turn != turn || old.lift != lift || old.texture != texture ||
     old.logo != logo || old.clockTime != clockTime;
+}
+
+class _HomeStoreLink extends StatelessWidget {
+  const _HomeStoreLink({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true, label: 'Royal Store', excludeSemantics: true, onTap: onTap,
+    child: ShaderMask(blendMode: BlendMode.dstIn, shaderCallback: (rect) => const LinearGradient(
+      // Match the green under the baked-in Explore label, feathering all edges.
+        begin: Alignment.centerLeft, end: Alignment.centerRight,
+        colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
+        stops: [0, .13, .87, 1],
+      ).createShader(rect),
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => const LinearGradient(
+          begin: Alignment.topCenter, end: Alignment.bottomCenter,
+          colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
+          stops: [0, .09, .90, 1],
+        ).createShader(rect),
+        child: Material(color: Colors.transparent, child: Ink(
+          decoration: const BoxDecoration(gradient: LinearGradient(
+            begin: Alignment.topCenter, end: Alignment.bottomCenter,
+            colors: [Color(0xFF013B0D), Color(0xFF002208), Color(0xFF000B01), Color(0xFF000C01)],
+            stops: [0, .37, .77, 1],
+          )),
+          child: InkWell(onTap: onTap, highlightColor: const Color(0x27FFE19C),
+            splashColor: const Color(0x40FFE19C),
+            child: const Column(children: [
+              SizedBox(height: 4),
+              Icon(Icons.card_giftcard_outlined, size: 49, color: Color(0xFFFFDB86)),
+              SizedBox(height: 3),
+              FittedBox(fit: BoxFit.scaleDown, child: Text('ROYAL STORE',
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(fontFamily: 'serif', fontSize: 20, height: 1.14,
+                  fontWeight: FontWeight.w600, color: Color(0xFFFFFBF2)))),
+            ]),
+          ),
+        )),
+      ),
+    ),
+  );
 }

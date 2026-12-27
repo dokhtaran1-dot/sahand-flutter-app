@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'royal_club_style.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 const _jade = Color(0xFF071711);
@@ -28,65 +28,137 @@ class HeritagePage extends StatelessWidget {
 
 class _HeritageCover extends StatelessWidget {
   const _HeritageCover();
-
-  void _heritage(BuildContext context) => _open(context, const _ArchivePage(title: 'OUR HERITAGE', children: [
-    Text('از پدر به پسر', style: TextStyle(color: _gold, fontSize: 28)),
-    SizedBox(height: 16),
-    Text('سهند از سال ۱۳۵۱ با تأسیس کارخانه توسط پدر آغاز شد؛ نامی که میراث آن در مسیر توسعه کنسرسیوم سهند ادامه یافت.', style: TextStyle(color: Colors.white70, height: 2, fontSize: 18)),
-    SizedBox(height: 24),
-    Text('ریشه من، پدرم است؛ و ستون من، همان ریشه.', style: TextStyle(color: _gold, height: 2)),
-  ]));
-  void _branches(BuildContext context) => _open(context, const _HeritageBranchesPage());
-
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.ltr,
-    child: RcArtworkViewport(
-      key: const Key('heritage:full-viewport'), artWidth: 941, artHeight: 1672,
-      fitScreen: true, backdropAsset: 'assets/image/heritage_gala_approved.png',
-      child: Stack(children: [
-        const Positioned.fill(child: Image(
-          image: AssetImage('assets/image/heritage_gala_approved.png'),
-          fit: BoxFit.fill, filterQuality: FilterQuality.high)),
-        // These are direct crops of the owner's supplied photos, never generated portraits.
-        const Positioned(left: 0, top: 78, width: 316, height: 332,
-          child: _OriginalPortrait(asset: 'assets/image/heritage_founder_original.webp',
-            source: Size(1536, 1350), crop: Rect.fromLTWH(145, 105, 940, 988))),
-        const Positioned(left: 618, top: 78, width: 323, height: 332,
-          child: _OriginalPortrait(asset: 'assets/image/heritage_president_original.webp',
-            source: Size(1152, 1536), crop: Rect.fromLTWH(365, 75, 710, 730))),
-        Positioned(left: 0, top: 78, width: 316, height: 425,
-          child: Semantics(button: true, label: 'Founder · Our Heritage',
-            child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _heritage(context)))),
-        Positioned(left: 618, top: 78, width: 323, height: 425,
-          child: Semantics(button: true, label: 'President portrait',
-            child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _open(context, const PresidentPage())))),
-        Positioned(left: 0, top: 530, width: 941, height: 730,
-          child: Semantics(button: true, label: 'Business branches',
-            child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _branches(context)))),
-        Positioned(left: 26, right: 26, bottom: 30, height: 109,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF103D32), Color(0xFF03110D)]),
-              border: Border.all(color: _gold, width: 2.5), borderRadius: BorderRadius.circular(54),
-              boxShadow: const [BoxShadow(color: Color(0x88E7C77D), blurRadius: 16)]),
-            child: Row(children: [
-              _HeritageNav(label: 'President', icon: Icons.person_outline, onTap: () => _open(context, const PresidentPage())),
-              _HeritageNav(label: 'Our Heritage', icon: Icons.auto_stories_outlined, onTap: () => _heritage(context)),
-              _HeritageNav(label: 'Branches', icon: Icons.hub_outlined, onTap: () => _branches(context)),
-              _HeritageNav(label: 'Media', icon: Icons.play_circle_outline, onTap: () => _open(context, const _ArchivePage(title: 'MEDIA', children: [_EmptyArchive()]))),
-              _HeritageNav(label: 'Contact Us', icon: Icons.phone_outlined, onTap: () => _open(context, const _ArchivePage(title: 'CONTACT US', children: [
-                Text('SAHAND CONSORTIUM', textAlign: TextAlign.center, style: TextStyle(color: _gold, fontSize: 22)),
-                SizedBox(height: 20),
-                SelectableText('sahand-consortium.com', textDirection: TextDirection.ltr, textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
-              ]))),
-            ]),
-          )),
-      ]),
-    ),
-  );
+  Widget build(BuildContext context) {
+    void site(String section) => _open(context, _ConsortiumSite(section));
+    Widget portrait(String label, String caption, Widget photo, VoidCallback tap) =>
+      Expanded(child: InkWell(key: ValueKey('heritage:target:$label'), onTap: tap,
+        child: Column(children: [
+          Expanded(child: SizedBox.expand(child: photo)),
+          const SizedBox(height: 12),
+          Text(caption, style: const TextStyle(color: Colors.white, fontSize: 18)),
+        ])));
+    return SizedBox.expand(key: const Key('heritage:full-viewport'),
+      child: Stack(fit: StackFit.expand, children: [
+        const Image(image: AssetImage('assets/image/heritage_gala_approved.png'), fit: BoxFit.cover),
+        const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+          begin: Alignment.topCenter, end: Alignment.bottomCenter,
+          colors: [Color(0xE8051B15), Color(0xFA03120F), Color(0xFF03120F)]))),
+        SafeArea(child: Center(child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 620, maxHeight: 790),
+          child: Padding(padding: const EdgeInsets.fromLTRB(26,44,26,18),
+            child: FittedBox(fit: BoxFit.contain, child: SizedBox(width: 350,height: 562,
+              child: Column(children: [
+                IconButton(padding: EdgeInsets.zero, iconSize: 68,
+                  onPressed: () => site('home'), tooltip: 'سایت کنسرسیوم سهند',
+                  icon: Image.asset('assets/image/R1_sc_owner_logo.webp',width:68)),
+                const SizedBox(height: 16),
+                const Text('SAHAND CONSORTIUM',style: TextStyle(color: _gold,
+                  fontSize: 22,fontFamily: 'serif',letterSpacing: 2)),
+                const SizedBox(height: 6),
+                const Text('کنسرسیوم سهند  ·  از سال ۱۳۵۱',style: TextStyle(color: Colors.white70)),
+                const SizedBox(height: 32),
+                Expanded(child: Row(textDirection: TextDirection.ltr,children: [
+                  portrait('Founder','میراث سهند',const _OriginalPortrait(
+                    asset:'assets/image/heritage_founder_original.webp',
+                    source:Size(1536,1350),crop:Rect.fromLTWH(145,105,940,988)),()=>site('heritage')),
+                  const SizedBox(width:16),
+                  portrait('President','ریاست کنسرسیوم',const _OriginalPortrait(
+                    asset:'assets/image/heritage_president_original.webp',
+                    source:Size(1152,1536),crop:Rect.fromLTWH(365,75,710,730)),
+                    ()=>_open(context,const PresidentPage())),
+                ])),
+                const SizedBox(height: 30),
+                SizedBox(width:double.infinity,height:54,child:FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor:_gold,foregroundColor:_jade),
+                  onPressed:()=>site('branches'),icon:const Icon(Icons.public),
+                  label:const Text('۱۰ شاخهٔ کنسرسیوم',style: TextStyle(fontSize:17)))),
+                const SizedBox(height: 10),
+                TextButton.icon(onPressed:()=>site('contact'),icon:const Icon(Icons.mail_outline),
+                  style:TextButton.styleFrom(foregroundColor:_gold),label:const Text('تماس با سهند')),
+              ]))))))),
+      ]));
+  }
 }
 
+class _ConsortiumSite extends StatefulWidget {
+  const _ConsortiumSite(this.section);
+  final String section;
+  @override
+  State<_ConsortiumSite> createState() => _ConsortiumSiteState();
+}
+
+class _ConsortiumSiteState extends State<_ConsortiumSite> {
+  static final home = Uri.parse('https://www.sahand-consortium.com/');
+  late final WebViewController web;
+  bool failed = false, opened = false;
+  bool trusted(Uri uri) => uri.scheme == 'https' &&
+    (uri.host == home.host || uri.host == 'sahand-consortium.com');
+  Future<void> external(Uri uri) async {
+    try {
+      if (await launchUrl(uri,mode: LaunchMode.externalApplication)) return;
+    } catch (_) {}
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('امکان باز کردن پیوند وجود ندارد')));
+  }
+  @override
+  void initState() {
+    super.initState();
+    web=WebViewController();
+    configure();
+  }
+  Future<void> configure() async {
+    try {
+      await web.setJavaScriptMode(JavaScriptMode.unrestricted);
+      await web.setNavigationDelegate(NavigationDelegate(
+        onNavigationRequest:(r) {
+          final uri=Uri.tryParse(r.url);
+          if(uri==null) return NavigationDecision.prevent;
+          if(trusted(uri)) return NavigationDecision.navigate;
+          if(r.isMainFrame && ['https','mailto','tel'].contains(uri.scheme)) external(uri);
+          return NavigationDecision.prevent;
+        },
+        onWebResourceError:(e){
+          if(e.isForMainFrame==true && mounted) setState(()=>failed=true);
+        },
+        onPageFinished:(url) async {
+          if(!mounted || opened || !trusted(Uri.parse(url)) || widget.section=='home') return;
+          final selector = switch(widget.section) {
+            'contact' => 'button[aria-label="Contact Us"]',
+            'branches' => 'button[aria-label="Open chapter index"]',
+            _ => '',
+          };
+          try {
+            final result=await web.runJavaScriptReturningResult("""
+              (() => {
+                const buttons=Array.from(document.querySelectorAll('button'));
+                const target='$selector' ? document.querySelector('$selector') :
+                  buttons.find(b=>b.textContent.includes('از پدر به پسر'));
+                if (!target) return false;
+                const enter=buttons.find(b=>b.textContent.includes('ورود به جهان سهند'));
+                if(enter && enter.getClientRects().length) enter.click();
+                setTimeout(()=>target.click(),650);
+                return true;
+              })()
+            """);
+            opened=result.toString()=='true';
+          } catch (_) { /* Keep the native site menu available. */ }
+        },
+      ));
+      if(mounted) await web.loadRequest(home);
+    } catch (_) { if(mounted) setState(()=>failed=true); }
+  }
+  @override
+  Widget build(BuildContext context)=>Scaffold(backgroundColor:_jade,
+    appBar: AppBar(backgroundColor:_jade, foregroundColor:_gold,
+      title:const Text('SAHAND',style:TextStyle(letterSpacing:3,fontFamily:'serif')),
+      actions:[IconButton(icon:const Icon(Icons.open_in_browser),tooltip:'مرورگر',
+        onPressed:()=>external(home))]),
+    body:SafeArea(child:failed ? Center(child:FilledButton(
+      onPressed:(){ setState((){failed=false;opened=false;});configure(); },
+      child:const Text('تلاش دوباره برای اتصال به سهند'))) : WebViewWidget(controller:web)));
+
+}
 class _OriginalPortrait extends StatelessWidget {
   const _OriginalPortrait({required this.asset, required this.source, required this.crop});
   final String asset;
@@ -109,40 +181,6 @@ class _OriginalPortrait extends StatelessWidget {
       )),
     )),
   );
-}
-
-class _HeritageNav extends StatelessWidget {
-  const _HeritageNav({required this.label, required this.icon, required this.onTap});
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Expanded(child: Material(
-    color: Colors.transparent,
-    child: InkWell(key: ValueKey('heritage:target:$label'), onTap: onTap,
-      borderRadius: BorderRadius.circular(30),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icon, size: 39, color: _gold),
-        const SizedBox(height: 5),
-        Text(label, maxLines: 1, style: const TextStyle(color: _gold, fontFamily: 'serif', fontSize: 19)),
-      ])),
-  ));
-}
-
-class _HeritageBranchesPage extends StatelessWidget {
-  const _HeritageBranchesPage();
-  static const names = [
-    'Royal Mall · Tabriz', 'Royal Village Café', 'UAE Construction & Development',
-    'Shirin Sahand Azerbaijan', 'Agriculture · Stone Fruits', 'Iberchem Representation',
-    'Lova Coffee', 'Export & Import', 'Media Advertising Studio HQ', '1800 m² Project · Floor 3',
-  ];
-  @override
-  Widget build(BuildContext context) => _ArchivePage(title: 'BRANCHES', children: [
-    for (final name in names) Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Text(name, textDirection: TextDirection.ltr, style: const TextStyle(color: _gold, fontSize: 17)),
-    ),
-  ]);
 }
 
 class _ArchiveTile extends StatelessWidget {
@@ -172,7 +210,7 @@ class PresidentPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: _jade,
-    appBar: AppBar(backgroundColor: _jade, foregroundColor: _gold, title: const Text('PRESIDENT')),
+    appBar: AppBar(backgroundColor: _jade, foregroundColor: _gold, title: const Text('PRESIDENT'), actions:[IconButton(tooltip:'سایت سهند',icon:const Icon(Icons.public),onPressed:()=>_open(context,const _ConsortiumSite('heritage')))]),
     body: Directionality(textDirection: TextDirection.rtl, child: ListView(padding: const EdgeInsets.all(20), children: [
       Center(child: ClipRRect(borderRadius: BorderRadius.circular(20), child: Image.asset('assets/image/heritage_president_original.webp', height: 220, fit: BoxFit.contain))),
       const SizedBox(height: 18),
@@ -181,6 +219,7 @@ class PresidentPage extends StatelessWidget {
       const Divider(height: 40, color: _gold),
       const Text('Personal Manuscripts & Poetry', textDirection: TextDirection.ltr, textAlign: TextAlign.center, style: TextStyle(color: _gold, fontSize: 18, fontFamily: 'serif')),
       const SizedBox(height: 16),
+      _ArchiveTile(icon: Icons.public, title: 'میراث سهند در سایت کنسرسیوم', subtitle: 'SAHAND CONSORTIUM', onTap: () => _open(context, const _ConsortiumSite('heritage'))),
       _ArchiveTile(icon: Icons.person_outline, title: 'زندگی‌نامه و سوابق', subtitle: 'Biography', onTap: () => _open(context, const _ArchivePage(title: 'زندگی‌نامه و سوابق', children: [
         Text('حامد قنبری درویش', style: TextStyle(color: _gold, fontSize: 26)),
         SizedBox(height: 16),

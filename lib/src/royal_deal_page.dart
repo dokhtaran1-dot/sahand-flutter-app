@@ -13,6 +13,8 @@ import 'royal_deal_case_cinema.dart';
 import 'royal_deal_rules.dart';
 import 'royal_selected_case_page.dart';
 import 'royal_score_store.dart';
+import 'royal_club_membership_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'royal_rewards_page.dart';
 import 'royal_leaderboard_page.dart';
 
@@ -320,7 +322,7 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
     _fx('deal_win', volume: 1);
     _result(
       'DEAL',
-      automatic ? 'زمان پایان یافت؛ پیشنهاد بانکدار خودکار قبول شد\n$win تیکت R1' : 'پیشنهاد بانکدار را قبول کردی\n$win تیکت R1',
+      automatic ? 'زمان تمام شد و پیشنهاد بانکدار پذیرفته شد' : 'پیشنهاد بانکدار را پذیرفتید',
       win,
     );
   }
@@ -372,6 +374,20 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
 
     if (!mounted) return;
 
+    final personal = title == 'DEAL' ? _myCase : null;
+    String owner = 'شما';
+    if (personal != null) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final member = prefs.getString(RoyalClubMembershipPage.fullNameKey)?.trim();
+        final display = member != null && member.isNotEmpty
+            ? member : await RoyalScoreStore.displayName();
+        if (display != null && display.trim().isNotEmpty) {
+          owner = display.trim().split(RegExp(r'\s+')).first;
+        }
+      } catch (_) { /* Anonymous players can still see the reveal. */ }
+    }
+    if (!mounted) return;
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -382,12 +398,35 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
           borderRadius: BorderRadius.circular(28),
           side: const BorderSide(color: _gold, width: 1.5),
         ),
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              RcLuxuryEmblem(icon: points == 50000 ? Icons.emoji_events_rounded : Icons.workspace_premium_rounded, size: 78),
+              if (personal != null) ...[
+                Text('چمدان $owner  ·  ${personal+1}', textDirection: TextDirection.rtl,
+                  style: const TextStyle(fontSize:19, color:_goldBright)),
+                const SizedBox(height:8),
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin:0.0, end:1.0),
+                  duration: _reduceMotion ? Duration.zero : const Duration(milliseconds:1800),
+                  builder: (_, progress, __) => Column(children:[
+                    SizedBox(height:148, width:200, child:ClipRRect(
+                      borderRadius:BorderRadius.circular(16),
+                      child:Stack(fit:StackFit.expand,children:[
+                        for(int i=0;i<3;i++) Opacity(
+                          opacity:i==0 ? 1.0 : ((progress-(i-1)*.34)/.34).clamp(0.0,1.0).toDouble(),
+                          child:Image.asset(RoyalDealCaseCinema.frames[i],fit:BoxFit.cover,
+                            excludeFromSemantics:true)),
+                      ]))),
+                    const SizedBox(height:6),
+                    if(progress>=.7) Semantics(liveRegion:true,child:Text(
+                      'داخل چمدان شما ${_caseValues[personal]} تیکت بود',
+                      textAlign:TextAlign.center,textDirection:TextDirection.rtl,
+                      style:const TextStyle(color:_gold,fontSize:17,fontWeight:FontWeight.bold)))
+                    else const SizedBox(height:24),
+                  ])),
+              ] else RcLuxuryEmblem(icon: points == 50000 ? Icons.emoji_events_rounded : Icons.workspace_premium_rounded, size: 78),
               const SizedBox(height: 8),
               Text(
                 title,
@@ -412,6 +451,8 @@ class _RoyalDealPageState extends State<RoyalDealPage> {
                 ),
               ),
               const SizedBox(height: 12),
+              if (personal != null) const Text('مبلغ پیشنهاد پذیرفته‌شده (RC)',
+                textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white70)),
               TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0.0, end: points.toDouble()),
                 duration: Duration(milliseconds: _reduceMotion ? 0 : 900),
@@ -1719,4 +1760,3 @@ class _StudioLightPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _StudioLightPainter old)=>false;
 }
-

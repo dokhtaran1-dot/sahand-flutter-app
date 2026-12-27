@@ -52,7 +52,7 @@ void paintScCrystalClock(Canvas canvas, Offset center, DateTime localTime, ui.Im
 
   if (logo != null) {
     // Exact 400x400 user-supplied logo. No added hub or letter artwork.
-    const diameter = 53.0;
+    const diameter = 53.0 * 1.5;
     final badge = Rect.fromCenter(center: Offset.zero, width: diameter, height: diameter);
     canvas.drawCircle(const Offset(0, 1.6), diameter / 2 + 0.9,
       Paint()..color = const Color(0xA000120A)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.4));
