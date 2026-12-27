@@ -69,9 +69,14 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFF030B08),
-    body: RcArtworkViewport(
+    body: DecoratedBox(
+      decoration: const BoxDecoration(gradient: LinearGradient(
+        begin: Alignment.topCenter, end: Alignment.bottomCenter,
+        colors: [Color(0xFF020A07), Color(0xFF063923), Color(0xFF031C12), Color(0xFF010906)],
+      )),
+      child: RcArtworkViewport(
       key: const Key('home:full-viewport'), artWidth: width, artHeight: height,
-      fitScreen: true, backdropAsset: art,
+      fitScreen: true,
       child: ClipRect(child: Stack(children: [
         const Positioned.fill(child: Image(image: AssetImage(art),
           fit: BoxFit.fill, filterQuality: FilterQuality.high, excludeFromSemantics: true)),
@@ -101,7 +106,7 @@ class _HomePageState extends State<HomePage> {
         zone(782, 1415, 185, 124, 'Profile', () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const RoyalClubProfilePage()))),
       ])),
-    ),
+    )),
   );
 }
 
@@ -284,7 +289,7 @@ class _HomeStoreLink extends StatelessWidget {
       // Match the green under the baked-in Explore label, feathering all edges.
         begin: Alignment.centerLeft, end: Alignment.centerRight,
         colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
-        stops: [0, .13, .87, 1],
+        stops: [0, .065, .935, 1],
       ).createShader(rect),
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
@@ -307,7 +312,7 @@ class _HomeStoreLink extends StatelessWidget {
               SizedBox(height: 3),
               FittedBox(fit: BoxFit.scaleDown, child: Text('ROYAL STORE',
                 textScaler: TextScaler.noScaling,
-                style: TextStyle(fontFamily: 'serif', fontSize: 20, height: 1.14,
+                style: TextStyle(fontFamily: 'serif', fontSize: 19, height: 1.14,
                   fontWeight: FontWeight.w600, color: Color(0xFFFFFBF2)))),
             ]),
           ),

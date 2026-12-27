@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/services.dart';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -11,8 +13,18 @@ void main() {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.runAsync(() async {
+      final serif = File('/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf');
+      if (serif.existsSync()) {
+        await (FontLoader('serif')..addFont(Future.value(ByteData.sublistView(serif.readAsBytesSync())))).load();
+      }
+      final icons = File('build/unit_test_assets/fonts/MaterialIcons-Regular.otf');
+      if (icons.existsSync()) {
+        await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())))).load();
+      }
+    });
     const key = Key('home-review');
-    await tester.pumpWidget(const RepaintBoundary(key: key, child: MaterialApp(home: HomePage())));
+    await tester.pumpWidget(const RepaintBoundary(key: key, child: MaterialApp(debugShowCheckedModeBanner: false, home: HomePage())));
     await tester.runAsync(() async {
       final context = tester.element(find.byType(HomePage));
       for (final path in ['R1_home_palace_live.png', 'R1_sc_atlas.png']) {
@@ -35,3 +47,4 @@ void main() {
     }
   });
 }
+
