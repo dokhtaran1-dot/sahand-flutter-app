@@ -29,6 +29,7 @@ flutter:
   assets:
     - assets/heritage/philosophy_book.html
     - assets/heritage/volumes.json
+    - assets/heritage/factory.jpg
     - assets/rh/index.html
     - assets/rh/assets/
     - assets/image/

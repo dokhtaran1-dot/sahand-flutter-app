@@ -36,7 +36,7 @@ const _seal = 'assets/image/R1_sc_owner_logo.webp';
 void _siteMenu(BuildContext context) => showModalBottomSheet<void>(
   context:context,backgroundColor:_jade,builder:(sheet)=>SafeArea(child:Column(
     mainAxisSize:MainAxisSize.min,children:[
-      for(final entry in const {'home':'سایت کنسرسیوم سهند','branches':'ده شاخهٔ سهند','heritage':'میراث سهند','contact':'تماس با ما'}.entries)
+      for(final entry in const {'home':'سایت کنسرسیوم سهند','branches':'ده شاخهٔ سهند','heritage':'میراث سهند'}.entries)
         ListTile(textColor:_gold,title:Text(entry.value,textAlign:TextAlign.right),
           onTap:(){Navigator.pop(sheet);_open(context,_ConsortiumSite(entry.key));}),
     ])));
@@ -66,7 +66,12 @@ class _HeritageCover extends StatelessWidget {
             const SizedBox(height:14),
             DecoratedBox(decoration:BoxDecoration(gradient:_metal,borderRadius:BorderRadius.circular(40)),child:FilledButton.icon(style:FilledButton.styleFrom(backgroundColor:Colors.transparent,foregroundColor:_jade,minimumSize:const Size(270,48)),
               onPressed:()=>_open(context,const _ConsortiumSite('branches')),icon:const Icon(Icons.public),label:const Text('۱۰ شاخهٔ کنسرسیوم'))),
-            TextButton.icon(onPressed:()=>_open(context,const _ConsortiumSite('contact')),icon:const Icon(Icons.mail_outline,color:_gold),label:const Text('تماس با سهند',style:TextStyle(color:_gold))),
+            const SizedBox(height:6),
+            TextButton.icon(onPressed:()=>_open(context,const _Origins()),icon:const Icon(Icons.factory_outlined,color:_gold,size:31),
+              label:const Column(mainAxisSize:MainAxisSize.min,children:[
+                Text('کارخانهٔ صنایع غذایی سهند · ۱۳۵۱',style:TextStyle(color:_gold,fontSize:17,fontWeight:FontWeight.bold)),
+                Text('از کارخانه تا کنسرسیوم سهند',style:TextStyle(color:Colors.white,fontSize:13)),
+              ])),
           ])))),
         ]))))),
     ]));
@@ -152,7 +157,7 @@ class _FatherPage extends StatelessWidget {
   Widget build(BuildContext context)=>_profile([
     _heading(context,true),
     _row(Icons.person_outline,'زندگی‌نامه',()=>_open(context,const _Reader(0))),
-    _row(Icons.history,'تاریخچه سهند',()=>_open(context,const _Reader(3))),
+    _row(Icons.history,'تاریخچه سهند',()=>_open(context,const _Origins())),
     _row(Icons.photo_library_outlined,'تصاویر و خاطرات',()=>_open(context,_ArchivePage(
       title:'تصاویر و خاطرات',children:[
         InteractiveViewer(child:Image.asset(_father,fit:BoxFit.contain)),
@@ -267,7 +272,7 @@ class _ConsortiumSiteState extends State<_ConsortiumSite> {
         onPageFinished:(url) async {
           if(!mounted || opened || !trusted(Uri.parse(url)) || widget.section=='home') return;
           final selector = switch(widget.section) {
-            'contact' => 'button[aria-label="Contact Us"]',
+
             'branches' => 'button[aria-label="Open chapter index"]',
             _ => '',
           };
@@ -489,4 +494,27 @@ class _Jade extends CustomPainter {
   }
   @override
   bool shouldRepaint(_Jade old)=>false;
+}
+
+class _Origins extends StatelessWidget {
+  const _Origins();
+  @override
+  Widget build(BuildContext context)=>Scaffold(backgroundColor:_jade,
+    appBar:AppBar(backgroundColor:_jade,foregroundColor:_gold,title:const Text('تاریخچهٔ سهند')),
+    body:SafeArea(child:CustomPaint(painter:const _Jade(),child:Directionality(textDirection:TextDirection.rtl,
+      child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:660),child:ListView(
+        padding:const EdgeInsets.fromLTRB(30,40,30,46),children:[
+          ClipRRect(borderRadius:BorderRadius.circular(15),child:Image.asset('assets/heritage/factory.jpg',
+            fit:BoxFit.cover,errorBuilder:(_,__,___)=>const Icon(Icons.factory_outlined,size:85,color:_gold))),
+          const Text('تصویرسازی از روزگار آغاز سهند',textAlign:TextAlign.center,style:TextStyle(color:Colors.white70,fontSize:12,height:2)),
+          const Text('۱۳۵۱',textAlign:TextAlign.center,style:TextStyle(color:_gold,fontSize:38,height:1.6)),
+          const Text('کارخانهٔ صنایع غذایی سهند',textAlign:TextAlign.center,style:TextStyle(color:_gold,fontSize:23,fontWeight:FontWeight.bold)),
+          const Divider(color:_gold,height:32),
+          const Text('در سال ۱۳۵۱، داستان سهند از صنعت کیک در تهران آغاز شد. آنچه در کارخانهٔ صنایع غذایی سهند پا گرفت، با آموختن و کارِ نسل‌هایی از صنعتگران گسترش یافت. بسیاری از آن‌ها بعدها خود صاحب کارخانه شدند.',style:TextStyle(color:Colors.white,fontSize:17,height:2)),
+          const Text('«اینجا کارخانه نیست، دانشگاه سهند است.»',textAlign:TextAlign.center,style:TextStyle(color:_gold,fontSize:20,height:2.2)),
+          const Text('امروز، کنسرسیوم سهند',textAlign:TextAlign.center,style:TextStyle(color:_gold,fontSize:22,height:2.5)),
+          const Text('کارخانهٔ صنایع غذایی سهند در گذر سال‌ها به کنسرسیوم سهند تبدیل شد. امروز ده شاخهٔ این مجموعه، از صنایع غذایی و کشاورزی تا ساخت‌وساز، تجارت و مهمان‌نوازی، ادامهٔ همان راه‌اند.',style:TextStyle(color:Colors.white,fontSize:17,height:2)),
+          _row(Icons.auto_stories_outlined,'روایت آغاز سهند',()=>_open(context,const _Reader(3))),
+          _row(Icons.public,'۱۰ شاخهٔ کنسرسیوم',()=>_open(context,const _ConsortiumSite('branches'))),
+        ])))))));
 }

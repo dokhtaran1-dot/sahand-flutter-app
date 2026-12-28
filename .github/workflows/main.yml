@@ -43,6 +43,9 @@ jobs:
         with:
           flutter-version: '3.24.5'
 
+      - name: Prepare archive illustration slot
+        run: cp assets/image/R1_sc_owner_logo.webp assets/heritage/factory.jpg
+
       - name: Install Royal 1 launcher icon
         run: |
           test -s tooling/royal1_icon_round.png
