@@ -246,18 +246,6 @@ jobs:
         if: github.ref == 'refs/heads/fix/royal-one-rv-menu-20261219'
         run: |
           sed -i 's/applicationIdSuffix = ".preview"/applicationIdSuffix = ".preview.sc"/; s/ROYAL 1 Preview/ROYAL ONE SC/' android/app/build.gradle.kts
-          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner.jar | sort -V | tail -1)
-          mkdir -p build/sc-tools
-          cp "$signer" build/sc-tools/apksigner.jar
-          cp "$(dirname "$signer")/../NOTICE.txt" build/sc-tools/NOTICE.txt || true
-
-      - name: Archive signing utility for offline preview
-        if: github.ref == 'refs/heads/fix/royal-one-rv-menu-20261219'
-        uses: actions/upload-artifact@v4
-        with:
-          name: SC-offline-tools
-          retention-days: 1
-          path: build/sc-tools/
 
       - name: Build APK
         if: github.ref != 'refs/heads/release/royal-one-bazaar-1.0.30'

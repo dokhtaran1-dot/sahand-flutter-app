@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/material.dart';
@@ -46,13 +47,13 @@ class _HeritageCover extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.expand(key:const Key('heritage:full-viewport'),
     child:Stack(fit:StackFit.expand,children:[
       const Image(image:AssetImage('assets/image/heritage_gala_approved.png'),fit:BoxFit.cover),
-      const ColoredBox(color:Color(0xF4031C15)),
+      const ColoredBox(color:Color(0xFA031C15)),const SafeArea(child:CustomPaint(painter:_Jade())),
       SafeArea(child:Center(child:ConstrainedBox(
         constraints:const BoxConstraints(maxWidth:620),
-        child:Padding(padding:const EdgeInsets.fromLTRB(14,12,14,18),child:Column(children:[
+        child:Padding(padding:const EdgeInsets.fromLTRB(26,18,26,18),child:Column(children:[
           Expanded(flex:4,child:Center(child:TextButton(
             onPressed:()=>_siteMenu(context),child:const FittedBox(child:Column(mainAxisSize:MainAxisSize.min,children:[
-              Image(image:AssetImage(_seal),width:88),
+              CustomPaint(painter:_Halo(),child:Image(image:AssetImage(_seal),width:88)),
               SizedBox(height:8),
               Text('SAHAND CONSORTIUM',style:TextStyle(color:_gold,letterSpacing:2,fontFamily:'serif',fontSize:20)),
               SizedBox(height:6),
@@ -60,11 +61,11 @@ class _HeritageCover extends StatelessWidget {
             ]))))),
           for(final founder in [true,false])
             Expanded(flex:4,child:Padding(padding:const EdgeInsets.only(top:12),
-              child:_PortraitCard(founder:founder))),
+              child:Container(padding:const EdgeInsets.all(2.4),decoration:BoxDecoration(gradient:_metal,borderRadius:BorderRadius.circular(26)),child:_PortraitCard(founder:founder)))),
           Expanded(flex:3,child:Center(child:FittedBox(fit:BoxFit.scaleDown,child:Column(mainAxisSize:MainAxisSize.min,children:[
             const SizedBox(height:14),
-            FilledButton.icon(style:FilledButton.styleFrom(backgroundColor:_gold,foregroundColor:_jade,minimumSize:const Size(270,48)),
-              onPressed:()=>_open(context,const _ConsortiumSite('branches')),icon:const Icon(Icons.public),label:const Text('۱۰ شاخهٔ کنسرسیوم')),
+            DecoratedBox(decoration:BoxDecoration(gradient:_metal,borderRadius:BorderRadius.circular(40)),child:FilledButton.icon(style:FilledButton.styleFrom(backgroundColor:Colors.transparent,foregroundColor:_jade,minimumSize:const Size(270,48)),
+              onPressed:()=>_open(context,const _ConsortiumSite('branches')),icon:const Icon(Icons.public),label:const Text('۱۰ شاخهٔ کنسرسیوم'))),
             TextButton.icon(onPressed:()=>_open(context,const _ConsortiumSite('contact')),icon:const Icon(Icons.mail_outline,color:_gold),label:const Text('تماس با سهند',style:TextStyle(color:_gold))),
           ])))),
         ]))))),
@@ -79,7 +80,7 @@ class _PortraitCard extends StatelessWidget {
     final tag=founder?'Founder':'President';
     final label=founder?'میراث پدر':'ریاست کنسرسیوم';
     return Material(color:_jade,clipBehavior:Clip.antiAlias,
-      shape:RoundedRectangleBorder(side:const BorderSide(color:_gold,width:1.2),
+      shape:RoundedRectangleBorder(side:const BorderSide(color:Color(0xFF704118),width:1.3),
         borderRadius:BorderRadius.circular(24)),
       child:Stack(fit:StackFit.expand,children:[
         Align(alignment:Alignment.centerRight,child:FractionallySizedBox(widthFactor:.74,heightFactor:1,
@@ -135,14 +136,15 @@ Widget _heading(BuildContext context,bool founder)=>SizedBox(
   ]));
 
 Widget _row(IconData icon,String title,VoidCallback tap,{Key? key})=>Container(
-  decoration:const BoxDecoration(border:Border(bottom:BorderSide(color:Color(0x446F633E)))),
-  child:ListTile(key:key,minVerticalPadding:15,leading:Icon(icon,color:_gold,size:30),
+  decoration:const BoxDecoration(border:Border(bottom:BorderSide(color:Color(0x99BC904F)))),
+  child:ListTile(key:key,minVerticalPadding:15,leading:Container(width:39,height:39,padding:const EdgeInsets.all(1.6),decoration:const BoxDecoration(shape:BoxShape.circle,gradient:_metal),
+      child:DecoratedBox(decoration:const BoxDecoration(shape:BoxShape.circle,gradient:RadialGradient(colors:[Color(0xFF19614D),Color(0xFF001911)])),child:Icon(icon,color:_gold,size:23))),
     title:Text(title,style:const TextStyle(fontSize:18,color:Color(0xFFFFE6A8))),
     trailing:const Icon(Icons.chevron_left,color:_gold),onTap:tap));
 
 Widget _profile(List<Widget> children)=>Scaffold(backgroundColor:_jade,body:SafeArea(
-  child:Directionality(textDirection:TextDirection.rtl,child:Center(child:ConstrainedBox(
-    constraints:const BoxConstraints(maxWidth:660),child:ListView(padding:const EdgeInsets.only(bottom:24),children:children))))));
+  child:CustomPaint(painter:const _Jade(),child:Directionality(textDirection:TextDirection.rtl,child:Center(child:ConstrainedBox(
+    constraints:const BoxConstraints(maxWidth:660),child:ListView(padding:const EdgeInsets.fromLTRB(17,18,17,42),children:children)))))));
 
 class _FatherPage extends StatelessWidget {
   const _FatherPage();
@@ -437,4 +439,54 @@ class _PhilosophyBookPageState extends State<PhilosophyBookPage> {
     ),
     body: WebViewWidget(controller: _controller),
   );
+}
+
+const _metal=LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFFBC8131),Color(0xFFFFF1BC),Color(0xFFCF9941),Color(0xFFFFEBAE),Color(0xFFAF7428)]);
+class _Halo extends CustomPainter {
+  const _Halo();
+  @override
+  void paint(Canvas canvas, Size size){
+    canvas.translate(size.width/2,size.height/2);
+    final pen=Paint()..color=const Color(0x88DAAA51)..strokeWidth=.5..style=PaintingStyle.stroke;
+    for(int i=0;i<80;i++){
+      canvas.drawOval(Rect.fromCenter(center:const Offset(20,0),width:88,height:52),pen);
+      canvas.rotate(math.pi/40);
+    }
+  }
+  @override
+  bool shouldRepaint(_Halo old)=>false;
+}
+class _Jade extends CustomPainter {
+  const _Jade();
+  @override
+  void paint(Canvas c,Size s){
+    final r=Offset.zero&s;
+    c.save();c.clipRect(r);
+    c.drawRect(r,Paint()..shader=const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF03150F),Color(0xFF0A382D),Color(0xFF00150F),Color(0xFF05251C),Color(0xFF00100A)]).createShader(r));
+    final rand=math.Random(1351);
+    for(int i=0;i<50;i++){
+      double y=rand.nextDouble()*s.height*1.6;
+      final path=Path()..moveTo(0,y);
+      for(double x=0;x<s.width;x+=7){
+        y+=rand.nextDouble()*12-10;path.lineTo(x,y);
+      }
+      c.drawPath(path,Paint()..style=PaintingStyle.stroke..color=(i%9==0?const Color(0x429F8547):const Color(0x0C6DB697))..strokeWidth=(i%9==0 ? 0.7 : 2.2));
+    }
+    final pen=Paint()..shader=_metal.createShader(r)..style=PaintingStyle.stroke..strokeWidth=.8;
+    for(final d in [5.0,8.0]){c.drawRect(r.deflate(d),pen);}
+    for(int i=0;i<4;i++){
+      c.save();c.translate(i.isOdd?s.width:0,i>1?s.height:0);
+      c.scale(i.isOdd?-1.0:1.0,i>1?-1.0:1.0);
+      c.translate(9,9);
+      for(int j=0;j<=10;j++){
+        final a=j*math.pi/20;
+        c.drawLine(const Offset(6,6),Offset(6+22*math.cos(a),6+22*math.sin(a)),pen);
+      }
+      c.drawPath(Path()..moveTo(0,39)..lineTo(17,39)..lineTo(17,30)..lineTo(30,30)..lineTo(30,17)..lineTo(39,17)..lineTo(39,0),pen);
+      c.drawCircle(const Offset(6,6),3,Paint()..color=const Color(0xFFFFEDBA));c.restore();
+    }
+    c.restore();
+  }
+  @override
+  bool shouldRepaint(_Jade old)=>false;
 }
