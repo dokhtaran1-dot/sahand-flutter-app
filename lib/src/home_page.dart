@@ -32,8 +32,8 @@ class _HomePageState extends State<HomePage> {
     EttehadPage(), RoyalSignaturePage(), RoyalHarmoniaPage(), HeritagePage(),
   ];
   static const names = {
-    'FA': ['رویال مال', 'رویال کلاب', 'رویال ویلاژ کافه', 'اتحاد', 'سیگنچر', 'هارمونیا', 'میراث سهند'],
-    'EN': ['Royal Mall', 'Royal Club', 'Royal Village Café', 'Ettehad', 'Signature', 'Harmonia', 'Sahand Heritage'],
+    'FA': ['رویال مال', 'رویال کلاب', 'رویال ویلاژ کافه', 'اتحاد', 'سیگنچر', 'هارمونیا', 'کنسرسیوم سهند'],
+    'EN': ['Royal Mall', 'Royal Club', 'Royal Village Café', 'Ettehad', 'Signature', 'Harmonia', 'Sahand Consortium'],
     'AR': ['رويال مول', 'رويال كلوب', 'رويال فيلاج كافيه', 'اتحاد', 'سيغنتشر', 'هارمونيا', 'إرث سهند'],
   };
   void open(int index) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => pages[index]));
