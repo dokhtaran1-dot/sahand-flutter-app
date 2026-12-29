@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:webview_flutter/webview_flutter.dart';
+import 'philosophy_text.dart';
 
 const _jade = Color(0xFF071711);
 const _panel = Color(0xFF103D32);
@@ -63,7 +63,7 @@ Widget _portrait(BuildContext context,bool founder) {
           const Icon(Icons.chevron_left,color:_gold),
         ])))),
       Material(color:Colors.transparent,child:InkWell(key:Key(founder?'sc:history':'sc:book'),
-        onTap:()=>_open(context,founder?const _Origins():const ManuscriptIndexPage()),
+        onTap:()=>_open(context,founder?const _Origins():const PhilosophyBookPage()),
         child:Semantics(button:true,label:title))),
     ])));
 }
@@ -78,19 +78,23 @@ class _Education extends StatelessWidget {
     body:SafeArea(child:Directionality(textDirection:TextDirection.rtl,child:Center(
       child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:660),child:ListView(
         padding:const EdgeInsets.fromLTRB(19,12,19,36),children:const [
-          _Record(Icons.school_outlined,'تحصیلات',[
-            'دکترای زبان فرانسه (PhD)',
-            'کارشناسی ارشد مدیریت کسب‌وکار (MBA)\nدانشگاه ولونگون در دبی\nUniversity of Wollongong in Dubai',
+          Text('حامد صفر',textAlign:TextAlign.center,style:TextStyle(color:_gold,fontSize:27,fontWeight:FontWeight.bold)),
+          Padding(padding:EdgeInsets.only(top:5,bottom:22),child:Text('رئیس کنسرسیوم سهند · کارآفرین و سرمایه‌گذار',textAlign:TextAlign.center,style:TextStyle(color:Colors.white,fontSize:15,height:1.6))),
+          _Record(Icons.school_outlined,'تحصیلات دانشگاهی',[
+            'دکترای زبان فرانسه (PhD)\nPhD in French Language',
+            'کارشناسی ارشد مدیریت کسب‌وکار (MBA)\nدانشگاه ولونگون در دبی، امارات متحدهٔ عربی\nUniversity of Wollongong in Dubai',
           ]),
-          _Record(Icons.language,'زبان‌ها و مدارک',[
-            'فرانسه · دیپلم عالی زبان فرانسه (DALF C2)',
-            'انگلیسی · آیلتس ۸٫۵',
-            'عربی · مسلط',
+          _Record(Icons.language,'مدارک و مهارت‌های زبانی',[
+            'زبان فرانسه\nدیپلم عالی زبان فرانسه، سطح C2\nDiplôme approfondi de langue française (DALF C2)',
+            'زبان انگلیسی\nآیلتس ۸٫۵ از ۹ (IELTS)',
+            'زبان عربی\nتسلط به زبان عربی',
           ]),
           _Record(Icons.business_center_outlined,'سوابق حرفه‌ای',[
-            'ریاست کنسرسیوم سهند\nراهبری فعالیت‌های تجاری مجموعه و توسعهٔ شبکهٔ نمایندگی‌های برند سهند.',
-            'مالکیت و مدیریت رویال مال تبریز\nسرمایه‌گذاری و مدیریت بازسازی مجموعه در نصف‌راه تبریز، با تمرکز بر بهبود فضای خرید و گسترش خدمات رفاهی و تفریحی.',
-            'فعالیت‌های بین‌المللی\nدبی و فرانسه',
+            'ریاست کنسرسیوم سهند\nتعیین راهبرد تجاری مجموعه، هدایت سرمایه‌گذاری‌ها و توسعهٔ شبکهٔ نمایندگی‌های سهند. حوزه‌های فعالیت کنسرسیوم شامل صنایع غذایی، کشاورزی، ساخت‌وساز، واردات و صادرات و خدمات مهمان‌نوازی است.',
+            'مالکیت و مدیریت رویال مال تبریز\nسرمایه‌گذاری و هدایت طرح بازسازی مرکز خرید رویال مال در نصف‌راه تبریز. این طرح، نوسازی فضاهای تجاری، بهبود امکانات رفاهی و توسعهٔ بخش‌های پذیرایی و تفریحی مجموعه را در بر می‌گیرد.',
+            'توسعهٔ رویال ویلاژ کافه\nطراحی هویت برند و برنامه‌ریزی برای فضاهای پذیرایی، سالن‌های اختصاصی و خدمات رزرو در طبقهٔ سوم رویال مال تبریز.',
+            'توسعهٔ خدمات دیجیتال رویال وان\nتعریف خدمات باشگاه مشتریان، امتیازها و پاداش‌های اعضا و طراحی مسیر رزرو سالن‌ها در اپلیکیشن رویال وان.',
+            'فعالیت‌های حرفه‌ای بین‌المللی\nدبی، امارات متحدهٔ عربی و فرانسه',
           ]),
         ]))))));
 }
@@ -147,27 +151,6 @@ class _ArchiveTile extends StatelessWidget {
   );
 }
 
-class ManuscriptIndexPage extends StatelessWidget {
-  const ManuscriptIndexPage({super.key});
-  static const chapters = [
-    'فلسفه مدیریت مرگ', 'مسیر سقوط', 'مدیریت مرگ چیست', 'مراحل مدیریت مرگ',
-    'اصول شخصی من در مدیریت مرگ', 'تفاوت مدیریت بحران و مدیریت مرگ',
-    'کاربرد مدیریت مرگ', 'نتیجه', 'سخن پایانی',
-  ];
-  @override
-  Widget build(BuildContext context) => _ArchivePage(title: 'فلسفه مدیریت مرگ', children: [
-    const Text('اثر ۰۱ / فلسفه مدیریت مرگ', style: TextStyle(color: _gold, fontSize: 24)),
-    const SizedBox(height: 8),
-    const Text('از فروپاشی تا احیا\nنظریه شخصی در تجارت و زندگی\nبه قلم حامد صفر', style: TextStyle(color: Colors.white70, height: 2, fontSize: 17)),
-    const SizedBox(height: 18),
-    _ArchiveTile(icon: Icons.auto_stories_outlined, title: 'مطالعه دست‌نوشته کامل', subtitle: 'Read manuscript · ۹ فصل', onTap: () => _open(context, const PhilosophyBookPage())),
-    const Divider(height: 35, color: _gold),
-    const Text('فهرست فصل‌ها', style: TextStyle(color: _gold, fontSize: 20)),
-    for (var i = 0; i < chapters.length; i++)
-      ListTile(title: Text(chapters[i], style: const TextStyle(color: Colors.white70)), leading: Text('${i + 1}', style: const TextStyle(color: _gold)), trailing: const Icon(Icons.chevron_left, color: _gold), onTap: () => _open(context, PhilosophyBookPage(chapter: i))),
-  ]);
-}
-
 // Add author-approved poems here, preserving their exact text.
 class _Poem {
   const _Poem(this.title, this.text);
@@ -208,41 +191,57 @@ class _ArchivePage extends StatelessWidget {
 }
 
 class PhilosophyBookPage extends StatefulWidget {
-  const PhilosophyBookPage({super.key, this.chapter});
-  final int? chapter;
-
+  const PhilosophyBookPage({super.key});
   @override
-  State<PhilosophyBookPage> createState() => _PhilosophyBookPageState();
+  State<PhilosophyBookPage> createState()=>_PhilosophyBookPageState();
 }
 
-class _PhilosophyBookPageState extends State<PhilosophyBookPage> {
-  late final WebViewController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFF071E1B))
-      ..setNavigationDelegate(NavigationDelegate(onPageFinished: (_) async {
-        final chapter = widget.chapter;
-        if (chapter != null) {
-          await _controller.runJavaScript("document.getElementById('chapter-$chapter')?.scrollIntoView();");
-        }
-      }))
-      ..loadFlutterAsset('assets/heritage/philosophy_book.html');
+class _PhilosophyBookPageState extends State<PhilosophyBookPage>{
+  int current=0;
+  double font=18;
+  Future<void> contents() async {
+    final selection=await showModalBottomSheet<int>(
+      context:context,backgroundColor:_jade,isScrollControlled:true,
+      builder:(sheet)=>FractionallySizedBox(heightFactor:.8,child:SafeArea(child:Directionality(
+        textDirection:TextDirection.rtl,child:ListView(padding:const EdgeInsets.all(18),children:[
+          const Text('فهرست کتاب',style:TextStyle(color:_gold,fontSize:23)),
+          for(int i=0;i<bookSections.length;i++)
+            ListTile(key:ValueKey('chapter-$i'),title:Text(bookSections[i].first,
+              style:TextStyle(color:i==current?_gold:Colors.white)),
+              trailing:i==current?const Icon(Icons.bookmark,color:_gold):null,
+              onTap:()=>Navigator.pop(sheet,i)),
+        ])))));
+    if(mounted && selection!=null)setState(()=>current=selection);
   }
-
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFF071E1B),
-    appBar: AppBar(
-      backgroundColor: const Color(0xFF071E1B),
-      foregroundColor: const Color(0xFFE7C77D),
-      title: const Text('فلسفه مدیریت مرگ'),
-    ),
-    body: WebViewWidget(controller: _controller),
-  );
+  Widget build(BuildContext context){
+    final section=bookSections[current];
+    return Directionality(textDirection:TextDirection.rtl,child:Scaffold(
+      backgroundColor:_jade,
+      appBar:AppBar(backgroundColor:_jade,foregroundColor:_gold,
+        title:const Text('فلسفه مدیریت مرگ',style:TextStyle(fontSize:17)),
+        actions:[
+          IconButton(tooltip:'اندازه متن',icon:const Icon(Icons.format_size),onPressed:()=>setState(()=>font=font==24?18:font+3)),
+          IconButton(tooltip:'فهرست کتاب',icon:const Icon(Icons.list),onPressed:contents),
+        ]),
+      body:SafeArea(child:CustomPaint(painter:const _Jade(),child:Center(
+        child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:720),
+          child:ListView(key:ValueKey(current),padding:const EdgeInsets.fromLTRB(30,40,30,46),children:[
+            Text(section.first,textAlign:TextAlign.center,style:TextStyle(color:_gold,fontSize:font+6,fontWeight:FontWeight.bold,height:1.55)),
+            const Divider(height:32,color:Color(0x99BC904F)),
+            for(final line in section.skip(1))
+              Padding(padding:const EdgeInsets.only(bottom:15),child:Text(line.replaceFirst(RegExp('^#'),''),
+                style:TextStyle(height:1.95,fontSize:line.startsWith('#')?font+2:font,
+                  color:line.startsWith('#')?_gold:const Color(0xFFF9F2DF)))),
+            Wrap(alignment:WrapAlignment.spaceBetween,children:[
+              if(current>0)TextButton(onPressed:()=>setState(()=>current--),child:const Text('فصل قبل',style:TextStyle(color:_gold))),
+              if(current+1<bookSections.length)
+                FilledButton(style:FilledButton.styleFrom(backgroundColor:_gold,foregroundColor:_jade),
+                  onPressed:()=>setState(()=>current++),child:const Text('فصل بعد'))
+              else TextButton(onPressed:contents,child:const Text('فهرست کتاب',style:TextStyle(color:_gold))),
+            ])
+          ])))))));
+  }
 }
 
 const _metal=LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFFBC8131),Color(0xFFFFF1BC),Color(0xFFCF9941),Color(0xFFFFEBAE),Color(0xFFAF7428)]);

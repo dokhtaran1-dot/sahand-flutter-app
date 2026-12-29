@@ -39,6 +39,22 @@ void main(){
       File('build/royal_visual_review/portrait_${size.width.toInt()}.png').writeAsBytesSync(bytes!.buffer.asUint8List());
       image.dispose();
     });
+    if(size.width==486){
+     for(final page in ['profile','book']){
+      await tester.tap(page=='book'?find.byKey(const Key('sc:book')):find.text('تحصیلات و سوابق'));
+      await tester.pumpAndSettle();
+    await tester.runAsync(()async{
+      final boundary=tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
+      final image=await boundary.toImage(pixelRatio:2);
+      final bytes=await image.toByteData(format:ui.ImageByteFormat.png);
+      Directory('build/royal_visual_review').createSync(recursive:true);
+      File('build/royal_visual_review/$page.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+      image.dispose();
+    });
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+     }
+    }
     expect(tester.takeException(),isNull);
   }
  });

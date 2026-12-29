@@ -12,6 +12,7 @@ void main(){
    await tester.tap(find.text('تحصیلات و سوابق'));
    await tester.pumpAndSettle();
    expect(find.textContaining('MBA'),findsOneWidget);
+   await tester.scrollUntilVisible(find.textContaining('آیلتس ۸٫۵'),120);
    expect(find.textContaining('DALF C2'),findsOneWidget);
    expect(find.textContaining('آیلتس ۸٫۵'),findsOneWidget);
    await tester.scrollUntilVisible(find.text('مالکیت و مدیریت رویال مال تبریز'),180);
@@ -20,8 +21,14 @@ void main(){
    await tester.pumpAndSettle();
    await tester.tap(find.byKey(const Key('sc:book')));
    await tester.pumpAndSettle();
-   expect(find.byType(ManuscriptIndexPage),findsOneWidget);
-   expect(ManuscriptIndexPage.chapters.length,9);
+   expect(find.byType(PhilosophyBookPage),findsOneWidget);
+   expect(find.text('۱. فلسفه مدیریت مرگ'),findsOneWidget);
+   await tester.tap(find.byTooltip('فهرست کتاب'));
+   await tester.pumpAndSettle();
+   await tester.scrollUntilVisible(find.byKey(const ValueKey('chapter-8')),150,scrollable:find.byType(Scrollable).last);
+   await tester.tap(find.byKey(const ValueKey('chapter-8')));
+   await tester.pumpAndSettle();
+   expect(find.text('۹. سخن پایانی'),findsOneWidget);
    expect(tester.takeException(),isNull);
  });
 }
