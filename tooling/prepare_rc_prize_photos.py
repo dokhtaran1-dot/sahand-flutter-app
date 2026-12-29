@@ -27,6 +27,11 @@ def prepare(item):
     name, url = item
     slug = re.sub(r"[^a-z0-9]+", "_", name.lower())
     path = OUT / f"rc_prize_{slug}.webp"
+    cached = Path(__file__).parent / 'prize_cache' / (path.name + '.b64')
+    if cached.is_file():
+        import base64
+        path.write_bytes(base64.b64decode(cached.read_bytes(), validate=True))
+        return {"name": name, "source": url, "bundled": True}
     try:
         req = Request(url, headers={"User-Agent": "Mozilla/5.0 (RoyalOne catalogue build)", "Accept": "image/*"})
         with urlopen(req, timeout=16) as response:
