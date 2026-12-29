@@ -14,6 +14,8 @@ void main(){
    expect(find.textContaining('MBA'),findsOneWidget);
    expect(find.textContaining('DALF C2'),findsOneWidget);
    expect(find.textContaining('آیلتس ۸٫۵'),findsOneWidget);
+   await tester.scrollUntilVisible(find.text('مالکیت و مدیریت رویال مال تبریز'),180);
+   expect(find.text('ریاست کنسرسیوم سهند'),findsOneWidget);
    await tester.pageBack();
    await tester.pumpAndSettle();
    await tester.tap(find.byKey(const Key('sc:book')));

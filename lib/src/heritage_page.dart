@@ -45,9 +45,16 @@ Widget _portrait(BuildContext context,bool founder) {
     decoration:BoxDecoration(gradient:_metal,borderRadius:BorderRadius.circular(22)),
     child:ClipRRect(borderRadius:BorderRadius.circular(20),child:Stack(fit:StackFit.expand,children:[
       const ColoredBox(color:_jade),
-      Align(alignment:Alignment.centerRight,child:FractionallySizedBox(widthFactor:.62,heightFactor:1,
-        child:Image.asset(path,fit:BoxFit.cover,alignment:const Alignment(0,-.55)))),
-      const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[_jade,_jade,Colors.transparent],stops:[0,.38,.62]))),
+      LayoutBuilder(builder:(context,box){
+        // Keep the entire head inside the card even when the fold opens.
+        final width=math.min(box.maxWidth*.545,box.maxHeight*1.22);
+        return Align(alignment:Alignment.centerRight,child:SizedBox(width:width,height:box.maxHeight,
+          child:ShaderMask(blendMode:BlendMode.dstIn,
+            shaderCallback:(r)=>const LinearGradient(colors:[Colors.transparent,Colors.white,Colors.white],stops:[0,.28,1]).createShader(r),
+            child:Image.asset(path,fit:BoxFit.cover,
+              key:Key(founder?'sc:father-photo':'sc:president-photo'),
+              alignment:founder?const Alignment(-.35,-.84):const Alignment(.2,-.92)))));
+      }),
       Align(alignment:const Alignment(-.92,0),child:FractionallySizedBox(widthFactor:.48,
         child:FittedBox(fit:BoxFit.scaleDown,child:Column(mainAxisSize:MainAxisSize.min,children:[
           Text(title,style:const TextStyle(color:_gold,fontSize:23,fontWeight:FontWeight.bold)),
@@ -63,17 +70,52 @@ Widget _portrait(BuildContext context,bool founder) {
 
 class _Education extends StatelessWidget {
   const _Education();
+
   @override
-  Widget build(BuildContext context)=>const _ArchivePage(title:'تحصیلات و سوابق',children:[
-    Text('تحصیلات',style:TextStyle(color:_gold,fontSize:24)),
-    Text('دکترای زبان فرانسه (PhD)\nکارشناسی ارشد مدیریت کسب‌وکار (MBA)\nدانشگاه ولونگون در دبی\nUniversity of Wollongong in Dubai',style:TextStyle(color:Colors.white,fontSize:18,height:2)),
-    Divider(color:_gold,height:40),
-    Text('زبان‌ها و مدارک',style:TextStyle(color:_gold,fontSize:24)),
-    Text('فرانسه · دیپلم عالی زبان فرانسه (DALF C2)\nانگلیسی · آیلتس ۸٫۵\nعربی · مسلط',style:TextStyle(color:Colors.white,fontSize:18,height:2)),
-    Divider(color:_gold,height:40),
-    Text('فعالیت حرفه‌ای',style:TextStyle(color:_gold,fontSize:24)),
-    Text('دبی و فرانسه',style:TextStyle(color:Colors.white,fontSize:18,height:2)),
-  ]);
+  Widget build(BuildContext context)=>Scaffold(
+    backgroundColor:_jade,
+    appBar:AppBar(backgroundColor:_jade,foregroundColor:_gold,title:const Text('تحصیلات و سوابق')),
+    body:SafeArea(child:Directionality(textDirection:TextDirection.rtl,child:Center(
+      child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:660),child:ListView(
+        padding:const EdgeInsets.fromLTRB(19,12,19,36),children:const [
+          _Record(Icons.school_outlined,'تحصیلات',[
+            'دکترای زبان فرانسه (PhD)',
+            'کارشناسی ارشد مدیریت کسب‌وکار (MBA)\nدانشگاه ولونگون در دبی\nUniversity of Wollongong in Dubai',
+          ]),
+          _Record(Icons.language,'زبان‌ها و مدارک',[
+            'فرانسه · دیپلم عالی زبان فرانسه (DALF C2)',
+            'انگلیسی · آیلتس ۸٫۵',
+            'عربی · مسلط',
+          ]),
+          _Record(Icons.business_center_outlined,'سوابق حرفه‌ای',[
+            'ریاست کنسرسیوم سهند\nراهبری فعالیت‌های تجاری مجموعه و توسعهٔ شبکهٔ نمایندگی‌های برند سهند.',
+            'مالکیت و مدیریت رویال مال تبریز\nسرمایه‌گذاری و مدیریت بازسازی مجموعه در نصف‌راه تبریز، با تمرکز بر بهبود فضای خرید و گسترش خدمات رفاهی و تفریحی.',
+            'فعالیت‌های بین‌المللی\nدبی و فرانسه',
+          ]),
+        ]))))));
+}
+
+class _Record extends StatelessWidget {
+  const _Record(this.icon,this.title,this.lines);
+  final IconData icon;
+  final String title;
+  final List<String> lines;
+  @override
+  Widget build(BuildContext context)=>Container(
+    margin:const EdgeInsets.only(bottom:16),padding:const EdgeInsets.all(18),
+    decoration:BoxDecoration(border:Border.all(color:const Color(0x999D834C)),
+      borderRadius:BorderRadius.circular(20),gradient:const LinearGradient(
+      begin:Alignment.topRight,end:Alignment.bottomLeft,colors:[_panel,_jade])),
+    child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      Row(children:[Icon(icon,color:_gold),const SizedBox(width:10),Expanded(child:Text(title,
+        style:const TextStyle(color:_gold,fontSize:21,fontWeight:FontWeight.bold)))]),
+      for(final line in lines)...[
+        const Divider(height:25,color:Color(0x556F633E)),
+        Text(line.split('\n').first,style:const TextStyle(color:Color(0xFFFFF3DB),fontSize:17,height:1.75,fontWeight:FontWeight.w600)),
+        for(final detail in line.split('\n').skip(1))
+          Text(detail,textAlign:TextAlign.right,style:const TextStyle(color:Color(0xFFCEE0D7),fontSize:16,height:1.85)),
+      ],
+    ]));
 }
 
 Widget _row(IconData icon,String title,VoidCallback tap,{Key? key})=>Container(
