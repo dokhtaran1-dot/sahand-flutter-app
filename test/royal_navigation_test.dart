@@ -71,13 +71,11 @@ void main() {
     expect(guest, isNot(contains('rv_real_')));
     expect(guest, contains('InteractiveViewer'));
   });
-  test('Heritage cover uses exact supplied portraits and approved gala artwork', () {
-    final source = File('lib/src/heritage_page.dart').readAsStringSync();
-    for (final name in ['heritage_gala_approved.png', 'heritage_founder_original.webp', 'heritage_president_original.webp']) {
-      expect(File('assets/image/$name').lengthSync(), greaterThan(100000));
-      expect(source, contains(name));
+  test('Public archive excludes personal pages', () {
+    final source=File('lib/src/heritage_page.dart').readAsStringSync();
+    for(final value in ['_Reader','PresidentPage','_FatherPage','volumes.json','_OriginalPortrait','گالری شخصی']) {
+      expect(source, isNot(contains(value)));
     }
-    expect(source, contains('class _OriginalPortrait'));
   });
   test('All seven circular portal targets map to the original sections', () {
     final source = File('lib/src/home_page.dart').readAsStringSync();
@@ -122,15 +120,15 @@ void main() {
     await tester.tap(find.byKey(const Key('orb:SC')));
     await tester.pumpAndSettle();
     expect(find.byType(HeritagePage), findsOneWidget);
-    await loadImages(tester, tester.element(find.byType(HeritagePage)), ['assets/image/heritage_gala_approved.png']);
+    await loadImages(tester, tester.element(find.byType(HeritagePage)), ['assets/heritage/factory.webp']);
     expect(tester.getRect(find.byKey(const Key('heritage:full-viewport'))).height, closeTo(844, .01));
     expect(find.descendant(of: find.byType(HeritagePage), matching: find.byType(Scrollable)), findsNothing);
-    final president = find.byKey(const ValueKey('heritage:target:President'));
-    expect(president, findsOneWidget);
-    await tester.ensureVisible(president);
-    await tester.tap(president);
+    final history = find.byKey(const Key('sc:history'));
+    expect(history, findsOneWidget);
+    await tester.ensureVisible(history);
+    await tester.tap(history);
     await tester.pumpAndSettle();
-    expect(find.byType(PresidentPage), findsOneWidget);
+    expect(find.text('تاریخچهٔ سهند'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets('Home and Heritage fill tall and wide Fold viewports even with Android insets', (tester) async {
@@ -220,3 +218,4 @@ void main() {
   });
 
 }
+

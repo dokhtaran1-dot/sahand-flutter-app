@@ -1,7 +1,7 @@
-name: Royal One 1.0.61 offline release preparation
+name: Royal One 1.0.62 offline release preparation
 on:
   push:
-    branches: [release/royal-one-1.0.61-offline-signing]
+    branches: [release/royal-one-1.0.62-offline-signing]
 permissions:
   contents: read
 jobs:
@@ -23,8 +23,10 @@ jobs:
         with:
           flutter-version: '3.24.5'
 
-      - name: Prepare archive illustration slot
-        run: cp assets/image/R1_sc_owner_logo.webp assets/heritage/factory.jpg
+      - name: Prepare the public archive
+        run: |
+          base64 -d tooling/factory.webp.b64 > assets/heritage/factory.webp
+          rm -f assets/image/heritage_*.webp assets/image/heritage_gala_approved.png assets/image/royal_heritage_sahand_consortium_legacy.png assets/heritage/volumes.json
 
       - name: Install Royal 1 launcher icon
         run: |
@@ -164,11 +166,26 @@ jobs:
           set -eu
           sed -i '/signingConfig = signingConfigs.getByName/c\            signingConfig = null' android/app/build.gradle.kts
           sed -i 's/"ROYAL 1"/"ROYAL ONE"/g' android/app/build.gradle.kts
-          flutter build apk --release --target-platform android-arm,android-arm64 --build-name 1.0.61 --build-number 63 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
-      - name: Stage unsigned base for offline assembly
+          flutter build apk --release --target-platform android-arm,android-arm64 --build-name 1.0.62 --build-number 64 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
+      - name: Stage release for signing
         uses: actions/upload-artifact@v4
         with:
-          name: Royal-One-1.0.61-unsigned-base
+          name: Royal-One-1.0.62-unsigned
           path: build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 14
+
+      - name: Build separately installable SC preview
+        env:
+          ROYAL_ONE_PREVIEW: "true"
+          RV_IMPERIAL_WHATSAPP: ${{ secrets.RV_IMPERIAL_WHATSAPP }}
+        run: |
+          git restore android/app/build.gradle.kts
+          sed -i 's/applicationIdSuffix = ".preview"/applicationIdSuffix = ".preview.sc62"/; s/ROYAL 1 Preview/ROYAL ONE SC 62/' android/app/build.gradle.kts
+          flutter build apk --release --target-platform android-arm64 --build-name 1.0.62 --build-number 64 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
+      - name: Upload preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: Royal-One-SC-1.0.62-TEST
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
