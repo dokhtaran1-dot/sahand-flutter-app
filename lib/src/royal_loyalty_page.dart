@@ -6,10 +6,11 @@ import 'royal_club_membership_page.dart';
 class RoyalLoyaltyPage extends StatefulWidget {
   const RoyalLoyaltyPage({super.key});
   static const int discountPercent = 10;
-  static const packs = <(String, int, int)>[
+  static const packs = <(String, int?, int?)>[
     ('SILVER', 59000, 5),
     ('GOLD', 119000, 10),
     ('BLACK VIP', 229000, 20),
+    ('DIAMOND', null, null),
   ];
   static int memberPrice(int amount) => amount * (100 - discountPercent) ~/ 100;
   static String money(int amount) {
@@ -37,7 +38,7 @@ class _RoyalLoyaltyPageState extends State<RoyalLoyaltyPage> {
     body: SafeArea(child: LayoutBuilder(builder: (context, box) {
       final wide = box.maxWidth > 640 && box.maxWidth > box.maxHeight;
       return Center(child: FittedBox(fit: BoxFit.contain,
-        child: SizedBox(width: wide ? 780 : 400, height: wide ? 540 : 680,
+        child: SizedBox(width: wide ? 920 : 400, height: wide ? 600 : 820,
           child: Padding(padding: const EdgeInsets.all(14), child: Column(children: [
             const _StoreHeader(),
             const SizedBox(height: 12),
@@ -143,17 +144,18 @@ class _PackCard extends StatelessWidget {
   final int index;
   final bool wide;
   const _PackCard({required this.index, required this.wide});
-  static const accents = [Color(0xFFDCE7E8),Color(0xFFF0CB73),Color(0xFFE9CB8D)];
+  static const accents = [Color(0xFFDCE7E8),Color(0xFFF0CB73),Color(0xFFE9CB8D),Color(0xFFB7F1FF)];
   static const palettes = [
     [Color(0xFF44585B),Color(0xFF16272B),Color(0xFF0A1114)],
     [Color(0xFF584016),Color(0xFF292009),Color(0xFF120D04)],
     [Color(0xFF27282D),Color(0xFF08090C),Color(0xFF17140D)],
+    [Color(0xFF19547A),Color(0xFF071831),Color(0xFF113754)],
   ];
   @override
   Widget build(BuildContext context) {
     final pack = RoyalLoyaltyPage.packs[index];
     final accent = accents[index];
-    final icon = [Icons.confirmation_number_outlined,Icons.workspace_premium_outlined,Icons.diamond_outlined][index];
+    final icon = [Icons.confirmation_number_outlined,Icons.workspace_premium_outlined,Icons.diamond_outlined,Icons.diamond_rounded][index];
     final identity = Column(mainAxisAlignment:MainAxisAlignment.center,children:[
       RcLuxuryEmblem(icon:icon,size:wide?90:58,accent:accent),
       const SizedBox(height:5),
@@ -161,21 +163,24 @@ class _PackCard extends StatelessWidget {
         color:accent,fontFamily:'serif',fontSize:16,fontWeight:FontWeight.w700,letterSpacing:1.4))),
       Text('ROYAL EDITION',style:TextStyle(color:accent.withOpacity(.85),fontSize:7,letterSpacing:1.1)),
     ]);
-    final prices=Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.end,children:[
+    final prices=pack.$2==null ? Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.end,children:[
+      Text('به‌زودی',style:TextStyle(color:accent,fontSize:19,fontWeight:FontWeight.bold)),
+      const Text('بستهٔ تیکت الماس',textDirection:TextDirection.rtl,style:TextStyle(color:Colors.white70,fontSize:13)),
+    ]) : Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.end,children:[
       Row(mainAxisAlignment:MainAxisAlignment.end,children:[
         Text('تیکت سرگرمی',style:TextStyle(color:accent,fontSize:10,letterSpacing:.8)),
         const SizedBox(width:7),
-        Text(RoyalLoyaltyPage.money(pack.$3),style:TextStyle(color:accent,fontFamily:'serif',fontSize:28,fontWeight:FontWeight.w800,height:1)),
+        Text(RoyalLoyaltyPage.money(pack.$3!),style:TextStyle(color:accent,fontFamily:'serif',fontSize:28,fontWeight:FontWeight.w800,height:1)),
       ]),
       const SizedBox(height:4),
-      Text('قیمت عادی: ${RoyalLoyaltyPage.money(pack.$2)} تومان',textDirection:TextDirection.rtl,
+      Text('قیمت عادی: ${RoyalLoyaltyPage.money(pack.$2!)} تومان',textDirection:TextDirection.rtl,
         style:const TextStyle(color:Colors.white70,fontSize:11)),
       const SizedBox(height:4),
       Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:5),
         decoration:BoxDecoration(borderRadius:BorderRadius.circular(7),
           gradient:LinearGradient(colors:[accent.withOpacity(.18),const Color(0x88000000)]),
           border:Border.all(color:accent.withOpacity(.5),width:.7)),
-        child:Text('اعضا: ${RoyalLoyaltyPage.money(RoyalLoyaltyPage.memberPrice(pack.$2))} تومان',
+        child:Text('اعضا: ${RoyalLoyaltyPage.money(RoyalLoyaltyPage.memberPrice(pack.$2!))} تومان',
           textDirection:TextDirection.rtl,style:TextStyle(color:accent,fontSize:14,fontWeight:FontWeight.w800))),
     ]);
     return CustomPaint(foregroundPainter:RcJewelledFrame(metal:accent),
@@ -217,3 +222,4 @@ class RoyalLoyaltyLink extends StatelessWidget {
     ),
   );
 }
+
