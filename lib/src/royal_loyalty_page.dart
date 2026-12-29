@@ -194,13 +194,13 @@ class _PackCard extends StatelessWidget {
           const CustomPaint(painter:RcMarblePainter()),
           Padding(padding:const EdgeInsets.all(12),
             child:wide?Column(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
-              identity,Divider(color:accent.withOpacity(.55)),prices,
+              Flexible(child:FittedBox(fit:BoxFit.scaleDown,child:SizedBox(width:186,child:identity))),Divider(color:accent.withOpacity(.55)),Flexible(child:FittedBox(fit:BoxFit.scaleDown,child:SizedBox(width:186,child:prices))),
             ]):Row(children:[
-              SizedBox(width:96,child:identity),
+              SizedBox(width:96,child:FittedBox(fit:BoxFit.scaleDown,child:SizedBox(width:96,child:identity))),
               Container(width:1,height:70,decoration:BoxDecoration(gradient:LinearGradient(
                 begin:Alignment.topCenter,end:Alignment.bottomCenter,
                 colors:[Colors.transparent,accent,Colors.transparent]))),
-              const SizedBox(width:10),Expanded(child:prices),
+              const SizedBox(width:10),Expanded(child:FittedBox(fit:BoxFit.scaleDown,alignment:Alignment.centerRight,child:SizedBox(width:241,child:prices))),
             ])),
         ])),
       ),
