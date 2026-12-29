@@ -66,7 +66,7 @@ class _Education extends StatelessWidget {
   @override
   Widget build(BuildContext context)=>const _ArchivePage(title:'تحصیلات و سوابق',children:[
     Text('تحصیلات',style:TextStyle(color:_gold,fontSize:24)),
-    Text('دکترای زبان فرانسه (PhD)\nکارشناسی ارشد مدیریت کسب‌وکار (MBA)\nدانشگاه ولونگون در دبی',style:TextStyle(color:Colors.white,fontSize:18,height:2)),
+    Text('دکترای زبان فرانسه (PhD)\nکارشناسی ارشد مدیریت کسب‌وکار (MBA)\nدانشگاه ولونگون در دبی\nUniversity of Wollongong in Dubai',style:TextStyle(color:Colors.white,fontSize:18,height:2)),
     Divider(color:_gold,height:40),
     Text('زبان‌ها و مدارک',style:TextStyle(color:_gold,fontSize:24)),
     Text('فرانسه · دیپلم عالی زبان فرانسه (DALF C2)\nانگلیسی · آیلتس ۸٫۵\nعربی · مسلط',style:TextStyle(color:Colors.white,fontSize:18,height:2)),
@@ -116,7 +116,7 @@ class ManuscriptIndexPage extends StatelessWidget {
   Widget build(BuildContext context) => _ArchivePage(title: 'فلسفه مدیریت مرگ', children: [
     const Text('اثر ۰۱ / فلسفه مدیریت مرگ', style: TextStyle(color: _gold, fontSize: 24)),
     const SizedBox(height: 8),
-    const Text('از فروپاشی تا احیا\nنظریه شخصی در تجارت و زندگی\nبه قلم رئیس کنسرسیوم', style: TextStyle(color: Colors.white70, height: 2, fontSize: 17)),
+    const Text('از فروپاشی تا احیا\nنظریه شخصی در تجارت و زندگی\nبه قلم حامد صفر', style: TextStyle(color: Colors.white70, height: 2, fontSize: 17)),
     const SizedBox(height: 18),
     _ArchiveTile(icon: Icons.auto_stories_outlined, title: 'مطالعه دست‌نوشته کامل', subtitle: 'Read manuscript · ۹ فصل', onTap: () => _open(context, const PhilosophyBookPage())),
     const Divider(height: 35, color: _gold),
