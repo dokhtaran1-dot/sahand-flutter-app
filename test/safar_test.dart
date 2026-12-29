@@ -5,14 +5,22 @@ import 'package:sahand_consortium/src/heritage_page.dart';
 void main(){
  testWidgets('Only the four requested archive options are shown', (tester) async {
    await tester.pumpWidget(const MaterialApp(home:HeritagePage()));
-   expect(find.byType(ListTile),findsNWidgets(3));
+   expect(find.byType(ListTile),findsNWidgets(2));
    expect(find.byKey(const Key('sc:history')),findsOneWidget);
    expect(find.text('فلسفه مدیریت مرگ'),findsOneWidget);
    expect(find.text('مجموعه اشعار'),findsOneWidget);
-   await tester.tap(find.text('تحصیلات'));
+   await tester.tap(find.text('تحصیلات و سوابق'));
    await tester.pumpAndSettle();
-   expect(find.text('MBA'),findsOneWidget);
-   expect(find.text('DALF C2'),findsOneWidget);
+   expect(find.textContaining('MBA'),findsOneWidget);
+   expect(find.textContaining('DALF C2'),findsOneWidget);
+   expect(find.textContaining('آیلتس ۸٫۵'),findsOneWidget);
+   await tester.pageBack();
+   await tester.pumpAndSettle();
+   await tester.tap(find.byKey(const Key('sc:book')));
+   await tester.pumpAndSettle();
+   expect(find.byType(ManuscriptIndexPage),findsOneWidget);
+   expect(ManuscriptIndexPage.chapters.length,9);
    expect(tester.takeException(),isNull);
  });
 }
+

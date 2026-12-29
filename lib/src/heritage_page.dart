@@ -26,32 +26,53 @@ class HeritagePage extends StatelessWidget {
                 const SizedBox(height:8),
                 const Text('کنسرسیوم سهند',style:TextStyle(fontSize:19,color:Colors.white)),
               ])))),
-              Expanded(flex:6,child:Padding(padding:const EdgeInsets.symmetric(vertical:10),
-                child:Container(decoration:BoxDecoration(gradient:_metal,borderRadius:BorderRadius.circular(22)),
-                  padding:const EdgeInsets.all(2),child:ClipRRect(borderRadius:BorderRadius.circular(20),child:Stack(fit:StackFit.expand,children:[
-                    Image.asset('assets/heritage/factory.webp',fit:BoxFit.cover),
-                    const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.transparent,Color(0xe500150f)],stops:[.26,1]))),
-                    const Align(alignment:Alignment.bottomCenter,child:Padding(padding:EdgeInsets.all(12),child:FittedBox(fit:BoxFit.scaleDown,child:Text('تاریخچهٔ سهند از ۱۳۵۱',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.bold))))),
-                    Material(color:Colors.transparent,child:InkWell(key:const Key('sc:history'),onTap:()=>_open(context,const _Origins()),child:Semantics(button:true,label:'تاریخچهٔ سهند از ۱۳۵۱'))),
-                  ]))))),
-              Expanded(flex:6,child:FittedBox(fit:BoxFit.contain,child:SizedBox(width:340,child:Column(mainAxisSize:MainAxisSize.min,children:[
-                _row(Icons.school_outlined,'تحصیلات',()=>_open(context,const _Education())),
-                _row(Icons.auto_stories_outlined,'فلسفه مدیریت مرگ',()=>_open(context,const ManuscriptIndexPage())),
+              Expanded(flex:5,child:_portrait(context,true)),
+              const SizedBox(height:10),
+              Expanded(flex:5,child:_portrait(context,false)),
+              Expanded(flex:4,child:FittedBox(fit:BoxFit.contain,child:SizedBox(width:340,child:Column(mainAxisSize:MainAxisSize.min,children:[
+                _row(Icons.school_outlined,'تحصیلات و سوابق',()=>_open(context,const _Education())),
                 _row(Icons.edit_note,'مجموعه اشعار',()=>_open(context,const PoetryIndexPage())),
               ])))),
             ]))))),
         const Positioned(left:15,top:15,child:BackButton(color:_gold)),
       ])))));
 }
+Widget _portrait(BuildContext context,bool founder) {
+  final title=founder?'تاریخچهٔ سهند از ۱۳۵۱':'فلسفه مدیریت مرگ';
+  final path=founder?'assets/image/heritage_founder_original.webp':'assets/image/heritage_president_original.webp';
+  return Container(
+    padding:const EdgeInsets.all(2),
+    decoration:BoxDecoration(gradient:_metal,borderRadius:BorderRadius.circular(22)),
+    child:ClipRRect(borderRadius:BorderRadius.circular(20),child:Stack(fit:StackFit.expand,children:[
+      const ColoredBox(color:_jade),
+      Align(alignment:Alignment.centerRight,child:FractionallySizedBox(widthFactor:.62,heightFactor:1,
+        child:Image.asset(path,fit:BoxFit.cover,alignment:const Alignment(0,-.55)))),
+      const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(colors:[_jade,_jade,Colors.transparent],stops:[0,.38,.62]))),
+      Align(alignment:const Alignment(-.92,0),child:FractionallySizedBox(widthFactor:.48,
+        child:FittedBox(fit:BoxFit.scaleDown,child:Column(mainAxisSize:MainAxisSize.min,children:[
+          Text(title,style:const TextStyle(color:_gold,fontSize:23,fontWeight:FontWeight.bold)),
+          Container(height:1,width:100,color:_gold,margin:const EdgeInsets.symmetric(vertical:10)),
+          Text(founder?'میراث سهند':'از فروپاشی تا احیا · ۹ فصل',style:const TextStyle(fontSize:16,color:Colors.white)),
+          const Icon(Icons.chevron_left,color:_gold),
+        ])))),
+      Material(color:Colors.transparent,child:InkWell(key:Key(founder?'sc:history':'sc:book'),
+        onTap:()=>_open(context,founder?const _Origins():const ManuscriptIndexPage()),
+        child:Semantics(button:true,label:title))),
+    ])));
+}
+
 class _Education extends StatelessWidget {
   const _Education();
   @override
-  Widget build(BuildContext context)=>const _ArchivePage(title:'تحصیلات',children:[
-    Text('MBA',style:TextStyle(color:_gold,fontSize:28)),
-    Text('کارشناسی ارشد مدیریت کسب‌وکار\nدانشگاه ولونگون در دبی',style:TextStyle(color:Colors.white,fontSize:19,height:2)),
-    Divider(color:_gold,height:48),
-    Text('DALF C2',style:TextStyle(color:_gold,fontSize:28)),
-    Text('دیپلم عالی زبان فرانسه',style:TextStyle(color:Colors.white,fontSize:19,height:2)),
+  Widget build(BuildContext context)=>const _ArchivePage(title:'تحصیلات و سوابق',children:[
+    Text('تحصیلات',style:TextStyle(color:_gold,fontSize:24)),
+    Text('دکترای زبان فرانسه (PhD)\nکارشناسی ارشد مدیریت کسب‌وکار (MBA)\nدانشگاه ولونگون در دبی',style:TextStyle(color:Colors.white,fontSize:18,height:2)),
+    Divider(color:_gold,height:40),
+    Text('زبان‌ها و مدارک',style:TextStyle(color:_gold,fontSize:24)),
+    Text('فرانسه · دیپلم عالی زبان فرانسه (DALF C2)\nانگلیسی · آیلتس ۸٫۵\nعربی · مسلط',style:TextStyle(color:Colors.white,fontSize:18,height:2)),
+    Divider(color:_gold,height:40),
+    Text('فعالیت حرفه‌ای',style:TextStyle(color:_gold,fontSize:24)),
+    Text('دبی و فرانسه',style:TextStyle(color:Colors.white,fontSize:18,height:2)),
   ]);
 }
 
@@ -252,3 +273,4 @@ class _Origins extends StatelessWidget {
           const Text('کارخانهٔ صنایع غذایی سهند در گذر سال‌ها به کنسرسیوم سهند تبدیل شد. امروز ده شاخهٔ این مجموعه، از صنایع غذایی و کشاورزی تا ساخت‌وساز، تجارت و مهمان‌نوازی، ادامهٔ همان راه‌اند.',style:TextStyle(color:Colors.white,fontSize:17,height:2)),
         ])))))));
 }
+

@@ -120,7 +120,7 @@ void main() {
     await tester.tap(find.byKey(const Key('orb:SC')));
     await tester.pumpAndSettle();
     expect(find.byType(HeritagePage), findsOneWidget);
-    await loadImages(tester, tester.element(find.byType(HeritagePage)), ['assets/heritage/factory.webp']);
+    await loadImages(tester, tester.element(find.byType(HeritagePage)), ['assets/heritage/factory.webp','assets/image/heritage_founder_original.webp','assets/image/heritage_president_original.webp']);
     expect(tester.getRect(find.byKey(const Key('heritage:full-viewport'))).height, closeTo(844, .01));
     expect(find.descendant(of: find.byType(HeritagePage), matching: find.byType(Scrollable)), findsNothing);
     final history = find.byKey(const Key('sc:history'));
@@ -218,4 +218,5 @@ void main() {
   });
 
 }
+
 
