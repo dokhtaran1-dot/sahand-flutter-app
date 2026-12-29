@@ -120,15 +120,17 @@ void main() {
     await tester.tap(find.byKey(const Key('orb:SC')));
     await tester.pumpAndSettle();
     expect(find.byType(HeritagePage), findsOneWidget);
-    await loadImages(tester, tester.element(find.byType(HeritagePage)), ['assets/heritage/factory.webp','assets/image/heritage_founder_original.webp','assets/image/heritage_president_original.webp']);
+    await loadImages(tester, tester.element(find.byType(HeritagePage)), ['assets/image/R1_sc_owner_logo.webp']);
     expect(tester.getRect(find.byKey(const Key('heritage:full-viewport'))).height, closeTo(844, .01));
-    expect(find.descendant(of: find.byType(HeritagePage), matching: find.byType(Scrollable)), findsNothing);
-    final history = find.byKey(const Key('sc:history'));
-    expect(history, findsOneWidget);
-    await tester.ensureVisible(history);
-    await tester.tap(history);
+    final scroll = tester.state<ScrollableState>(find.descendant(
+      of: find.byType(HeritagePage), matching: find.byType(Scrollable)));
+    expect(scroll.position.maxScrollExtent, 0);
+    expect(find.byKey(const Key('sc:history')), findsNothing);
+    expect(find.text('CONTACT US'), findsOneWidget);
+    expect(find.text('hamed@sahand-consortium.com').hitTestable(), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.text('تاریخچهٔ سهند'), findsOneWidget);
+    expect(find.byType(HomePage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets('Home and Heritage fill tall and wide Fold viewports even with Android insets', (tester) async {
