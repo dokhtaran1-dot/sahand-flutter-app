@@ -13,7 +13,7 @@ Future<void> main() async {
   // launching. Authentication remains active whenever initialization succeeds.
   if (url.isNotEmpty && anonKey.isNotEmpty) {
     try {
-      await Supabase.initialize(url: url, anonKey: anonKey);
+      await Supabase.initialize(url: url, anonKey: anonKey).timeout(const Duration(seconds: 4));
     } catch (error, stackTrace) {
       debugPrint('Royal One: Supabase initialization failed: $error');
       debugPrintStack(stackTrace: stackTrace);
@@ -21,7 +21,7 @@ Future<void> main() async {
     }
   }
   try {
-    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge).timeout(const Duration(seconds: 1));
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       systemNavigationBarColor: Colors.transparent,
@@ -67,3 +67,4 @@ class _EntryGateState extends State<_EntryGate> {
     return WelcomePage(onEnter: () => setState(() => entered = true));
   }
 }
+

@@ -27,7 +27,7 @@ void main() {
     expect(source.contains("longitude + turn"), isTrue);
     expect(source.contains("const Duration(seconds: 8)"), isTrue);
     expect(source.contains("math.sin(hover.value"), isTrue);
-    expect(source.contains("const _VerticalSpinningSc(left: 367, top: 755, size: 260)"), isTrue);
+    expect(source.contains("_VerticalSpinningSc(left:0,top:0,size:260)"), isTrue);
     expect(source.contains("const _ApprovedScGlint(left:"), isFalse);
     expect(source.contains("R1_home_palace_live.png"), isTrue);
   });
@@ -127,7 +127,7 @@ void main() {
     expect(scroll.position.maxScrollExtent, 0);
     expect(find.byKey(const Key('sc:history')), findsNothing);
     expect(find.text('CONTACT US'), findsOneWidget);
-    expect(find.text('hamed@sahand-consortium.com').hitTestable(), findsOneWidget);
+    expect(find.textContaining('hamed@'), findsNothing);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.byType(HomePage), findsOneWidget);
@@ -146,6 +146,19 @@ void main() {
             viewPadding: const EdgeInsets.only(top: 28, bottom: 24)), child: child!),
           home: heritage ? const HeritagePage() : const HomePage()));
         await tester.pump();
+        if (!heritage) {
+          final orbs = <Rect>[];
+          for (final id in ['RM','RC','RV','SC','RE','RS','RH']) {
+            final rect = tester.getRect(find.byKey(Key('orb:$id')));
+            expect(rect.width, closeTo(rect.height,.01));
+            expect(rect.top, greaterThanOrEqualTo(28));
+            expect(rect.bottom, lessThanOrEqualTo(size.height-24));
+            expect(rect.left, greaterThanOrEqualTo(0));
+            expect(rect.right, lessThanOrEqualTo(size.width));
+            expect(orbs.any((other)=>other.overlaps(rect)), isFalse);
+            orbs.add(rect);
+          }
+        }
         final canvas = find.byKey(Key(heritage ? 'heritage:full-viewport' : 'home:full-viewport'));
         expect(canvas, findsOneWidget);
         final rect = tester.getRect(canvas);
@@ -220,5 +233,6 @@ void main() {
   });
 
 }
+
 
 

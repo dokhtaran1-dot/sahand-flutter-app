@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'royal_loyalty_page.dart';
-import 'royal_club_style.dart';
+
 import 'royal_mall_page.dart';
 import 'royal_village_page.dart';
 import 'royal_club_game_page.dart';
@@ -15,8 +15,8 @@ import 'heritage_page.dart';
 import 'royal_club_profile_page.dart';
 import 'sc_crystal_clock.dart';
 
-/// Approved artwork is retained verbatim. The viewport excludes only the
-/// captured phone system bars; all controls share the artwork coordinate space.
+/// Responsive portal layout using the approved artwork.
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
   @override
@@ -25,7 +25,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   static const art = 'assets/image/R1_home_palace_live.png';
-  static const width = 998.0, height = 1576.0;
+
   String language = 'FA';
   final pages = const <Widget>[
     RoyalMallPage(), RoyalClubGamePage(), RoyalVillagePage(),
@@ -42,7 +42,7 @@ class _HomePageState extends State<HomePage> {
     context: context, backgroundColor: const Color(0xFF071711),
     builder: (sheet) => SafeArea(child: SingleChildScrollView(child: Column(
       mainAxisSize: MainAxisSize.min, children: [
-        const Padding(padding: EdgeInsets.all(16), child: Text('ROYAL ONE · 1.0.60', style: TextStyle(color: Color(0xFFE7C77D), letterSpacing: 3))),
+        const Padding(padding: EdgeInsets.all(16), child: Text('ROYAL ONE · 1.0.68', style: TextStyle(color: Color(0xFFE7C77D), letterSpacing: 3))),
         const RoyalLoyaltyLink(),
         for (var i = 0; i < pages.length; i++) ListTile(
           title: Text(names[language]![i]), trailing: const Icon(Icons.chevron_right, color: Color(0xFFE7C77D)),
@@ -61,52 +61,44 @@ class _HomePageState extends State<HomePage> {
     ])),
   );
 
-  Widget zone(double x, double y, double w, double h, String label, VoidCallback tap, {bool glow = false, double radius = 24}) => Positioned(
-    left: x, top: y, width: w, height: h,
-    child: RoyalTouchTarget(label: label, onTap: tap, glow: glow, radius: radius),
-  );
-
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFF030B08),
-    body: DecoratedBox(
-      decoration: const BoxDecoration(gradient: LinearGradient(
-        begin: Alignment.topCenter, end: Alignment.bottomCenter,
-        colors: [Color(0xFF020A07), Color(0xFF063923), Color(0xFF031C12), Color(0xFF010906)],
-      )),
-      child: RcArtworkViewport(
-      key: const Key('home:full-viewport'), artWidth: width, artHeight: height,
-      fitScreen: true,
-      child: ClipRect(child: Stack(children: [
-        const Positioned.fill(child: Image(image: AssetImage(art),
-          fit: BoxFit.fill, filterQuality: FilterQuality.high, excludeFromSemantics: true)),
-        const _VerticalSpinningSc(left: 367, top: 755, size: 260),
-        _OrbPortal(label: 'RM', left: 40, top: 490, size: 270, phase: 0.0, onTap: () => open(0)),
-        _OrbPortal(label: 'RC', left: 307, top: 390, size: 382, phase: 0.14, onTap: () => open(1)),
-        _OrbPortal(label: 'RV', left: 687, top: 490, size: 270, phase: 0.28, onTap: () => open(2)),
-        _OrbPortal(label: 'SC', left: 374, top: 762, size: 246, phase: 0.42, onTap: () => open(6)),
-        _OrbPortal(label: 'RE', left: 106, top: 1058, size: 208, phase: 0.56, onTap: () => open(3)),
-        _OrbPortal(label: 'RS', left: 392, top: 1058, size: 208, phase: 0.70, onTap: () => open(4)),
-        _OrbPortal(label: 'RH', left: 679, top: 1058, size: 208, phase: 0.84, onTap: () => open(5)),
-        Positioned(left: 751, top: 75, width: 213, height: 52,
-          child: OutlinedButton.icon(onPressed: languages,
-            style: OutlinedButton.styleFrom(backgroundColor: const Color(0xCC03160E),
-              foregroundColor: const Color(0xFFFFDC91), side: const BorderSide(color: Color(0xFFE7C77D))),
-            icon: const Icon(Icons.language, size: 26), label: Text(language, style: const TextStyle(fontSize: 24)))),
-        Positioned(left: 30, top: 75, width: 65, height: 65,
-          child: IconButton(tooltip: 'Menu', onPressed: menu,
-            icon: const Icon(Icons.menu, color: Color(0xFFFFDC91), size: 43))),
-        zone(28, 1415, 185, 124, 'Home', () {}),
-        Positioned(left: 226, top: 1433, width: 174, height: 89,
-          child: _HomeStoreLink(key: const Key('home:riyal-store'),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const RoyalLoyaltyPage())))),
-        zone(403, 1415, 188, 124, 'Royal Club', () => open(1)),
-        zone(593, 1415, 188, 124, 'Reservations', () => open(2)),
-        zone(782, 1415, 185, 124, 'Profile', () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const RoyalClubProfilePage()))),
-      ])),
-    )),
+    backgroundColor: const Color(0xFF020F0D),
+    body: SizedBox.expand(key: const Key('home:full-viewport'),
+      child: DecoratedBox(decoration: const BoxDecoration(gradient: RadialGradient(
+        colors:[Color(0xFF0C513C),Color(0xFF04291F),Color(0xFF010D0B)],radius:.77)),
+        child: SafeArea(child: LayoutBuilder(builder:(context,box){
+          final w=box.maxWidth, h=box.maxHeight;
+          final bar=math.min(62.0,h*.15);
+          final d=math.min(w*.287,(h-2*bar)/3.60);
+          final gap=math.min(w*.332,d*1.27);
+          final dy=(h-2*bar-d*1.06)*.45;
+          final x=w/2,y=h/2;
+          const gold=Color(0xFFEBC77B);
+          return Stack(key:const ValueKey('royal:fit-art'),fit:StackFit.expand,children:[
+            Positioned(top:0,left:4,right:4,height:bar,child:Row(children:[
+              IconButton(tooltip:'Menu',onPressed:menu,icon:const Icon(Icons.menu,color:gold)),
+              const Expanded(child:Center(child:FittedBox(child:Text('ROYAL ONE',style:TextStyle(
+                fontFamily:'serif',fontSize:23,letterSpacing:4,color:gold))))),
+              TextButton(onPressed:languages,child:Text(language,style:const TextStyle(color:gold))),
+            ])),
+            _OrbPortal(label: 'RM', center:Offset(x-gap,y-dy), size:d*.94, crop:const Rect.fromLTWH(40,490,270,270), onTap: () => open(0)),
+            _OrbPortal(label: 'RC', center:Offset(x,y-dy), size:d*1.06, crop:const Rect.fromLTWH(307,390,382,382), onTap: () => open(1)),
+            _OrbPortal(label: 'RV', center:Offset(x+gap,y-dy), size:d*.94, crop:const Rect.fromLTWH(687,490,270,270), onTap: () => open(2)),
+            _OrbPortal(label: 'SC', center:Offset(x,y), size:d*1.18, onTap: () => open(6)),
+            _OrbPortal(label: 'RE', center:Offset(x-gap,y+dy), size:d*.94, crop:const Rect.fromLTWH(106,1058,208,208), onTap: () => open(3)),
+            _OrbPortal(label: 'RS', center:Offset(x,y+dy), size:d*.94, crop:const Rect.fromLTWH(392,1058,208,208), onTap: () => open(4)),
+            _OrbPortal(label: 'RH', center:Offset(x+gap,y+dy), size:d*.94, crop:const Rect.fromLTWH(679,1058,208,208), onTap: () => open(5)),
+            Positioned(bottom:0,left:0,right:0,height:bar,child:Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:[
+              IconButton(tooltip:'Home',onPressed:()=>Navigator.popUntil(context,(r)=>r.isFirst),icon:const Icon(Icons.home,color:gold)),
+              IconButton(key:const Key('home:riyal-store'),tooltip:'Store',onPressed:()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>const RoyalLoyaltyPage())),icon:const Icon(Icons.diamond_outlined,color:gold)),
+              IconButton(tooltip:'Royal Club',onPressed:()=>open(1),icon:const Icon(Icons.workspace_premium_outlined,color:gold)),
+              IconButton(tooltip:'Reservations',onPressed:()=>open(2),icon:const Icon(Icons.calendar_month_outlined,color:gold)),
+              IconButton(tooltip:'Profile',onPressed:()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>const RoyalClubProfilePage())),icon:const Icon(Icons.person_outline,color:gold)),
+            ])),
+          ]);
+        }))),
+    ),
   );
 }
 
@@ -143,22 +135,43 @@ class _RoyalTouchTargetState extends State<RoyalTouchTarget> with SingleTickerPr
 }
 
 
-/// Only an invisible circular tap region and a tiny 22-second moving rim glint.
-/// The seven spheres and their text are preserved in the approved image.
+/// Each portal clips its own area of the palace artwork.
+/// The clock uses the live sphere instead of a static crop.
 class _OrbPortal extends StatelessWidget {
   final String label;
-  final double left, top, size, phase;
+  final Offset center;
+  final double size;
+  final Rect? crop;
   final VoidCallback onTap;
-  const _OrbPortal({required this.label, required this.left, required this.top,
-    required this.size, required this.phase, required this.onTap});
+  const _OrbPortal({required this.label,required this.center,required this.size,required this.onTap,this.crop});
   @override
-  Widget build(BuildContext context) => Positioned(
-    key: Key('orb:' + label), left: left, top: top, width: size, height: size,
-    child: Semantics(button: true, label: label, child: GestureDetector(
-      behavior: HitTestBehavior.opaque, onTap: onTap,
-      child: const SizedBox.expand(),
-    )),
-  );
+  Widget build(BuildContext context) {
+    final rect=crop;
+    return Positioned.fromRect(key:Key('orb:$label'),rect:Rect.fromCenter(center:center,width:size,height:size),
+      child:Semantics(button:true,label:label,child:GestureDetector(
+        behavior:HitTestBehavior.opaque,onTap:onTap,
+        child:DecoratedBox(decoration:const BoxDecoration(shape:BoxShape.circle,
+          boxShadow:[BoxShadow(color:Color(0x99000A08),blurRadius:14,offset:Offset(0,6))],
+          gradient:RadialGradient(center:Alignment(-.4,-.45),radius:.8,colors:[Color(0xFF27765B),Color(0xFF011D14)])),
+          child:ClipOval(child:rect==null
+            ? FittedBox(child:SizedBox(width:260,height:260,child:Stack(children:const [
+                _VerticalSpinningSc(left:0,top:0,size:260)])))
+            : Stack(fit:StackFit.expand,children:[
+                Positioned(left:-rect.left*size/rect.width,top:-rect.top*size/rect.height,
+                  width:998*size/rect.width,height:1576*size/rect.height,
+                  child:Image.asset(_HomePageState.art,fit:BoxFit.fill,cacheWidth:1536,
+                    filterQuality:FilterQuality.medium,excludeFromSemantics:true,
+                    errorBuilder:(_,__,___)=>Align(alignment:Alignment(
+                      2*(rect.center.dx/998)-1,2*(rect.center.dy/1576)-1),
+                      child:Text(label,style:const TextStyle(color:Color(0xFFFFDC91)))))),
+                const DecoratedBox(decoration:BoxDecoration(shape:BoxShape.circle,
+                  gradient:RadialGradient(center:Alignment(-.27,-.36),radius:.71,
+                    colors:[Color(0x55FFFFFF),Color(0x00000000),Color(0x00000000),Color(0xBB000B09)],
+                    stops:[0,.26,.65,1]))),
+                DecoratedBox(decoration:BoxDecoration(shape:BoxShape.circle,
+                  border:Border.all(color:const Color(0xFFEAC36F),width:1.5))),
+              ]))))));
+  }
 }
 
 /// Animate the approved globe surface and overlay the owner's original SC logo
@@ -278,46 +291,3 @@ class _VerticalScSpherePainter extends CustomPainter {
     old.logo != logo || old.clockTime != clockTime;
 }
 
-class _HomeStoreLink extends StatelessWidget {
-  const _HomeStoreLink({super.key, required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true, label: 'Royal Store', excludeSemantics: true, onTap: onTap,
-    child: ShaderMask(blendMode: BlendMode.dstIn, shaderCallback: (rect) => const LinearGradient(
-      // Match the green under the baked-in Explore label, feathering all edges.
-        begin: Alignment.centerLeft, end: Alignment.centerRight,
-        colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
-        stops: [0, .065, .935, 1],
-      ).createShader(rect),
-      child: ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (rect) => const LinearGradient(
-          begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
-          stops: [0, .09, .90, 1],
-        ).createShader(rect),
-        child: Material(color: Colors.transparent, child: Ink(
-          decoration: const BoxDecoration(gradient: LinearGradient(
-            begin: Alignment.topCenter, end: Alignment.bottomCenter,
-            colors: [Color(0xFF013B0D), Color(0xFF002208), Color(0xFF000B01), Color(0xFF000C01)],
-            stops: [0, .37, .77, 1],
-          )),
-          child: InkWell(onTap: onTap, highlightColor: const Color(0x27FFE19C),
-            splashColor: const Color(0x40FFE19C),
-            child: const Column(children: [
-              SizedBox(height: 4),
-              Icon(Icons.card_giftcard_outlined, size: 49, color: Color(0xFFFFDB86)),
-              SizedBox(height: 3),
-              FittedBox(fit: BoxFit.scaleDown, child: Text('ROYAL STORE',
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(fontFamily: 'serif', fontSize: 19, height: 1.14,
-                  fontWeight: FontWeight.w600, color: Color(0xFFFFFBF2)))),
-            ]),
-          ),
-        )),
-      ),
-    ),
-  );
-}

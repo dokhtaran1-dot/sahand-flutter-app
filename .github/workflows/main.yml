@@ -1,7 +1,7 @@
-name: Royal One 1.0.67 offline release preparation
+name: Royal One 1.0.68 preview
 on:
   push:
-    branches: [release/royal-one-1.0.67-offline-signing]
+    branches: [fix/royal-one-1.0.68-orbs]
 permissions:
   contents: read
 jobs:
@@ -153,40 +153,20 @@ jobs:
         run: |
           printf 'ROYAL_CLUB_DART_DEFINES=--dart-define=SUPABASE_URL=https://jwddfcsikkialxzbrhle.supabase.co --dart-define=SUPABASE_ANON_KEY=sb_publishable_VYZ6sC5mRndjvlcKijTSsQ_65nyHEve --dart-define=ROYAL_CLUB_BACKEND_READY=true\\n' >> "$GITHUB_ENV"
 
-      - name: Check release configuration availability
-        env:
-          READY: ${{ secrets.BAZAAR_KEYSTORE_BASE64 != '' && secrets.BAZAAR_KEY_PASSWORD != '' && secrets.BAZAAR_STORE_PASSWORD != '' && secrets.BAZAAR_KEY_ALIAS != '' && vars.BAZAAR_CERT_SHA256 != '' && vars.BAZAAR_PREVIOUS_VERSION_CODE != '' }}
-        run: |
-          if [ "$READY" = "true" ]; then echo "Release configuration present"; else echo "Release configuration incomplete"; fi
-      - name: Build unsigned production package
-        env:
-          RV_IMPERIAL_WHATSAPP: ${{ secrets.RV_IMPERIAL_WHATSAPP }}
-        run: |
-          set -eu
-          sed -i '/signingConfig = signingConfigs.getByName/c\            signingConfig = null' android/app/build.gradle.kts
-          sed -i 's/"ROYAL 1"/"ROYAL ONE"/g' android/app/build.gradle.kts
-          flutter build apk --release --target-platform android-arm,android-arm64 --build-name 1.0.67 --build-number 69 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
-      - name: Stage release for signing
-        uses: actions/upload-artifact@v4
-        with:
-          name: Royal-One-1.0.67-unsigned
-          path: build/app/outputs/flutter-apk/*.apk
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Build separately installable SC preview
         env:
           ROYAL_ONE_PREVIEW: "true"
           RV_IMPERIAL_WHATSAPP: ${{ secrets.RV_IMPERIAL_WHATSAPP }}
         run: |
           git restore android/app/build.gradle.kts
-          sed -i 's/applicationIdSuffix = ".preview"/applicationIdSuffix = ".preview.sc67"/; s/ROYAL 1 Preview/ROYAL ONE SC 67/' android/app/build.gradle.kts
-          flutter build apk --release --target-platform android-arm64 --build-name 1.0.67 --build-number 69 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
+          sed -i 's/applicationIdSuffix = ".preview"/applicationIdSuffix = ".preview.orbs68"/; s/ROYAL 1 Preview/ROYAL ONE 68/' android/app/build.gradle.kts
+          flutter build apk --release --target-platform android-arm64 --build-name 1.0.68 --build-number 70 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
       - name: Upload preview
         uses: actions/upload-artifact@v4
         with:
-          name: Royal-One-SC-1.0.67-TEST
+          name: Royal-One-1.0.68-TEST
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
+
 
 

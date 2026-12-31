@@ -29,7 +29,7 @@ void main(){
       }
     });
     await tester.pumpAndSettle();
-    expect(find.byType(ListTile), findsNWidgets(4));
+    expect(find.byType(ListTile), findsNWidgets(3));
     await tester.runAsync(()async{
       final boundary=tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
       final image=await boundary.toImage(pixelRatio:2);
@@ -42,3 +42,4 @@ void main(){
   }
  });
 }
+

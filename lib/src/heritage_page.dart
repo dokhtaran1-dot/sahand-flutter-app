@@ -8,7 +8,6 @@ const _links = [
   (Icons.language, 'وب‌سایت کنسرسیوم سهند', 'sahand-consortium.com', 'https://sahand-consortium.com/'),
   (Icons.camera_alt_outlined, 'اینستاگرام رویال مال', '@the_royalmall', 'https://www.instagram.com/the_royalmall/'),
   (Icons.camera_alt_outlined, 'اینستاگرام رویال ویلاژ', '@royallvillage_official', 'https://www.instagram.com/royallvillage_official/'),
-  (Icons.mail_outline, 'ایمیل', 'hamed@sahand-consortium.com', 'mailto:hamed@sahand-consortium.com'),
 ];
 
 class HeritagePage extends StatelessWidget {
@@ -133,4 +132,5 @@ class _Jade extends CustomPainter {
   @override
   bool shouldRepaint(_Jade old)=>false;
 }
+
 
