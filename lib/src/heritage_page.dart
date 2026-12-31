@@ -156,14 +156,12 @@ class _FatherPage extends StatelessWidget {
   @override
   Widget build(BuildContext context)=>_profile([
     _heading(context,true),
-    _row(Icons.person_outline,'زندگی‌نامه',()=>_open(context,const _Reader(0))),
     _row(Icons.history,'تاریخچه سهند',()=>_open(context,const _Origins())),
     _row(Icons.photo_library_outlined,'تصاویر و خاطرات',()=>_open(context,_ArchivePage(
       title:'تصاویر و خاطرات',children:[
         InteractiveViewer(child:Image.asset(_father,fit:BoxFit.contain)),
         _row(Icons.menu_book,'روزی که پدرم را شناختم',()=>_open(context,const _Reader(8))),
       ]))),
-    _row(Icons.people_outline,'از پدر به پسر',()=>_open(context,const _Reader(6))),
   ]);
 }
 
@@ -329,16 +327,44 @@ class _ArchiveTile extends StatelessWidget {
   );
 }
 
+class _EducationPage extends StatelessWidget {
+  const _EducationPage();
+
+  @override
+  Widget build(BuildContext context) {
+    const entries = [
+      ('کارشناسی ارشد مدیریت کسب‌وکار (MBA)', 'University of Wollongong in Dubai'),
+      ('دکتری زبان فرانسه', 'PhD in French'),
+      ('کارشناسی ارشد حسابداری', 'Master’s in Accounting'),
+      ('زبان فرانسه', 'DALF C2'),
+      ('زبان انگلیسی', 'IELTS 8.5 / 9'),
+      ('زبان عربی', 'تسلط کامل'),
+    ];
+    return _ArchivePage(title: 'تحصیلات', children: [
+      for (final (i, item) in entries.indexed) ...[
+        if (i == 3)
+          const Padding(padding: EdgeInsets.only(top: 16, bottom: 10),
+            child: Text('مهارت‌های زبانی', style: TextStyle(color: _gold, fontSize: 21))),
+        Semantics(container: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(item.$1, style: const TextStyle(color: Colors.white, height: 1.7, fontSize: 17)),
+          Text(item.$2, textAlign: TextAlign.right,
+            textDirection: i == 5 ? TextDirection.rtl : TextDirection.ltr,
+            style: const TextStyle(color: _gold, height: 1.7, fontSize: 15)),
+        ])),
+        const Divider(color: Color(0x557C693F), height: 28),
+      ],
+    ]);
+  }
+}
+
 class PresidentPage extends StatelessWidget {
   const PresidentPage({super.key});
   @override
   Widget build(BuildContext context)=>_profile([
     _heading(context,false),
-    _row(Icons.person_outline,'زندگی‌نامه و سوابق',()=>_open(context,const _Reader(0,president:true))),
-    _row(Icons.school_outlined,'تحصیلات و مدارک',()=>_open(context,const _Reader(1,president:true))),
+    _row(Icons.school_outlined,'تحصیلات',()=>_open(context,const _EducationPage())),
     _row(Icons.auto_stories_outlined,'فلسفه مدیریت مرگ',()=>_open(context,const ManuscriptIndexPage()),key:const Key('president:philosophy')),
     _row(Icons.edit_note,'دست‌نوشته‌ها و اشعار',()=>_open(context,_ArchivePage(title:'دست‌نوشته‌ها و اشعار',children:[
-      _row(Icons.menu_book,'به نام پدر، به حرمت ریشه',()=>_open(context,const _Reader(0))),
       _row(Icons.book,'دست‌نوشته‌ها',()=>_open(context,const ManuscriptIndexPage())),
       _row(Icons.edit,'اشعار',()=>_open(context,const PoetryIndexPage()),key:const Key('president:poetry')),
     ]))),
