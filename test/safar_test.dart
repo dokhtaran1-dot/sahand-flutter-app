@@ -17,7 +17,21 @@ void main() {
       return ByteData.sublistView(Uint8List.fromList(utf8.encode(jsonEncode({'president':[['First','One'],['Second','Two']]}))));
     };
     messenger.setMockMessageHandler('flutter/assets',handler);
-    await tester.tap(find.text('زندگی‌نامه و سوابق'));
+    expect(find.text('زندگی‌نامه و سوابق'), findsNothing);
+    await tester.tap(find.text('تحصیلات'));
+    await tester.pumpAndSettle();
+    for (final label in ['University of Wollongong in Dubai', 'PhD in French',
+        'Master’s in Accounting', 'DALF C2', 'IELTS 8.5 / 9', 'تسلط کامل']) {
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.text(label), findsOneWidget);
+    }
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    final management = find.text('مدیریت و استراتژی');
+    await tester.ensureVisible(management);
+    await tester.pumpAndSettle();
+    await tester.tap(management);
     await tester.pumpAndSettle();
     expect(find.text('One'), findsOneWidget);
     messenger.setMockMessageHandler('flutter/assets',null);
