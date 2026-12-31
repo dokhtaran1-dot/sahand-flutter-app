@@ -170,8 +170,39 @@ class _OrbPortal extends StatelessWidget {
                     stops:[0,.26,.65,1]))),
                 DecoratedBox(decoration:BoxDecoration(shape:BoxShape.circle,
                   border:Border.all(color:const Color(0xFFEAC36F),width:1.5))),
+                if (!MediaQuery.of(context).disableAnimations) const _RimLight(),
               ]))))));
   }
+}
+
+class _RimLight extends StatefulWidget {
+  const _RimLight();
+  @override
+  State<_RimLight> createState() => _RimLightState();
+}
+
+class _RimLightState extends State<_RimLight> with SingleTickerProviderStateMixin {
+  late final AnimationController spin = AnimationController(
+    vsync:this, duration:const Duration(seconds:22))..repeat();
+  @override
+  void dispose(){ spin.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => IgnorePointer(child:RotationTransition(
+    turns:spin, child:const RepaintBoundary(child:CustomPaint(painter:_Glint()))));
+}
+
+class _Glint extends CustomPainter {
+  const _Glint();
+  @override
+  void paint(Canvas canvas, Size size){
+    final ring=(Offset.zero & size).deflate(1.6);
+    canvas.drawArc(ring,-2.6,.78,false,Paint()
+      ..style=PaintingStyle.stroke..strokeWidth=2.4
+      ..shader=const SweepGradient(startAngle:3.68,endAngle:4.47,
+        colors:[Color(0x00FFFAD9),Color(0xFFFFFAD9),Color(0x00FFFAD9)]).createShader(ring));
+  }
+  @override
+  bool shouldRepaint(covariant _Glint old)=>false;
 }
 
 /// Animate the approved globe surface and overlay the owner's original SC logo
@@ -243,7 +274,14 @@ class _VerticalScSpherePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final image = texture;
-    if (image == null) return;
+    if (image == null) {
+      final mark = TextPainter(text: const TextSpan(text:'SC',
+        style:TextStyle(color:Color(0xFFEAC36F),fontSize:60,fontFamily:'serif')),
+        textDirection:TextDirection.ltr)..layout();
+      mark.paint(canvas, size.center(Offset.zero)-Offset(mark.width/2,mark.height/2));
+      mark.dispose();
+      return;
+    }
     final center = size.center(Offset(0, -lift));
     final front = Rect.fromCenter(center: center, width: 236, height: 222);
     // Keep the approved thin green rim, not the former oversized solid disk.
