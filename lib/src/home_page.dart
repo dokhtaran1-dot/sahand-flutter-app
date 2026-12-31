@@ -275,11 +275,9 @@ class _VerticalScSpherePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final image = texture;
     if (image == null) {
-      final mark = TextPainter(text: const TextSpan(text:'SC',
-        style:TextStyle(color:Color(0xFFEAC36F),fontSize:60,fontFamily:'serif')),
-        textDirection:TextDirection.ltr)..layout();
-      mark.paint(canvas, size.center(Offset.zero)-Offset(mark.width/2,mark.height/2));
-      mark.dispose();
+      if (logo != null) {
+        paintScCrystalClock(canvas, size.center(Offset.zero), clockTime, logo);
+      }
       return;
     }
     final center = size.center(Offset(0, -lift));
