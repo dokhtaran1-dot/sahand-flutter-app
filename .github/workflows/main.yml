@@ -1,7 +1,7 @@
-name: Royal One 1.0.68 preview
+name: Royal One 1.0.69 preview
 on:
   push:
-    branches: [fix/royal-one-1.0.68-orbs]
+    branches: [fix/royal-one-1.0.69-sc-contact]
 permissions:
   contents: read
 jobs:
@@ -159,12 +159,12 @@ jobs:
           RV_IMPERIAL_WHATSAPP: ${{ secrets.RV_IMPERIAL_WHATSAPP }}
         run: |
           git restore android/app/build.gradle.kts
-          sed -i 's/applicationIdSuffix = ".preview"/applicationIdSuffix = ".preview.orbs68"/; s/ROYAL 1 Preview/ROYAL ONE 68/' android/app/build.gradle.kts
-          flutter build apk --release --target-platform android-arm64 --build-name 1.0.68 --build-number 70 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
+          sed -i 's/applicationIdSuffix = ".preview"/applicationIdSuffix = ".preview.sc69"/; s/ROYAL 1 Preview/ROYAL ONE 69/' android/app/build.gradle.kts
+          flutter build apk --release --target-platform android-arm64 --build-name 1.0.69 --build-number 71 $ROYAL_CLUB_DART_DEFINES --dart-define=RV_IMPERIAL_WHATSAPP="$RV_IMPERIAL_WHATSAPP"
       - name: Upload preview
         uses: actions/upload-artifact@v4
         with:
-          name: Royal-One-1.0.68-TEST
+          name: Royal-One-1.0.69-TEST
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
 
