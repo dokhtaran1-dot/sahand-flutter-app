@@ -29,7 +29,9 @@ void main(){
       }
     });
     await tester.pumpAndSettle();
-    expect(find.byType(ListTile), findsNWidgets(3));
+    expect(find.byType(ListTile), findsNWidgets(4));
+    expect(find.text('info@sahand-consortium.com'),findsOneWidget);
+    expect(find.text('hamed@sahand-consortium.com'),findsNothing);
     await tester.runAsync(()async{
       final boundary=tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
       final image=await boundary.toImage(pixelRatio:2);

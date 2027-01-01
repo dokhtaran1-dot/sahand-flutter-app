@@ -8,6 +8,7 @@ const _links = [
   (Icons.language, 'وب‌سایت کنسرسیوم سهند', 'sahand-consortium.com', 'https://sahand-consortium.com/'),
   (Icons.camera_alt_outlined, 'اینستاگرام رویال مال', '@the_royalmall', 'https://www.instagram.com/the_royalmall/'),
   (Icons.camera_alt_outlined, 'اینستاگرام رویال ویلاژ', '@royallvillage_official', 'https://www.instagram.com/royallvillage_official/'),
+  (Icons.mail_outline, 'ایمیل', 'info@sahand-consortium.com', 'mailto:info@sahand-consortium.com'),
 ];
 
 class HeritagePage extends StatelessWidget {
@@ -39,7 +40,7 @@ class HeritagePage extends StatelessWidget {
             constraints: BoxConstraints(minHeight: box.maxHeight),
             child: Center(child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
-              child: Padding(padding: const EdgeInsets.fromLTRB(23, 96, 23, 56),
+              child: Padding(padding: const EdgeInsets.fromLTRB(23, 110, 23, 42),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   const CustomPaint(painter: _Halo(), child: Image(
                     image: AssetImage('assets/image/R1_sc_owner_logo.webp'),
@@ -66,7 +67,7 @@ class HeritagePage extends StatelessWidget {
                         if (item != _links.first)
                           const Divider(height: 1, indent: 18, endIndent: 18, color: Color(0x44E7C77D)),
                         ListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                           horizontalTitleGap: 10, minLeadingWidth: 24,
                           leading: Container(width:38,height:38,decoration:const BoxDecoration(
                             shape:BoxShape.circle,gradient:_metal),padding:const EdgeInsets.all(.8),
@@ -89,7 +90,7 @@ class HeritagePage extends StatelessWidget {
             )),
           ));
         })),
-        Positioned(top: 26,left:26,child:DecoratedBox(decoration:BoxDecoration(
+        Positioned(top: 34,left:34,child:DecoratedBox(decoration:BoxDecoration(
           color:const Color(0xAA041D16),shape:BoxShape.circle,border:Border.all(color:const Color(0x888E733C))),
           child:const BackButton(color:_gold))),
       ]))),
